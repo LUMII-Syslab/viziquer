@@ -1914,7 +1914,11 @@ async function buildSegment(
   const newSubqueryVars = await buildInnerBlocks(parsedQuery, graph);
   await applySubqueryVars(graph, newSubqueryVars, selectedVariables);
   if (isOutermostBlock) {
-    await applyAttributes(graph, selectedVariables);
+    await applyAttributes(
+      graph,
+      selectedVariables,
+      literalTripleSubjects(parsedQuery),
+    );
     await graph.resolveNames(selectedVariables);
   }
   applySelectAttributes(graph, selectedVariables);
@@ -2081,15 +2085,34 @@ function predicateExpression(name, selectedVariables) {
 }
 
 /**
+ * Variables that are the subject of a triple with a literal object. Such a
+ * triple becomes a `p -> value` condition on the variable's node, relative to
+ * that node, so the node must not be absorbed into its parent.
+ * @param {ParsedQuery} parsedQuery
+ * @returns {Set<string>}
+ */
+function literalTripleSubjects(parsedQuery) {
+  return new Set(
+    parsedQuery.where
+      .filter((w) => w.type === WhereType.BGP)
+      .flatMap((w) => w.triples)
+      .filter((t) => t.object.termType === NodeTypes.Literal)
+      .map((t) => t.subject.value),
+  );
+}
+
+/**
  * @param {Graph} graph
  * @param {Set<string>} selectedVariables
+ * @param {Set<string>} literalSubjects
  */
-async function applyAttributes(graph, selectedVariables) {
+async function applyAttributes(graph, selectedVariables, literalSubjects) {
   const toAbsorb = [];
 
   for (const node of graph.values()) {
     if (node.type !== NodeTypes.Variable || node.incoming.length !== 1)
       continue;
+    if (literalSubjects.has(node.instance)) continue;
     const edge = node.incoming[0];
     if (isAbsorbableAttribute(edge)) {
       toAbsorb.push({ node, edge });
