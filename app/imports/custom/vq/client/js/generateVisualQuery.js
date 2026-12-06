@@ -1953,7 +1953,7 @@ async function buildSegment(
     selectedVariables,
     graphSegments,
   );
-  await applyLiteralTriples(parsedQuery, graph);
+  await applyLiteralTriples(parsedQuery, graph, selectedVariables);
   graph.connectComponents();
 
   return graph;
@@ -2698,10 +2698,27 @@ async function applyFilterExpressions(parsedQuery, graph, graphSegments) {
 }
 
 /**
+ * @param {Graph} graph
+ * @param {string} base
+ * @returns {string} a name used by no node or attribute of the graph
+ */
+function freshName(graph, base) {
+  const used = new Set();
+  for (const node of graph.values()) {
+    used.add(node.instance);
+    for (const attr of node.attributes) used.add(attr.alias);
+  }
+  let name = base;
+  for (let i = 2; used.has(name); i++) name = `${base}${i}`;
+  return name;
+}
+
+/**
  * @param {ParsedQuery} parsedQuery
  * @param {Graph} graph
+ * @param {Set<string>} selectedVariables
  */
-async function applyLiteralTriples(parsedQuery, graph) {
+async function applyLiteralTriples(parsedQuery, graph, selectedVariables) {
   const literalTriples = parsedQuery.where
     .filter((w) => w.type === WhereType.BGP)
     .flatMap((w) => w.triples)
@@ -2711,11 +2728,32 @@ async function applyLiteralTriples(parsedQuery, graph) {
     const targetNode = graph.findNodeForVariableInContext([
       triple.subject.value,
     ]);
-    if (!targetNode) continue;
+    if (targetNode) {
+      await applyLiteralTriple(triple, targetNode, graph, selectedVariables);
+    }
+  }
+}
 
+/**
+ * Adds a triple with a literal object to the node of its subject.
+ * @param {Triple} triple
+ * @param {Node} targetNode
+ * @param {Graph} graph
+ * @param {Set<string>} selectedVariables
+ */
+async function applyLiteralTriple(triple, targetNode, graph, selectedVariables) {
+  const literalValue = await expressionToString(triple.object);
+
+  if (triple.predicate.termType === NodeTypes.Variable) {
+    // A `p -> value` condition needs a property; a variable predicate becomes
+    // a helper attribute (the triple) with a condition on its value.
+    const name = triple.predicate.value;
+    const predicate = predicateExpression(name, selectedVariables);
+    const alias = freshName(graph, `${name}_value`);
+    targetNode.attributes.push(new Attribute(predicate, alias, true, true));
+    targetNode.conditions.push(`@${alias} = ${literalValue}`);
+  } else {
     const predicateName = await resolveProperty(triple.predicate.value);
-    const literalValue = await expressionToString(triple.object);
-
     targetNode.conditions.push(`${predicateName} -> ${literalValue}`);
   }
 }
