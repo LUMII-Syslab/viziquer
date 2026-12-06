@@ -2541,9 +2541,16 @@ async function applyBindExpressions(
 
     const targetNode = graph.findOrCreateNode(variables, graphSegments);
 
+    // An attribute whose expression is just an IRI or name means the value of
+    // that property, so a constant IRI is written as iri("...").
+    const value =
+      w.expression.termType === NodeTypes.NamedNode
+        ? `iri("${w.expression.value}")`
+        : await expressionToString(w.expression);
+
     targetNode.attributes.push(
       new Attribute(
-        await expressionToString(w.expression),
+        value,
         w.variable.value,
         !selectedVariables.has(w.variable.value),
         true,
