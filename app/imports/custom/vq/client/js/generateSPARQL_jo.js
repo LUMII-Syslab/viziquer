@@ -5740,6 +5740,8 @@ function getAggregationFromFragment(clazz){
 	}
 
   for (const subclazz of clazz["children"]) {
+		// a subquery is a separate aggregation scope, checked on its own
+		if(subclazz["isSubQuery"] == true || subclazz["isGlobalSubQuery"] == true) continue;
 		var aggregationTemp = getAggregationFromFragment(subclazz);
 		aggregation = aggregation.concat(aggregationTemp);
 	}
