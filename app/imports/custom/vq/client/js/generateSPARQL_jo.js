@@ -2177,7 +2177,7 @@ function generateSPARQLtext(abstractQueryTable){
 			});
 
 
-			let having = getHaving(rootClass["having"], result["fieldNames"], rootClass["identification"]["_id"], idTable, emptyPrefix, referenceTable, classMembership, knownPrefixes, symbolTable, generateIdsResult.variableNamesTable, generateIdsResult.variableNamesCounter);
+			let having = getHaving(rootClass["having"], result["fieldNames"], rootClass["identification"]["_id"], idTable, emptyPrefix, referenceTable, symbolTable, classMembership, knownPrefixes, generateIdsResult.variableNamesTable, generateIdsResult.variableNamesCounter);
 
 
 			 //SELECT DISTINCT
@@ -3754,7 +3754,7 @@ function getHaving(having, fieldNames, rootClass_id, idTable, emptyPrefix, refer
 	let messages = [];
 	let havingTripleTable = [];
 	let result = null;
-	if(typeof having !== "undefined" && having !== null && having["exp"] !== "")result = parse_attrib(null, having["exp"], variableNamesTable, variableNamesCounter, [], rootClass_id, having["parsed_exp"], null, idTable[rootClass_id],idTable[rootClass_id], [], [], 0, emptyPrefix, [], false, [], idTable, referenceTable, classMembership, null, knownPrefixes, 99999999);
+	if(typeof having !== "undefined" && having !== null && having["exp"] !== "")result = parse_attrib(null, having["exp"], variableNamesTable, variableNamesCounter, [], rootClass_id, having["parsed_exp"], null, idTable[rootClass_id],idTable[rootClass_id], [], [], 0, emptyPrefix, symbolTable, false, [], idTable, referenceTable, classMembership, null, knownPrefixes, 99999999);
 	return result;
 }
 
