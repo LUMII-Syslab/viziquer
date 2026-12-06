@@ -2934,7 +2934,11 @@ function forAbstractQueryTable(variableNamesTable, variableNamesCounter, attribu
 						// MAIN SELECT simple variables (not undet NOT link and is not internal)
 						if(underNotLink != true && (field["isInternal"] != true || field["exp"].startsWith("?"))){
 							if(field["exp"].startsWith("??") == false ){
-								sparqlTable["selectMain"]["simpleVariables"].push({"alias": alias, "value" : alias});
+								// with a selected predicate variable the alias is "?alias ?p"; add each
+								// variable on its own, so a variable selected elsewhere too is not repeated
+								for(const variable of alias.split(" ")){
+									sparqlTable["selectMain"]["simpleVariables"].push({"alias": variable, "value" : variable});
+								}
 								for(let variable in result["variables"]){
 									if(typeof result["variables"][variable] === 'string') sparqlTable["innerDistinct"]["simpleVariables"].push(result["variables"][variable]);
 								}
