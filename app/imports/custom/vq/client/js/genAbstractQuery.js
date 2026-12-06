@@ -526,7 +526,10 @@ async function resolveTypesAndBuildSymbolTable(query) {
 	   let schemaName = await dataShapes.schema.schema;
 	   if(typeof context.schemaName !== "undefined" && context.schemaName !== "") schemaName = context.schemaName;
 	   if(typeof schemaName === "undefined") schemaName = "";
-	   if(parse_obj.indexOf("-") !== -1 && parse_obj.indexOf("[") === -1 && parse_obj.indexOf("]") === -1){
+	   // like the "*" case below, skip expressions with strings: the variable grammar would
+	   // read "-" inside them as subtraction ("B-73" becomes "B - 73")
+	   if(parse_obj.indexOf("-") !== -1 && parse_obj.indexOf("[") === -1 && parse_obj.indexOf("]") === -1
+		  && parse_obj.indexOf('"') == -1 && parse_obj.indexOf("'") == -1){
 	   try {
 		  // parse_obj = await vq_variable_grammar.parse(parse_obj, {schema:null, symbol_table:symbol_table, context:context});
 
