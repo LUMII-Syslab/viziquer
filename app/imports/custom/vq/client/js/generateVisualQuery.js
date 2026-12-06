@@ -1988,9 +1988,22 @@ function pathToIRIString(path) {
     return path.items.map(itemToString).join("|");
   }
   if (path.pathType === "/") {
-    return path.items.map(itemToString).join("/");
+    // "/" binds tighter than "|", so an alternative inside a sequence needs parentheses
+    return path.items
+      .map((item) =>
+        isAlternative(item) ? `(${itemToString(item)})` : itemToString(item),
+      )
+      .join("/");
   }
   throw new Error(`can\'t process path expression: ${JSON.stringify(path)}`);
+}
+
+/**
+ * @param {PropertyPath|NamedNode} item
+ * @returns {boolean}
+ */
+function isAlternative(item) {
+  return item.type === "path" && item.pathType === "|";
 }
 
 /**
@@ -2044,7 +2057,11 @@ async function resolvePathExpression(path) {
   }
 
   if (path.pathType === "|") return parts.join(" | ");
-  if (path.pathType === "/") return parts.join("/");
+  if (path.pathType === "/") {
+    return parts
+      .map((part, i) => (isAlternative(path.items[i]) ? `(${part})` : part))
+      .join("/");
+  }
   throw new Error(`can\'t process path expression: ${JSON.stringify(path)}`);
 }
 
