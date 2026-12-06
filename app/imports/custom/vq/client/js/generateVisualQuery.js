@@ -2397,7 +2397,14 @@ async function expressionToString(expr, replacements = {}) {
       if (expr.distinct) {
         prefix = "DISTINCT ";
       }
-      return `${aggregate}(${prefix}${argumentString})`;
+      // The default separator is " " in SPARQL but ", " in ViziQuer, so it is
+      // always written (in the form `, "sep"`; the grammar does not extract the
+      // string from the `; SEPARATOR="sep"` form).
+      const separator =
+        aggregate === "group_concat"
+          ? `, ${JSON.stringify(expr.separator ?? " ")}`
+          : "";
+      return `${aggregate}(${prefix}${argumentString}${separator})`;
     }
   }
 
