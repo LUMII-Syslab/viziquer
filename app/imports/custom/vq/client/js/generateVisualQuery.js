@@ -1498,8 +1498,13 @@ function collectPatternVars(pattern) {
 
 /**
  * Splits a WHERE clause into the minimal number of ordered segments.
- * A split is only introduced when a boundary pattern references a variable
- * introduced by a preceding boundary in the current segment (non-BGP variable overlap).
+ *
+ * Only order-sensitive patterns (BIND, MINUS, OPTIONAL, subqueries) split:
+ * - after such a pattern, if a later pattern uses a variable it introduces;
+ * - before such a pattern, if it uses a variable introduced by a VALUES in the
+ *   current segment. A VALUES is not a node, so the diagram cannot otherwise
+ *   express that the pattern must see its bindings. VALUES itself is joined
+ *   with the group and commutes with triples and other VALUES.
  *
  * @param {WherePattern[]} where
  * @returns {WherePattern[][]}
@@ -1509,7 +1514,6 @@ function splitIntoOrderedSegments(where) {
 
   const isBoundaryPattern = (p) =>
     p.type === WhereType.Bind ||
-    p.type === WhereType.Values ||
     p.type === WhereType.Minus ||
     p.type === WhereType.Optional ||
     (p.type === WhereType.Group &&
@@ -1518,15 +1522,28 @@ function splitIntoOrderedSegments(where) {
   const segments = [];
   let current = [];
   const previousVars = new Set();
+  // variables introduced by a VALUES in the current segment
+  let valuesVars = new Set();
 
   for (let i = 0; i < where.length; i++) {
     const pattern = where[i];
     const patternVars = collectPatternVars(pattern);
 
     if (!isBoundaryPattern(pattern)) {
+      if (pattern.type === WhereType.Values) {
+        for (const v of patternVars) {
+          if (!previousVars.has(v)) valuesVars.add(v);
+        }
+      }
       for (const v of patternVars) previousVars.add(v);
       current.push(pattern);
       continue;
+    }
+
+    if (current.length > 0 && [...patternVars].some((v) => valuesVars.has(v))) {
+      segments.push(current);
+      current = [];
+      valuesVars = new Set();
     }
 
     const newVars = new Set(
@@ -1553,6 +1570,7 @@ function splitIntoOrderedSegments(where) {
     if (needsSplit) {
       segments.push(current);
       current = [];
+      valuesVars = new Set();
     }
   }
 
@@ -2305,7 +2323,9 @@ function applyBlockFields(graph, parsedQuery) {
  */
 async function expressionToString(expr, replacements = {}) {
   if (expr.termType === NodeTypes.NamedNode) {
-    return await resolveProperty(expr.value);
+    const name = await resolveProperty(expr.value);
+    // an IRI the data model does not know is written as an IRI reference
+    return name === expr.value ? `<${expr.value}>` : name;
   }
 
   if (expr.termType === NodeTypes.Literal) {
