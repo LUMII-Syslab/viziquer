@@ -762,6 +762,7 @@ class Graph {
     if (!segmentRoot?.isUnit()) {
       for (const n of segmentGraph.values()) {
         if (
+          chainTip.instance !== null &&
           n.instance === chainTip.instance &&
           n.blockContext === segmentGraph.ctx
         ) {
