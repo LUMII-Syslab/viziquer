@@ -872,7 +872,7 @@ class Edge {
   async resolveName(selectedVariables) {
     if (this.resolved) return;
     if (this.type === NodeTypes.NamedNode) {
-      this.name = await resolveProperty(this.name);
+      this.name = await propertyName(this.name);
     } else if (this.type === NodeTypes.Variable) {
       this.name = predicateExpression(this.name, selectedVariables);
     }
@@ -2008,13 +2008,25 @@ function isAlternative(item) {
 }
 
 /**
+ * A property in an edge, attribute or path: its name, or an IRI reference if
+ * the data model does not know it (a bare IRI cannot be parsed, e.g. a path
+ * would be split at its "/").
+ * @param {string} iri
+ * @returns {Promise<string>}
+ */
+async function propertyName(iri) {
+  const name = await resolveProperty(iri);
+  return name === iri ? `<${iri}>` : name;
+}
+
+/**
  * @param {PropertyPath} path
  * @returns {Promise<string>}
  */
 async function resolvePathExpression(path) {
   const resolveSingle = async (item) => {
     if (item.termType === NodeTypes.NamedNode) {
-      return await resolveProperty(item.value);
+      return await propertyName(item.value);
     } else if (item.type === "path") {
       return await resolvePathExpression(/** @type {PropertyPath} */ (item));
     }
@@ -2049,7 +2061,7 @@ async function resolvePathExpression(path) {
   const parts = [];
   for (const item of path.items) {
     if (item.termType === NodeTypes.NamedNode) {
-      parts.push(await resolveProperty(item.value));
+      parts.push(await propertyName(item.value));
     } else if (item.type === "path") {
       parts.push(
         await resolvePathExpression(/** @type {PropertyPath} */ (item)),
