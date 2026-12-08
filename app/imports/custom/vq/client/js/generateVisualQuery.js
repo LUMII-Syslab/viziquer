@@ -2197,6 +2197,19 @@ async function applyAttributes(graph, selectedVariables, literalSubjects) {
 }
 
 /**
+ * The expression of an attribute that defines a variable (BIND, SELECT
+ * expression). An attribute whose expression is just an IRI or name means the
+ * value of that property, so a constant IRI is written as iri("...").
+ * @param {Expression} expr
+ * @returns {Promise<string>}
+ */
+async function attributeValueExpression(expr) {
+  return expr.termType === NodeTypes.NamedNode
+    ? `iri("${expr.value}")`
+    : await expressionToString(expr);
+}
+
+/**
  * @param {ParsedQuery} parsedQuery
  * @param {Graph} graph
  */
@@ -2207,7 +2220,7 @@ async function applyExpressionProjections(parsedQuery, graph) {
       const targetNode = graph.findOrCreateNode(vars);
       targetNode.attributes.push(
         new Attribute(
-          await expressionToString(variable.expression),
+          await attributeValueExpression(variable.expression),
           variable.variable.value,
           false,
           false,
@@ -2566,16 +2579,9 @@ async function applyBindExpressions(
 
     const targetNode = graph.findOrCreateNode(variables, graphSegments);
 
-    // An attribute whose expression is just an IRI or name means the value of
-    // that property, so a constant IRI is written as iri("...").
-    const value =
-      w.expression.termType === NodeTypes.NamedNode
-        ? `iri("${w.expression.value}")`
-        : await expressionToString(w.expression);
-
     targetNode.attributes.push(
       new Attribute(
-        value,
+        await attributeValueExpression(w.expression),
         w.variable.value,
         !selectedVariables.has(w.variable.value),
         true,
