@@ -2795,6 +2795,10 @@ async function applyLiteralTriple(triple, targetNode, graph, selectedVariables) 
     const alias = freshName(graph, `${name}_value`);
     targetNode.attributes.push(new Attribute(predicate, alias, true, true));
     targetNode.conditions.push(`@${alias} = ${literalValue}`);
+  } else if (triple.predicate.type === "path") {
+    // a path has no IRI of its own; it is written in the bracketed path form
+    const path = await resolvePathExpression(triple.predicate);
+    targetNode.conditions.push(`[[${path}]] -> ${literalValue}`);
   } else {
     const predicateName = await resolveProperty(triple.predicate.value);
     targetNode.conditions.push(`${predicateName} -> ${literalValue}`);
