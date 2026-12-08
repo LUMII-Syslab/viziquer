@@ -2147,9 +2147,8 @@ async function applyAttributes(graph, selectedVariables, literalSubjects) {
   for (const node of graph.values()) {
     if (node.type !== NodeTypes.Variable || node.incoming.length !== 1)
       continue;
-    if (literalSubjects.has(node.instance)) continue;
     const edge = node.incoming[0];
-    if (isAbsorbableAttribute(edge)) {
+    if (isAbsorbableAttribute(edge) && !literalSubjects.has(node.instance)) {
       toAbsorb.push({ node, edge });
     }
   }
