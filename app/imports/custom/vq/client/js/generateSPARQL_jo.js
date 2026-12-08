@@ -2967,16 +2967,18 @@ function forAbstractQueryTable(variableNamesTable, variableNamesCounter, attribu
 	if(clazz["isBlankNode"] != true)sparqlTable["simpleTriples"] = classSimpleTriples;
 	else {
 
-		var isBlankNode = true;
+		// a blank node with condition links cannot be written inline as [ ... ]: the
+		// links refer to it by its label, which would then denote another blank node
+		var writeInline = typeof clazz["conditionLinks"] === "undefined" || clazz["conditionLinks"].length == 0;
 		for(let v in classSimpleTriples){
 			for(let triple in classSimpleTriples[v]["triple"]){
 				if(typeof classSimpleTriples[v]["triple"][triple] !=="function" && classSimpleTriples[v]["triple"][triple].indexOf("<") !== -1 && classSimpleTriples[v]["triple"][triple].indexOf(">") != -1) {
-					isBlankNode = false;
+					writeInline = false;
 					break;
 				}
 			}
 		}
-		if(isBlankNode == true){
+		if(writeInline == true){
 			sparqlTable["blankNodeTriples"] = classSimpleTriples;
 			if(typeof clazz.children !== "undefined" && clazz.children.length > 0){
 				sparqlTable["isParentBlankNode"] = true;
@@ -3373,6 +3375,11 @@ function forAbstractQueryTable(variableNamesTable, variableNamesCounter, attribu
 
 						if(blankNodes.length > 0) object = object + ". " + blankNodes.join(". ");
 
+					}
+					else if(typeof temp["sparqlTable"]["blankNodeTriples"] === "undefined"){
+						// the blank node is not written inline (it has condition links), so refer to it by its label
+						object = temp["sparqlTable"]["class"];
+						if(object.startsWith("?_:name"))object = object.substring(1);
 					}
 					else{
 						object = "[";
