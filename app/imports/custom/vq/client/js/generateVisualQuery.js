@@ -2133,6 +2133,19 @@ function predicateExpression(name, selectedVariables) {
 }
 
 /**
+ * Triples with a literal object; they become conditions on the node of their
+ * subject (applyLiteralTriples).
+ * @param {ParsedQuery} parsedQuery
+ * @returns {Triple[]}
+ */
+function literalTriples(parsedQuery) {
+  return parsedQuery.where
+    .filter((w) => w.type === WhereType.BGP)
+    .flatMap((w) => w.triples)
+    .filter((t) => t.object.termType === NodeTypes.Literal);
+}
+
+/**
  * Variables that are the subject of a triple with a literal object. Such a
  * triple becomes a `p -> value` condition on the variable's node, relative to
  * that node, so the node must not be absorbed into its parent.
@@ -2140,13 +2153,7 @@ function predicateExpression(name, selectedVariables) {
  * @returns {Set<string>}
  */
 function literalTripleSubjects(parsedQuery) {
-  return new Set(
-    parsedQuery.where
-      .filter((w) => w.type === WhereType.BGP)
-      .flatMap((w) => w.triples)
-      .filter((t) => t.object.termType === NodeTypes.Literal)
-      .map((t) => t.subject.value),
-  );
+  return new Set(literalTriples(parsedQuery).map((t) => t.subject.value));
 }
 
 /**
@@ -2352,9 +2359,7 @@ function applyBlockFields(graph, parsedQuery) {
  */
 async function expressionToString(expr, replacements = {}) {
   if (expr.termType === NodeTypes.NamedNode) {
-    const name = await resolveProperty(expr.value);
-    // an IRI the data model does not know is written as an IRI reference
-    return name === expr.value ? `<${expr.value}>` : name;
+    return await propertyName(expr.value);
   }
 
   if (expr.termType === NodeTypes.Literal) {
@@ -2762,12 +2767,7 @@ function freshName(graph, base) {
  * @param {Set<string>} selectedVariables
  */
 async function applyLiteralTriples(parsedQuery, graph, selectedVariables) {
-  const literalTriples = parsedQuery.where
-    .filter((w) => w.type === WhereType.BGP)
-    .flatMap((w) => w.triples)
-    .filter((t) => t.object.termType === NodeTypes.Literal);
-
-  for (const triple of literalTriples) {
+  for (const triple of literalTriples(parsedQuery)) {
     const targetNode = graph.findNodeForVariableInContext([
       triple.subject.value,
     ]);
