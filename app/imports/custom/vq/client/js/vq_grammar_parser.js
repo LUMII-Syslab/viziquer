@@ -520,8 +520,8 @@ const { makeString } = require("./parserCommon");
         peg$c480 = /^[a-zA-Z0-9\u0101\u010D\u0113\u0123\u012B\u0137\u013C\u0146\u0161\u016B\u017E\u0100\u010C\u0112\u0122\u012A\u0136\u013B\u0145\u0160\u016A\u017D]/,
         peg$c481 = { type: "class", value: "[a-zA-Z0-9\u0101\u010D\u0113\u0123\u012B\u0137\u013C\u0146\u0161\u016B\u017E\u0100\u010C\u0112\u0122\u012A\u0136\u013B\u0145\u0160\u016A\u017D]", description: "[a-zA-Z0-9\u0101\u010D\u0113\u0123\u012B\u0137\u013C\u0146\u0161\u016B\u017E\u0100\u010C\u0112\u0122\u012A\u0136\u013B\u0145\u0160\u016A\u017D]" },
         peg$c482 = async function(string) {return {string: makeVar(string)}},
-        peg$c483 = /^[\-_.:, \^$()!@#%&*+?|\/]/,
-        peg$c484 = { type: "class", value: "[-_.:, ^$()!@#%&*+?|/]", description: "[-_.:, ^$()!@#%&*+?|/]" },
+        peg$c483 = { regexp: /^[^'\\\r\n]/, expected: { type: "class", value: "[^'\\\\\\r\\n]", description: "[^'\\\\\\r\\n]" } },
+        peg$c484 = { regexp: /^[^"“”\\\r\n]/, expected: { type: "class", value: "[^\"“”\\\\\\r\\n]", description: "[^\"“”\\\\\\r\\n]" } },
         peg$c485 = async function() {return "\\\\"},
         peg$c486 = async function(string) {return string.join("")},
         peg$c487 = "like",
@@ -11586,7 +11586,7 @@ const { makeString } = require("./parserCommon");
         if (peg$silentFails === 0) { await peg$fail(peg$c410); }
       }
       if (s1 !== peg$FAILED) {
-        s2 = await peg$parsestringQ();
+        s2 = await peg$parseQuotedStringBody(true);
         if (s2 !== peg$FAILED) {
           if (input.charCodeAt(peg$currPos) === 39) {
             s3 = peg$c409;
@@ -11631,7 +11631,7 @@ const { makeString } = require("./parserCommon");
       s0 = peg$currPos;
       s1 = await peg$parsedoubleQuotes();
       if (s1 !== peg$FAILED) {
-        s2 = await peg$parsestringQ();
+        s2 = await peg$parseQuotedStringBody(false);
         if (s2 !== peg$FAILED) {
           s3 = await peg$parsedoubleQuotes();
           if (s3 !== peg$FAILED) {
@@ -15248,124 +15248,24 @@ const { makeString } = require("./parserCommon");
       return s0;
     }
 
-    async function peg$parsestringQ() {
-      var s0, s1, s2;
+    async function peg$parseQuotedStringBody(singleQuoted) {
+      var chars = [], ch, escaped,
+          characterClass = singleQuoted ? peg$c483 : peg$c484;
 
-      var key    = peg$currPos * 280 + 268,
-          cached = peg$resultsCache[key];
-
-      if (cached) {
-        peg$currPos = cached.nextPos;
-
-        return cached.result;
-      }
-
-      s0 = peg$currPos;
-      s1 = [];
-      if (peg$c449.test(input.charAt(peg$currPos))) {
-        s2 = input.charAt(peg$currPos);
-        peg$currPos++;
-      } else {
-        s2 = peg$FAILED;
-        if (peg$silentFails === 0) { await peg$fail(peg$c450); }
-      }
-      if (s2 === peg$FAILED) {
-        if (peg$c379.test(input.charAt(peg$currPos))) {
-          s2 = input.charAt(peg$currPos);
+      while (true) {
+        ch = input.charAt(peg$currPos);
+        if (ch !== "" && characterClass.regexp.test(ch)) {
+          chars.push(ch);
           peg$currPos++;
         } else {
-          s2 = peg$FAILED;
-          if (peg$silentFails === 0) { await peg$fail(peg$c380); }
-        }
-        if (s2 === peg$FAILED) {
-          s2 = await peg$parseslash();
-          if (s2 === peg$FAILED) {
-            if (input.charCodeAt(peg$currPos) === 91) {
-              s2 = peg$c454;
-              peg$currPos++;
-            } else {
-              s2 = peg$FAILED;
-              if (peg$silentFails === 0) { await peg$fail(peg$c455); }
-            }
-            if (s2 === peg$FAILED) {
-              if (input.charCodeAt(peg$currPos) === 93) {
-                s2 = peg$c456;
-                peg$currPos++;
-              } else {
-                s2 = peg$FAILED;
-                if (peg$silentFails === 0) { await peg$fail(peg$c457); }
-              }
-              if (s2 === peg$FAILED) {
-                if (peg$c483.test(input.charAt(peg$currPos))) {
-                  s2 = input.charAt(peg$currPos);
-                  peg$currPos++;
-                } else {
-                  s2 = peg$FAILED;
-                  if (peg$silentFails === 0) { await peg$fail(peg$c484); }
-                }
-              }
-            }
-          }
+          if (peg$silentFails === 0) { await peg$fail(characterClass.expected); }
+          escaped = await peg$parseslash();
+          if (escaped === peg$FAILED) { break; }
+          chars.push(escaped);
         }
       }
-      while (s2 !== peg$FAILED) {
-        s1.push(s2);
-        if (peg$c449.test(input.charAt(peg$currPos))) {
-          s2 = input.charAt(peg$currPos);
-          peg$currPos++;
-        } else {
-          s2 = peg$FAILED;
-          if (peg$silentFails === 0) { await peg$fail(peg$c450); }
-        }
-        if (s2 === peg$FAILED) {
-          if (peg$c379.test(input.charAt(peg$currPos))) {
-            s2 = input.charAt(peg$currPos);
-            peg$currPos++;
-          } else {
-            s2 = peg$FAILED;
-            if (peg$silentFails === 0) { await peg$fail(peg$c380); }
-          }
-          if (s2 === peg$FAILED) {
-            s2 = await peg$parseslash();
-            if (s2 === peg$FAILED) {
-              if (input.charCodeAt(peg$currPos) === 91) {
-                s2 = peg$c454;
-                peg$currPos++;
-              } else {
-                s2 = peg$FAILED;
-                if (peg$silentFails === 0) { await peg$fail(peg$c455); }
-              }
-              if (s2 === peg$FAILED) {
-                if (input.charCodeAt(peg$currPos) === 93) {
-                  s2 = peg$c456;
-                  peg$currPos++;
-                } else {
-                  s2 = peg$FAILED;
-                  if (peg$silentFails === 0) { await peg$fail(peg$c457); }
-                }
-                if (s2 === peg$FAILED) {
-                  if (peg$c483.test(input.charAt(peg$currPos))) {
-                    s2 = input.charAt(peg$currPos);
-                    peg$currPos++;
-                  } else {
-                    s2 = peg$FAILED;
-                    if (peg$silentFails === 0) { await peg$fail(peg$c484); }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-      if (s1 !== peg$FAILED) {
-        peg$savedPos = s0;
-        s1 = await peg$c477(s1);
-      }
-      s0 = s1;
 
-      peg$resultsCache[key] = { nextPos: peg$currPos, result: s0 };
-
-      return s0;
+      return chars;
     }
 
     async function peg$parseslash() {

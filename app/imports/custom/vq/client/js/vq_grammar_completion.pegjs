@@ -899,8 +899,9 @@
 			VAR3 = dollar "$" VARNAME
 			VARNAME = (([A-Za-zāčēģīķļņšūžĀČĒĢĪĶĻŅŠŪŽ] / "_") ([A-Za-zāčēģīķļņšūžĀČĒĢĪĶĻŅŠŪŽ] / "_" / [0-9])*)
 			StringQuotes = STRING_LITERAL1  / STRING_LITERAL2
-			STRING_LITERAL1 = quote "'" string_c stringQ quote "'"
-			STRING_LITERAL2 = dubble_quote '"' string_c stringQ dubble_quote '"'
+			STRING_LITERAL1 = quote "'" string_c ([^'\\\r\n] / slash)* quote "'"
+			STRING_LITERAL2 = dubble_quote doubleQuotes string_c ([^"“”\\\r\n])* dubble_quote doubleQuotes
+			doubleQuotes = ('"' / '“' / '”')
 
 			QName = Path:(Path / PathBrRound / PathBr / QNameReference)
 

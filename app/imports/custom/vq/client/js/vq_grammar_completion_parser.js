@@ -359,9 +359,12 @@ import { createVQ_Element } from './VQ_Element.js';
         peg$c315 = { type: "literal", value: ">=", description: "\">=\"" },
         peg$c316 = /^[\-_.:, \^$\/]/,
         peg$c317 = { type: "class", value: "[-_.:, ^$/]", description: "[-_.:, ^$/]" },
-        peg$c318 = /^[\-_.:, \^$()!@#%&*+?|\/]/,
-        peg$c319 = { type: "class", value: "[-_.:, ^$()!@#%&*+?|/]", description: "[-_.:, ^$()!@#%&*+?|/]" },
-        peg$c320 = async function(string) {return {string: string.join("")}},
+        peg$c318 = /^[^'\r\n]/,
+        peg$c319 = { type: "class", value: "[^'\\r\\n]", description: "[^'\\r\\n]" },
+        peg$c320 = /^[^"\u201c\u201d\r\n]/,
+        peg$doubleStringExpected = { type: "class", value: "[^\"\u201c\u201d\\r\\n]", description: "[^\"\u201c\u201d\\r\\n]" },
+        peg$leftDoubleQuoteExpected = { type: "literal", value: "\u201c", description: "\"\u201c\"" },
+        peg$rightDoubleQuoteExpected = { type: "literal", value: "\u201d", description: "\"\u201d\"" },
         peg$c321 = "like",
         peg$c322 = { type: "literal", value: "LIKE", description: "\"LIKE\"" },
         peg$c323 = "~*",
@@ -12913,7 +12916,12 @@ import { createVQ_Element } from './VQ_Element.js';
         if (s2 !== peg$FAILED) {
           s3 = await peg$parsestring_c();
           if (s3 !== peg$FAILED) {
-            s4 = await peg$parsestringQ();
+            s4 = [];
+            while (peg$currPos < input.length && peg$c318.test(input.charAt(peg$currPos))) {
+              s4.push(input.charAt(peg$currPos));
+              peg$currPos++;
+            }
+            if (peg$silentFails === 0) { await peg$fail(peg$c319); }
             if (s4 !== peg$FAILED) {
               s5 = await peg$parsequote();
               if (s5 !== peg$FAILED) {
@@ -12972,27 +12980,20 @@ import { createVQ_Element } from './VQ_Element.js';
       s0 = peg$currPos;
       s1 = await peg$parsedubble_quote();
       if (s1 !== peg$FAILED) {
-        if (input.charCodeAt(peg$currPos) === 34) {
-          s2 = peg$c262;
-          peg$currPos++;
-        } else {
-          s2 = peg$FAILED;
-          if (peg$silentFails === 0) { await peg$fail(peg$c263); }
-        }
+        s2 = await peg$parsedoubleQuotes();
         if (s2 !== peg$FAILED) {
           s3 = await peg$parsestring_c();
           if (s3 !== peg$FAILED) {
-            s4 = await peg$parsestringQ();
+            s4 = [];
+            while (peg$currPos < input.length && peg$c320.test(input.charAt(peg$currPos))) {
+              s4.push(input.charAt(peg$currPos));
+              peg$currPos++;
+            }
+            if (peg$silentFails === 0) { await peg$fail(peg$doubleStringExpected); }
             if (s4 !== peg$FAILED) {
               s5 = await peg$parsedubble_quote();
               if (s5 !== peg$FAILED) {
-                if (input.charCodeAt(peg$currPos) === 34) {
-                  s6 = peg$c262;
-                  peg$currPos++;
-                } else {
-                  s6 = peg$FAILED;
-                  if (peg$silentFails === 0) { await peg$fail(peg$c263); }
-                }
+                s6 = await peg$parsedoubleQuotes();
                 if (s6 !== peg$FAILED) {
                   s1 = [s1, s2, s3, s4, s5, s6];
                   s0 = s1;
@@ -17122,8 +17123,8 @@ import { createVQ_Element } from './VQ_Element.js';
       return s0;
     }
 
-    async function peg$parsestringQ() {
-      var s0, s1, s2;
+    async function peg$parsedoubleQuotes() {
+      var s0;
 
       var key    = peg$currPos * 410 + 269,
           cached = peg$resultsCache[key];
@@ -17134,70 +17135,25 @@ import { createVQ_Element } from './VQ_Element.js';
         return cached.result;
       }
 
-      s0 = peg$currPos;
-      s1 = [];
-      if (peg$c234.test(input.charAt(peg$currPos))) {
-        s2 = input.charAt(peg$currPos);
+      if (input.charCodeAt(peg$currPos) === 34) {
+        s0 = peg$c262;
         peg$currPos++;
       } else {
-        s2 = peg$FAILED;
-        if (peg$silentFails === 0) { await peg$fail(peg$c235); }
-      }
-      if (s2 === peg$FAILED) {
-        if (peg$c244.test(input.charAt(peg$currPos))) {
-          s2 = input.charAt(peg$currPos);
+        s0 = peg$FAILED;
+        if (peg$silentFails === 0) { await peg$fail(peg$c263); }
+        if (input.charCodeAt(peg$currPos) === 0x201c) {
+          s0 = "\u201c";
           peg$currPos++;
         } else {
-          s2 = peg$FAILED;
-          if (peg$silentFails === 0) { await peg$fail(peg$c245); }
-        }
-        if (s2 === peg$FAILED) {
-          if (peg$c318.test(input.charAt(peg$currPos))) {
-            s2 = input.charAt(peg$currPos);
+          if (peg$silentFails === 0) { await peg$fail(peg$leftDoubleQuoteExpected); }
+          if (input.charCodeAt(peg$currPos) === 0x201d) {
+            s0 = "\u201d";
             peg$currPos++;
           } else {
-            s2 = peg$FAILED;
-            if (peg$silentFails === 0) { await peg$fail(peg$c319); }
+            if (peg$silentFails === 0) { await peg$fail(peg$rightDoubleQuoteExpected); }
           }
         }
       }
-      if (s2 !== peg$FAILED) {
-        while (s2 !== peg$FAILED) {
-          s1.push(s2);
-          if (peg$c234.test(input.charAt(peg$currPos))) {
-            s2 = input.charAt(peg$currPos);
-            peg$currPos++;
-          } else {
-            s2 = peg$FAILED;
-            if (peg$silentFails === 0) { await peg$fail(peg$c235); }
-          }
-          if (s2 === peg$FAILED) {
-            if (peg$c244.test(input.charAt(peg$currPos))) {
-              s2 = input.charAt(peg$currPos);
-              peg$currPos++;
-            } else {
-              s2 = peg$FAILED;
-              if (peg$silentFails === 0) { await peg$fail(peg$c245); }
-            }
-            if (s2 === peg$FAILED) {
-              if (peg$c318.test(input.charAt(peg$currPos))) {
-                s2 = input.charAt(peg$currPos);
-                peg$currPos++;
-              } else {
-                s2 = peg$FAILED;
-                if (peg$silentFails === 0) { await peg$fail(peg$c319); }
-              }
-            }
-          }
-        }
-      } else {
-        s1 = peg$FAILED;
-      }
-      if (s1 !== peg$FAILED) {
-        peg$savedPos = s0;
-        s1 = await peg$c320(s1);
-      }
-      s0 = s1;
 
       peg$resultsCache[key] = { nextPos: peg$currPos, result: s0 };
 
