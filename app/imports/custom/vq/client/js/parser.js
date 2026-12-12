@@ -74,6 +74,11 @@ function getPrefix(givenPrefix){
 	return givenPrefix;
 }
 
+function hasSubQueryChild(clazz){
+	if(clazz == null || typeof clazz["children"] === "undefined") return false;
+	return clazz["children"].some(child => child["isSubQuery"] == true || child["isGlobalSubQuery"] == true);
+}
+
 function initiate_variables(vna, count, pt, ep, st,internal, prt, idT, ct, memS, knPr, clID, attribNames, expr,  variableNT, variableNC, ord, fId, cl){
 	tripleTable = [];
 	filetrAsTripleTable = [];
@@ -248,7 +253,7 @@ function parse_attrib(cl, expr, variableNT, variableNC, attribNames, clID, parse
 	var result = generateExpression(parsed_exp1, "", className, classSchemaName, alias, true, isSimpleVariable, false);
 	//var resultSQL = generateExpressionSQL(parsed_exp1, "", className, classSchemaName, alias, true, isSimpleVariable, false);
 
-	if(alias != null && typeof symbolTable[classID] !== "undefined" && typeof symbolTable[classID][expr] !== "undefined" && symbolTable[classID][expr].length == 1 && symbolTable[classID][expr][0]["kind"].indexOf("_ALIAS") != -1){
+	if(alias != null && alias != expr && typeof symbolTable[classID] !== "undefined" && typeof symbolTable[classID][expr] !== "undefined" && symbolTable[classID][expr].length == 1 && symbolTable[classID][expr][0]["kind"].indexOf("_ALIAS") != -1){
 		tripleTable.push({"BIND":"BIND(?" + expr + " AS ?" + alias + ")"})
 	}
 
@@ -2891,7 +2896,8 @@ function generateExpression(expressionTable, SPARQLstring, className, classSchem
 					"message" : "Aggregates are allowed only in result sets",
 					"isBlocking" : true
 				});
-			 } else if(className == "[ ]" || className == "[ + ]"){
+			 } else if((className == "[ ]" || className == "[ + ]") && !hasSubQueryChild(currentClass)){
+				 // a control node with a subquery link aggregates over the subquery's results
 				 messages.push({
 					"type" : "Error",
 					"message" : "Inline aggregation can not be used in control nodes not linked to a data instance",
