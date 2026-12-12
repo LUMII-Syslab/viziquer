@@ -9,6 +9,7 @@ import { createElement, useEffect, useState } from 'react';
 import {
     ComplexPropertySelector,
     formatQuery,
+    makeDefaultSelection,
     rewriteQueryWithPrefixes,
     reorderOptional,
 } from "multicardinal-table";
@@ -69,19 +70,179 @@ async function getPropertySuggestions(selectedType, propertyType, limit) {
 }
 
 /**
- * @return {ComplexPropertySelection}
+ * @typedef {import("multicardinal-table").ComplexPropertySelection} ComplexPropertySelection
+ * @typedef {import("multicardinal-table").SelectedProperty} SelectedProperty
+ * @typedef {import("multicardinal-table").ConstraintNode} ConstraintNode
+ * @typedef {import("multicardinal-table").EqualsConstraint} EqualsConstraint
+ * @typedef {import("multicardinal-table").SuggestionsFetcher} SuggestionsFetcher
+ * @typedef {import("multicardinal-table").Suggestion} Suggestion
  */
-function makeDefaultSelection() {
-    return {
-        rdfType: { names: [] },
-        dataProps: [],
-        objectProps: [],
-    };
+
+const RDF_TYPE = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
+
+/**
+ * What is known about a diagram element: its classes and (IRIs of) its properties.
+ *
+ * @typedef {{ types: string[], dataProps: string[], objectProps: string[] }} ElementInfo
+ */
+
+/**
+ * Helper for building a selection out of property paths.
+ */
+function makeSelectionBuilder() {
+    /** @type {ComplexPropertySelection} */
+    const selection = makeDefaultSelection();
+    let nextPropertyNumber = 1;
+    let nextNodeNumber = 1;
+
+    /**
+     * @param {string[]} path
+     * @param {{ mandatory?: boolean, hidden?: boolean }} [opts]
+     * @return {string} id of the added property
+     */
+    function addProperty(path, opts = {}) {
+        const id = `p${nextPropertyNumber++}`;
+        selection.properties.push({
+            id,
+            alternatives: [path],
+            mandatory: opts.mandatory ?? false,
+            ...(opts.hidden ? { hidden: true } : {}),
+        });
+        return id;
+    }
+
+    /**
+     * Require the item at `prefix` to be one of `types`.
+     *
+     * @param {string[]} prefix
+     * @param {string[]} types
+     */
+    function addTypeConstraint(prefix, types) {
+        if (types.length === 0) return;
+
+        const propertyId = addProperty([...prefix, RDF_TYPE], { mandatory: true, hidden: true });
+        /** @type {EqualsConstraint[]} */
+        const equalsConstraints = types.map((type) => ({
+            subType: "equals",
+            id: `c${nextNodeNumber++}`,
+            target: { kind: "property", propertyId },
+            value: { kind: "literal", value: type },
+        }));
+
+        selection.constraints.push(
+            equalsConstraints.length === 1
+                ? equalsConstraints[0]
+                : {
+                    subType: "group",
+                    id: `g${nextNodeNumber++}`,
+                    operator: "or",
+                    children: equalsConstraints,
+                },
+        );
+    }
+
+    /**
+     * Add the element's type constraint and properties, all relative to `prefix`.
+     *
+     * @param {string[]} prefix
+     * @param {ElementInfo} info
+     */
+    function addElement(prefix, info) {
+        if (prefix.length > 0) addProperty(prefix);
+        addTypeConstraint(prefix, info.types);
+        for (const prop of [...info.dataProps, ...info.objectProps]) {
+            addProperty([...prefix, prop]);
+        }
+    }
+
+    return { selection, addProperty, addTypeConstraint, addElement };
 }
 
 /**
- * @typedef {NonNullable<Parameters<typeof ComplexPropertySelector>[0]["selection"]>} ComplexPropertySelection
+ * @param {ConstraintNode[]} nodes
+ * @return {Generator<import("multicardinal-table").Constraint>}
  */
+function* iterConstraints(nodes) {
+    for (const node of nodes) {
+        if (node.subType === "group") {
+            yield* iterConstraints(node.children);
+        } else {
+            yield node;
+        }
+    }
+}
+
+/**
+ * Find the class that the item at the end of `path` is required to be, if any.
+ *
+ * @param {ComplexPropertySelection} selection
+ * @param {string[]} path
+ * @return {string | null}
+ */
+function findClassOfPath(selection, path) {
+    const typePath = [...path, RDF_TYPE];
+    const typePropertyIds = new Set(
+        selection.properties
+            .filter(({ alternatives }) => alternatives.some((steps) => (
+                steps.length === typePath.length
+                    && steps.every((step, i) => step === typePath[i])
+            )))
+            .map(({ id }) => id),
+    );
+
+    for (const constraint of iterConstraints(selection.constraints)) {
+        if (constraint.subType !== "equals" || constraint.negated) continue;
+        const { target, value } = constraint;
+        if (target.kind === "property" && typePropertyIds.has(target.propertyId)
+            && value.kind === "literal" && value.value) {
+            return value.value;
+        }
+    }
+
+    return null;
+}
+
+/**
+ * @type {SuggestionsFetcher}
+ */
+async function fetchSuggestions({ target, selection }) {
+    if (target.kind === "propertyStep") {
+        const property = selection.properties.find(({ id }) => id === target.propertyId);
+        const steps = property?.alternatives[target.alternativeIndex] ?? [];
+        const rdfType = findClassOfPath(selection, steps.slice(0, target.stepIndex));
+
+        const [dataProps, objectProps] = await Promise.all([
+            getPropertySuggestions(rdfType, "Data"),
+            getPropertySuggestions(rdfType, "Object"),
+        ]);
+
+        /** @type {Map<string, Suggestion>} */
+        const byValue = new Map();
+        for (const it of [{ label: "rdf:type", value: RDF_TYPE }, ...dataProps, ...objectProps]) {
+            if (!byValue.has(it.value)) byValue.set(it.value, it);
+        }
+        return [...byValue.values()];
+    }
+
+    if (target.kind === "constraintArg" && target.subType === "equals" && target.arg === "value") {
+        const constraint = [...iterConstraints(selection.constraints)]
+            .find(({ id }) => id === target.constraintId);
+        if (constraint?.target.kind !== "property") return [];
+        const { propertyId } = constraint.target;
+        const property = selection.properties.find(({ id }) => id === propertyId);
+        const isTypeProperty = property?.alternatives
+            .some((steps) => steps[steps.length - 1] === RDF_TYPE);
+        if (!isTypeProperty) return [];
+
+        return getClasses()
+            .then((res) => (res || []).map(({ iri, prefixedName }) => ({
+                label: `${prefixedName}`,
+                value: iri,
+            })));
+    }
+
+    return [];
+}
 
 /**
  * Call `setClass` with selected element's type.
@@ -129,10 +290,12 @@ function useSyncWithDiagram(setSelection) {
      * @param {{[key: string]: string}} prefixes
      * @param {Awaited<ReturnType<createVQ_Element>>} vqItem
      *
-     * @return {Promise<ComplexPropertySelection>}
+     * @return {Promise<ElementInfo>}
      */
-    async function topPropsToSelection(prefixes, vqItem) {
-        if (!vqItem) return makeDefaultSelection();
+    async function topPropsToElementInfo(prefixes, vqItem) {
+        /** @type {ElementInfo} */
+        const emptyInfo = { types: [], dataProps: [], objectProps: [] };
+        if (!vqItem) return emptyInfo;
 
         /**
          * @param {string} itemName
@@ -160,35 +323,28 @@ function useSyncWithDiagram(setSelection) {
               })
         ]);
 
-        if (!resolvedClass) return {
-            ...makeDefaultSelection(),
-            rdfType: { names: resolvedTypes },
-        };
+        if (!resolvedClass) return { ...emptyInfo, types: resolvedTypes };
 
         const [dataProps, objectProps] = await Promise.all([
             getPropertySuggestions(resolvedClass, "Data", dataLimit)
-                .then((res) => res.map(({ value }) => {
-                    /** @type {ComplexPropertySelection["dataProps"][number]} */
-                    const prop = ({ names: [value], mandatory: false });
-                    return prop;
-                })),
+                .then((res) => res.map(({ value }) => value)),
             getPropertySuggestions(resolvedClass, "Object", objLimit)
-                .then((res) => res.map(({ value }) => {
-                    /** @type {ComplexPropertySelection["objectProps"][number]} */
-                    const prop = {
-                        names: [value],
-                        selection: makeDefaultSelection(),
-                        mandatory: false,
-                    };
-                    return prop;
-                })),
+                .then((res) => res.map(({ value }) => value)),
         ]);
 
-        return {
-            rdfType: { names: resolvedTypes },
-            dataProps,
-            objectProps,
-        };
+        return { types: resolvedTypes, dataProps, objectProps };
+    }
+
+    /**
+     * @param {{[key: string]: string}} prefixes
+     * @param {Awaited<ReturnType<createVQ_Element>>} vqItem
+     *
+     * @return {Promise<ComplexPropertySelection>}
+     */
+    async function topPropsToSelection(prefixes, vqItem) {
+        const builder = makeSelectionBuilder();
+        builder.addElement([], await topPropsToElementInfo(prefixes, vqItem));
+        return builder.selection;
     }
 
     /**
@@ -231,9 +387,9 @@ function useSyncWithDiagram(setSelection) {
         if (!endObj) throw new Error("End element could not be found!");
         if (!linkObj) throw new Error("Link element could not be found!");
 
-        const [startSelection, endSelection, linkName] = await Promise.all([
-            topPropsToSelection(prefixes, startObj),
-            topPropsToSelection(prefixes, endObj),
+        const [startInfo, endInfo, linkName] = await Promise.all([
+            topPropsToElementInfo(prefixes, startObj),
+            topPropsToElementInfo(prefixes, endObj),
             linkObj
                 .getName()
                 .then(itemNameToPrefixedName)
@@ -242,29 +398,24 @@ function useSyncWithDiagram(setSelection) {
 
         if (!linkName) throw new Error("link name could not be found");
 
-        const tmpReplaceIndex = startSelection
-              .objectProps
-              .findIndex((item) => item.names.includes(linkName));
-        // NOTE: Correcting the index to make slicing by index simpler
-        const replaceIndex = (tmpReplaceIndex === -1)
-              ? startSelection.objectProps.length
-              : tmpReplaceIndex;
+        // NOTE: The link keeps its place among the start element's object properties (or goes
+        // last) and the end element's properties are added as paths through the link.
+        const objectProps = startInfo.objectProps.includes(linkName)
+              ? startInfo.objectProps
+              : [...startInfo.objectProps, linkName];
 
-        /** @type {ComplexPropertySelection} */
-        const finalSelection = {
-            ...startSelection,
-            objectProps: [
-                ...startSelection.objectProps.slice(0, replaceIndex),
-                {
-                    mandatory: false,
-                    names: [linkName],
-                    selection: endSelection,
-                },
-                ...startSelection.objectProps.slice(replaceIndex + 1),
-            ],
-        };
+        const builder = makeSelectionBuilder();
+        builder.addTypeConstraint([], startInfo.types);
+        for (const prop of startInfo.dataProps) builder.addProperty([prop]);
+        for (const prop of objectProps) {
+            if (prop === linkName) {
+                builder.addElement([linkName], endInfo);
+            } else {
+                builder.addProperty([prop]);
+            }
+        }
 
-        return finalSelection;
+        return builder.selection;
     }
 
     /**
@@ -295,14 +446,13 @@ function useSyncWithDiagram(setSelection) {
 
         const newClass = resolvePrefixedName(prefixes, prefixedClass);
 
-        return {
-            rdfType: { names: [newClass || ""] },
-            dataProps: newProperties.map(({ value }) => ({
-                names: [value],
-                mandatory: false,
-            })),
+        const builder = makeSelectionBuilder();
+        builder.addElement([], {
+            types: newClass ? [newClass] : [],
+            dataProps: newProperties.map(({ value }) => value),
             objectProps: [],
-        };
+        });
+        return builder.selection;
     }
 
     useEffect(() => {
@@ -394,26 +544,7 @@ export function QueryGeneratorView() {
             {
                 selection,
                 onSelectionChange: setSelection,
-                suggestionsFetcher: async ({ target, selection }) => {
-                    if (target.kind === "rdfType") {
-                        return getClasses()
-                            .then((res) => (res || []).map(({ iri, prefixedName }) => ({
-                                label: `${prefixedName}`,
-                                value: iri,
-                            })));
-                    }
-                    if (target.kind === "dataProp") {
-                        // TODO: Handle union
-                        const rdfType = selection.rdfType.names[0];
-                        return getPropertySuggestions(rdfType, "Data");
-                    }
-                    if (target.kind === "objectProp") {
-                        // TODO: Handle union
-                        const rdfType = selection.rdfType.names[0];
-                        return getPropertySuggestions(rdfType, "Object");
-                    }
-                    return [];
-                },
+                suggestionsFetcher: fetchSuggestions,
             },
         ),
         createElement(
