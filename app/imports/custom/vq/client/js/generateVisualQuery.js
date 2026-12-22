@@ -762,6 +762,7 @@ class Graph {
     if (!segmentRoot?.isUnit()) {
       for (const n of segmentGraph.values()) {
         if (
+          chainTip.instance !== null &&
           n.instance === chainTip.instance &&
           n.blockContext === segmentGraph.ctx
         ) {
@@ -871,7 +872,7 @@ class Edge {
   async resolveName(selectedVariables) {
     if (this.resolved) return;
     if (this.type === NodeTypes.NamedNode) {
-      this.name = await resolveProperty(this.name);
+      this.name = await propertyName(this.name);
     } else if (this.type === NodeTypes.Variable) {
       this.name = predicateExpression(this.name, selectedVariables);
     }
@@ -1498,8 +1499,13 @@ function collectPatternVars(pattern) {
 
 /**
  * Splits a WHERE clause into the minimal number of ordered segments.
- * A split is only introduced when a boundary pattern references a variable
- * introduced by a preceding boundary in the current segment (non-BGP variable overlap).
+ *
+ * Only order-sensitive patterns (BIND, MINUS, OPTIONAL, subqueries) split:
+ * - after such a pattern, if a later pattern uses a variable it introduces;
+ * - before such a pattern, if it uses a variable introduced by a VALUES in the
+ *   current segment. A VALUES is not a node, so the diagram cannot otherwise
+ *   express that the pattern must see its bindings. VALUES itself is joined
+ *   with the group and commutes with triples and other VALUES.
  *
  * @param {WherePattern[]} where
  * @returns {WherePattern[][]}
@@ -1509,7 +1515,6 @@ function splitIntoOrderedSegments(where) {
 
   const isBoundaryPattern = (p) =>
     p.type === WhereType.Bind ||
-    p.type === WhereType.Values ||
     p.type === WhereType.Minus ||
     p.type === WhereType.Optional ||
     (p.type === WhereType.Group &&
@@ -1518,15 +1523,28 @@ function splitIntoOrderedSegments(where) {
   const segments = [];
   let current = [];
   const previousVars = new Set();
+  // variables introduced by a VALUES in the current segment
+  let valuesVars = new Set();
 
   for (let i = 0; i < where.length; i++) {
     const pattern = where[i];
     const patternVars = collectPatternVars(pattern);
 
     if (!isBoundaryPattern(pattern)) {
+      if (pattern.type === WhereType.Values) {
+        for (const v of patternVars) {
+          if (!previousVars.has(v)) valuesVars.add(v);
+        }
+      }
       for (const v of patternVars) previousVars.add(v);
       current.push(pattern);
       continue;
+    }
+
+    if (current.length > 0 && [...patternVars].some((v) => valuesVars.has(v))) {
+      segments.push(current);
+      current = [];
+      valuesVars = new Set();
     }
 
     const newVars = new Set(
@@ -1553,6 +1571,7 @@ function splitIntoOrderedSegments(where) {
     if (needsSplit) {
       segments.push(current);
       current = [];
+      valuesVars = new Set();
     }
   }
 
@@ -1914,7 +1933,11 @@ async function buildSegment(
   const newSubqueryVars = await buildInnerBlocks(parsedQuery, graph);
   await applySubqueryVars(graph, newSubqueryVars, selectedVariables);
   if (isOutermostBlock) {
-    await applyAttributes(graph, selectedVariables);
+    await applyAttributes(
+      graph,
+      selectedVariables,
+      literalTripleSubjects(parsedQuery),
+    );
     await graph.resolveNames(selectedVariables);
   }
   applySelectAttributes(graph, selectedVariables);
@@ -1931,7 +1954,7 @@ async function buildSegment(
     selectedVariables,
     graphSegments,
   );
-  await applyLiteralTriples(parsedQuery, graph);
+  await applyLiteralTriples(parsedQuery, graph, selectedVariables);
   graph.connectComponents();
 
   return graph;
@@ -1966,9 +1989,34 @@ function pathToIRIString(path) {
     return path.items.map(itemToString).join("|");
   }
   if (path.pathType === "/") {
-    return path.items.map(itemToString).join("/");
+    // "/" binds tighter than "|", so an alternative inside a sequence needs parentheses
+    return path.items
+      .map((item) =>
+        isAlternative(item) ? `(${itemToString(item)})` : itemToString(item),
+      )
+      .join("/");
   }
   throw new Error(`can\'t process path expression: ${JSON.stringify(path)}`);
+}
+
+/**
+ * @param {PropertyPath|NamedNode} item
+ * @returns {boolean}
+ */
+function isAlternative(item) {
+  return item.type === "path" && item.pathType === "|";
+}
+
+/**
+ * A property in an edge, attribute or path: its name, or an IRI reference if
+ * the data model does not know it (a bare IRI cannot be parsed, e.g. a path
+ * would be split at its "/").
+ * @param {string} iri
+ * @returns {Promise<string>}
+ */
+async function propertyName(iri) {
+  const name = await resolveProperty(iri);
+  return name === iri ? `<${iri}>` : name;
 }
 
 /**
@@ -1978,7 +2026,7 @@ function pathToIRIString(path) {
 async function resolvePathExpression(path) {
   const resolveSingle = async (item) => {
     if (item.termType === NodeTypes.NamedNode) {
-      return await resolveProperty(item.value);
+      return await propertyName(item.value);
     } else if (item.type === "path") {
       return await resolvePathExpression(/** @type {PropertyPath} */ (item));
     }
@@ -2013,7 +2061,7 @@ async function resolvePathExpression(path) {
   const parts = [];
   for (const item of path.items) {
     if (item.termType === NodeTypes.NamedNode) {
-      parts.push(await resolveProperty(item.value));
+      parts.push(await propertyName(item.value));
     } else if (item.type === "path") {
       parts.push(
         await resolvePathExpression(/** @type {PropertyPath} */ (item)),
@@ -2022,7 +2070,11 @@ async function resolvePathExpression(path) {
   }
 
   if (path.pathType === "|") return parts.join(" | ");
-  if (path.pathType === "/") return parts.join("/");
+  if (path.pathType === "/") {
+    return parts
+      .map((part, i) => (isAlternative(path.items[i]) ? `(${part})` : part))
+      .join("/");
+  }
   throw new Error(`can\'t process path expression: ${JSON.stringify(path)}`);
 }
 
@@ -2081,17 +2133,42 @@ function predicateExpression(name, selectedVariables) {
 }
 
 /**
+ * Triples with a literal object; they become conditions on the node of their
+ * subject (applyLiteralTriples).
+ * @param {ParsedQuery} parsedQuery
+ * @returns {Triple[]}
+ */
+function literalTriples(parsedQuery) {
+  return parsedQuery.where
+    .filter((w) => w.type === WhereType.BGP)
+    .flatMap((w) => w.triples)
+    .filter((t) => t.object.termType === NodeTypes.Literal);
+}
+
+/**
+ * Variables that are the subject of a triple with a literal object. Such a
+ * triple becomes a `p -> value` condition on the variable's node, relative to
+ * that node, so the node must not be absorbed into its parent.
+ * @param {ParsedQuery} parsedQuery
+ * @returns {Set<string>}
+ */
+function literalTripleSubjects(parsedQuery) {
+  return new Set(literalTriples(parsedQuery).map((t) => t.subject.value));
+}
+
+/**
  * @param {Graph} graph
  * @param {Set<string>} selectedVariables
+ * @param {Set<string>} literalSubjects
  */
-async function applyAttributes(graph, selectedVariables) {
+async function applyAttributes(graph, selectedVariables, literalSubjects) {
   const toAbsorb = [];
 
   for (const node of graph.values()) {
     if (node.type !== NodeTypes.Variable || node.incoming.length !== 1)
       continue;
     const edge = node.incoming[0];
-    if (isAbsorbableAttribute(edge)) {
+    if (isAbsorbableAttribute(edge) && !literalSubjects.has(node.instance)) {
       toAbsorb.push({ node, edge });
     }
   }
@@ -2120,6 +2197,19 @@ async function applyAttributes(graph, selectedVariables) {
 }
 
 /**
+ * The expression of an attribute that defines a variable (BIND, SELECT
+ * expression). An attribute whose expression is just an IRI or name means the
+ * value of that property, so a constant IRI is written as iri("...").
+ * @param {Expression} expr
+ * @returns {Promise<string>}
+ */
+async function attributeValueExpression(expr) {
+  return expr.termType === NodeTypes.NamedNode
+    ? `iri("${expr.value}")`
+    : await expressionToString(expr);
+}
+
+/**
  * @param {ParsedQuery} parsedQuery
  * @param {Graph} graph
  */
@@ -2130,7 +2220,7 @@ async function applyExpressionProjections(parsedQuery, graph) {
       const targetNode = graph.findOrCreateNode(vars);
       targetNode.attributes.push(
         new Attribute(
-          await expressionToString(variable.expression),
+          await attributeValueExpression(variable.expression),
           variable.variable.value,
           false,
           false,
@@ -2282,7 +2372,7 @@ function applyBlockFields(graph, parsedQuery) {
  */
 async function expressionToString(expr, replacements = {}) {
   if (expr.termType === NodeTypes.NamedNode) {
-    return await resolveProperty(expr.value);
+    return await propertyName(expr.value);
   }
 
   if (expr.termType === NodeTypes.Literal) {
@@ -2325,7 +2415,14 @@ async function expressionToString(expr, replacements = {}) {
       if (expr.distinct) {
         prefix = "DISTINCT ";
       }
-      return `${aggregate}(${prefix}${argumentString})`;
+      // The default separator is " " in SPARQL but ", " in ViziQuer, so it is
+      // always written (in the form `, "sep"`; the grammar does not extract the
+      // string from the `; SEPARATOR="sep"` form).
+      const separator =
+        aggregate === "group_concat"
+          ? `, ${JSON.stringify(expr.separator ?? " ")}`
+          : "";
+      return `${aggregate}(${prefix}${argumentString}${separator})`;
     }
   }
 
@@ -2484,7 +2581,7 @@ async function applyBindExpressions(
 
     targetNode.attributes.push(
       new Attribute(
-        await expressionToString(w.expression),
+        await attributeValueExpression(w.expression),
         w.variable.value,
         !selectedVariables.has(w.variable.value),
         true,
@@ -2655,24 +2752,61 @@ async function applyFilterExpressions(parsedQuery, graph, graphSegments) {
 }
 
 /**
+ * @param {Graph} graph
+ * @param {string} base
+ * @returns {string} a name used by no node or attribute of the graph
+ */
+function freshName(graph, base) {
+  const used = new Set();
+  for (const node of graph.values()) {
+    used.add(node.instance);
+    for (const attr of node.attributes) used.add(attr.alias);
+  }
+  let name = base;
+  for (let i = 2; used.has(name); i++) name = `${base}${i}`;
+  return name;
+}
+
+/**
  * @param {ParsedQuery} parsedQuery
  * @param {Graph} graph
+ * @param {Set<string>} selectedVariables
  */
-async function applyLiteralTriples(parsedQuery, graph) {
-  const literalTriples = parsedQuery.where
-    .filter((w) => w.type === WhereType.BGP)
-    .flatMap((w) => w.triples)
-    .filter((t) => t.object.termType === NodeTypes.Literal);
-
-  for (const triple of literalTriples) {
+async function applyLiteralTriples(parsedQuery, graph, selectedVariables) {
+  for (const triple of literalTriples(parsedQuery)) {
     const targetNode = graph.findNodeForVariableInContext([
       triple.subject.value,
     ]);
-    if (!targetNode) continue;
+    if (targetNode) {
+      await applyLiteralTriple(triple, targetNode, graph, selectedVariables);
+    }
+  }
+}
 
+/**
+ * Adds a triple with a literal object to the node of its subject.
+ * @param {Triple} triple
+ * @param {Node} targetNode
+ * @param {Graph} graph
+ * @param {Set<string>} selectedVariables
+ */
+async function applyLiteralTriple(triple, targetNode, graph, selectedVariables) {
+  const literalValue = await expressionToString(triple.object);
+
+  if (triple.predicate.termType === NodeTypes.Variable) {
+    // A `p -> value` condition needs a property; a variable predicate becomes
+    // a helper attribute (the triple) with a condition on its value.
+    const name = triple.predicate.value;
+    const predicate = predicateExpression(name, selectedVariables);
+    const alias = freshName(graph, `${name}_value`);
+    targetNode.attributes.push(new Attribute(predicate, alias, true, true));
+    targetNode.conditions.push(`@${alias} = ${literalValue}`);
+  } else if (triple.predicate.type === "path") {
+    // a path has no IRI of its own; it is written in the bracketed path form
+    const path = await resolvePathExpression(triple.predicate);
+    targetNode.conditions.push(`[[${path}]] -> ${literalValue}`);
+  } else {
     const predicateName = await resolveProperty(triple.predicate.value);
-    const literalValue = await expressionToString(triple.object);
-
     targetNode.conditions.push(`${predicateName} -> ${literalValue}`);
   }
 }
