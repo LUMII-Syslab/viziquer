@@ -2177,7 +2177,7 @@ function generateSPARQLtext(abstractQueryTable){
 			});
 
 
-			let having = getHaving(rootClass["having"], result["fieldNames"], rootClass["identification"]["_id"], idTable, emptyPrefix, referenceTable, classMembership, knownPrefixes, symbolTable, generateIdsResult.variableNamesTable, generateIdsResult.variableNamesCounter);
+			let having = getHaving(rootClass["having"], result["fieldNames"], rootClass["identification"]["_id"], idTable, emptyPrefix, referenceTable, symbolTable, classMembership, knownPrefixes, generateIdsResult.variableNamesTable, generateIdsResult.variableNamesCounter);
 
 
 			 //SELECT DISTINCT
@@ -2934,7 +2934,11 @@ function forAbstractQueryTable(variableNamesTable, variableNamesCounter, attribu
 						// MAIN SELECT simple variables (not undet NOT link and is not internal)
 						if(underNotLink != true && (field["isInternal"] != true || field["exp"].startsWith("?"))){
 							if(field["exp"].startsWith("??") == false ){
-								sparqlTable["selectMain"]["simpleVariables"].push({"alias": alias, "value" : alias});
+								// with a selected predicate variable the alias is "?alias ?p"; add each
+								// variable on its own, so a variable selected elsewhere too is not repeated
+								for(const variable of alias.split(" ")){
+									sparqlTable["selectMain"]["simpleVariables"].push({"alias": variable, "value" : variable});
+								}
 								for(let variable in result["variables"]){
 									if(typeof result["variables"][variable] === 'string') sparqlTable["innerDistinct"]["simpleVariables"].push(result["variables"][variable]);
 								}
@@ -2963,16 +2967,18 @@ function forAbstractQueryTable(variableNamesTable, variableNamesCounter, attribu
 	if(clazz["isBlankNode"] != true)sparqlTable["simpleTriples"] = classSimpleTriples;
 	else {
 
-		var isBlankNode = true;
+		// a blank node with condition links cannot be written inline as [ ... ]: the
+		// links refer to it by its label, which would then denote another blank node
+		var writeInline = typeof clazz["conditionLinks"] === "undefined" || clazz["conditionLinks"].length == 0;
 		for(let v in classSimpleTriples){
 			for(let triple in classSimpleTriples[v]["triple"]){
 				if(typeof classSimpleTriples[v]["triple"][triple] !=="function" && classSimpleTriples[v]["triple"][triple].indexOf("<") !== -1 && classSimpleTriples[v]["triple"][triple].indexOf(">") != -1) {
-					isBlankNode = false;
+					writeInline = false;
 					break;
 				}
 			}
 		}
-		if(isBlankNode == true){
+		if(writeInline == true){
 			sparqlTable["blankNodeTriples"] = classSimpleTriples;
 			if(typeof clazz.children !== "undefined" && clazz.children.length > 0){
 				sparqlTable["isParentBlankNode"] = true;
@@ -3370,6 +3376,11 @@ function forAbstractQueryTable(variableNamesTable, variableNamesCounter, attribu
 						if(blankNodes.length > 0) object = object + ". " + blankNodes.join(". ");
 
 					}
+					else if(typeof temp["sparqlTable"]["blankNodeTriples"] === "undefined"){
+						// the blank node is not written inline (it has condition links), so refer to it by its label
+						object = temp["sparqlTable"]["class"];
+						if(object.startsWith("?_:name"))object = object.substring(1);
+					}
 					else{
 						object = "[";
 						let blankNodes = [];
@@ -3750,7 +3761,7 @@ function getHaving(having, fieldNames, rootClass_id, idTable, emptyPrefix, refer
 	let messages = [];
 	let havingTripleTable = [];
 	let result = null;
-	if(typeof having !== "undefined" && having !== null && having["exp"] !== "")result = parse_attrib(null, having["exp"], variableNamesTable, variableNamesCounter, [], rootClass_id, having["parsed_exp"], null, idTable[rootClass_id],idTable[rootClass_id], [], [], 0, emptyPrefix, [], false, [], idTable, referenceTable, classMembership, null, knownPrefixes, 99999999);
+	if(typeof having !== "undefined" && having !== null && having["exp"] !== "")result = parse_attrib(null, having["exp"], variableNamesTable, variableNamesCounter, [], rootClass_id, having["parsed_exp"], null, idTable[rootClass_id],idTable[rootClass_id], [], [], 0, emptyPrefix, symbolTable, false, [], idTable, referenceTable, classMembership, null, knownPrefixes, 99999999);
 	return result;
 }
 
@@ -5740,6 +5751,8 @@ function getAggregationFromFragment(clazz){
 	}
 
   for (const subclazz of clazz["children"]) {
+		// a subquery is a separate aggregation scope, checked on its own
+		if(subclazz["isSubQuery"] == true || subclazz["isGlobalSubQuery"] == true) continue;
 		var aggregationTemp = getAggregationFromFragment(subclazz);
 		aggregation = aggregation.concat(aggregationTemp);
 	}
