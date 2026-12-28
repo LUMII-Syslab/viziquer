@@ -268,8 +268,10 @@ function buildOptionsBase(httpOptions, method, timeout = 0) {
     headers: new Headers(COMMON_HEADERS),
   }
 
-  if (typeof httpOptions.endpointUsername === 'string' && typeof httpOptions.endpointPassword === 'string') {
-    base.authorization = `Basic ${btoa(`${httpOptions.endpointUsername}:${httpOptions.endpointPassword}`)}`
+  // NOTE: projects without credentials can have empty strings here
+  if (httpOptions.endpointUsername && typeof httpOptions.endpointPassword === 'string') {
+    const credentials = Buffer.from(`${httpOptions.endpointUsername}:${httpOptions.endpointPassword}`).toString('base64')
+    base.headers.set('Authorization', `Basic ${credentials}`)
   }
 
   if (timeout) {
@@ -855,7 +857,10 @@ Meteor.methods({
 
     const HTTP_REQUEST_BUILDER = selectHttpRequestProfile(options);
 
-    const httpOptions = {};
+    const httpOptions = {
+      endpointUsername: options.endpointUsername,
+      endpointPassword: options.endpointPassword,
+    };
 
     try {
       // let r = await HTTP_REQUEST_BUILDER(options.endpoint, httpOptions, ENDPOINT_TEST_QUERY, options.uri, false);
