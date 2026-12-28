@@ -5,6 +5,7 @@ import { is_project_member } from '../../../libs/platform/user_rights.js'
 import { is_public_diagram } from '../../../platform/server/_helpers.js'
 
 import { VQ_sparql_logs } from '../../../db/custom/vq/collections.js'
+import { buildCountQuery, buildPageQuery, parseQuery } from './sparql_paging.js'
 
 import xml2js from 'xml2js';
 
@@ -89,6 +90,13 @@ function buildEnhancedQuery(originalQuery, fragmentToFind, fragmentToInsert, fra
   }
   // console.error('No SELECT in the query');
   throw new Error('No SELECT in the query');
+}
+
+function limitQuery(query, limit, offset = 0) {
+  const parsedQuery = parseQuery(query);
+  if (parsedQuery) return buildPageQuery(parsedQuery, limit, offset);
+
+  return buildEnhancedQuery(query, 'SELECT', 'SELECT * WHERE {', `} OFFSET ${offset} LIMIT ${limit}`);
 }
 
 async function add_sparql_log(log) {
@@ -641,6 +649,11 @@ Meteor.methods({
       return { status: 500, error: 'The query is empty' };
     }
 
+    const parsedQuery = parseQuery(options.params.params.query);
+    if (parsedQuery ? parsedQuery.queryType !== 'SELECT' : !/SELECT/i.test(options.params.params.query)) {
+      return { status: 500, error: 'Only SELECT queries are supported' };
+    }
+
     let limit_set = false;
     let number_of_rows = 0;
 
@@ -671,7 +684,9 @@ Meteor.methods({
         // inserting SELECT COUNT before the first occurence of SELECT
         console.log('👽', countOptions.params.params.query);
         // let query = count_options.params.params.query.toLowerCase().includes(' limit ')
-        const query = /([\n\s])+limit([\n\s])+/i.test(countOptions.params.params.query)
+        const query = parsedQuery
+          ? buildCountQuery(parsedQuery, 'number_of_rows_in_query_xyz', 10000)
+          : /([\n\s])+limit([\n\s])+/i.test(countOptions.params.params.query)
           ? buildEnhancedQuery(countOptions.params.params.query, 'SELECT', ' SELECT (COUNT(*) as ?number_of_rows_in_query_xyz) WHERE { ', '}')
           : buildEnhancedQuery(countOptions.params.params.query, 'SELECT', ' SELECT (COUNT(*) as ?number_of_rows_in_query_xyz) WHERE { ', '  LIMIT 10000 }');
 
@@ -694,12 +709,7 @@ Meteor.methods({
 
             sparql_log_entry.successfull = true;
             if (number_of_rows > SPARQL_PAGE_SIZE) {
-              options.params.params.query = buildEnhancedQuery(
-                options.params.params.query,
-                'SELECT',
-                'SELECT * WHERE {',
-                `} LIMIT ${SPARQL_PAGE_SIZE}`,
-              );
+              options.params.params.query = limitQuery(options.params.params.query, SPARQL_PAGE_SIZE);
               limit_set = true;
             }
           } else if (respType === 'XML') {
@@ -711,12 +721,7 @@ Meteor.methods({
 
             sparql_log_entry.successfull = true;
             if (number_of_rows > SPARQL_PAGE_SIZE) {
-              options.params.params.query = buildEnhancedQuery(
-                options.params.params.query,
-                'SELECT',
-                'SELECT * WHERE {',
-                `} LIMIT ${SPARQL_PAGE_SIZE}`,
-              );
+              options.params.params.query = limitQuery(options.params.params.query, SPARQL_PAGE_SIZE);
               limit_set = true;
             }
           } else {
@@ -733,21 +738,11 @@ Meteor.methods({
         sparql_log_entry.error_message = ex;
         console.error(ex);
 
-        options.params.params.query = buildEnhancedQuery(
-          options.params.params.query,
-          'SELECT',
-          'SELECT * WHERE {',
-          `} LIMIT ${SPARQL_PAGE_SIZE}`,
-        );
+        options.params.params.query = limitQuery(options.params.params.query, SPARQL_PAGE_SIZE);
         limit_set = true;
       }
     } else if (!options.paging_info.download) {
-      options.params.params.query = buildEnhancedQuery(
-        options.params.params.query,
-        'SELECT',
-        'SELECT * WHERE {',
-        `} OFFSET ${options.paging_info.offset} LIMIT ${options.paging_info.limit}`,
-      );
+      options.params.params.query = limitQuery(options.params.params.query, options.paging_info.limit, options.paging_info.offset);
       limit_set = true;
       number_of_rows = options.paging_info.number_of_rows;
     } else {
