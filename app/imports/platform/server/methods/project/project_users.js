@@ -336,13 +336,18 @@ Meteor.methods({
 
   updateProjectsUsers: async function (list) {
     var user_id = Meteor.userId();
-    if (
-      (await is_project_admin(user_id, list)) ||
-      list.userSystemId === user_id
-    ) {
+    var is_admin = await is_project_admin(user_id, list);
+    if (is_admin || list.userSystemId === user_id) {
+      //only admins can change the role
+      var update = _.pick(
+        list.update.$set,
+        is_admin ? ["role", "versionId"] : ["versionId"],
+      );
+      if (_.isEmpty(update)) return;
+
       await ProjectsUsers.updateAsync(
         { projectId: list.projectId, userSystemId: list.userSystemId },
-        list.update,
+        { $set: update },
       );
     }
   },
