@@ -15,6 +15,7 @@ ProjectsGroups.after.remove(async function (user_id, doc) {
   await Diagrams.updateAsync(
     { projectId: proj_id },
     { $pull: { allowedGroups: group_id } },
+    { multi: true },
   );
 });
 ProjectsGroups.hookOptions.after.remove = { fetchPrevious: false };
@@ -38,11 +39,13 @@ Meteor.methods({
           await Diagrams.updateAsync(
             { projectId: list.projectId },
             { $push: { allowedGroups: group_id } },
+            { multi: true },
           );
         } else if (list.currentProjectDiagrams) {
           await Diagrams.updateAsync(
             { projectId: list.projectId, versionId: list.versionId },
             { $push: { allowedGroups: group_id } },
+            { multi: true },
           );
         }
       }
