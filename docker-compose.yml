@@ -11,6 +11,8 @@ services:
       - mongo
     environment:
       ROOT_URL: ${APP_ROOT_URL:-http://localhost}
+      MAIL_URL: ${MAIL_URL:-}
+      MAIL_FROM: ${MAIL_FROM:-}
       MONGO_URL: mongodb://mongo:27017/meteor
       PORT: 3000
 

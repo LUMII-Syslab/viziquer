@@ -622,6 +622,9 @@
                 </div>
 
                 <div class="modal-body">
+                    {{#if invite_error}}
+                      <div class="alert alert-danger">{{invite_error}}</div>
+                    {{/if}}
                     <form class="form-horizontal" role="form">
                         <div class="form-group">
                             <label for="email" class="col-sm-2 control-label"

@@ -110,7 +110,7 @@ function loginWithPassword(name, password) {
   });
 }
 
-function login_on_success() {
+export function login_on_success() {
   console.log("login_on_success");
 
   var list = {};

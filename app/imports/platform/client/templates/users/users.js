@@ -267,12 +267,15 @@ Template.inviteUserForm.helpers({
   groups: function () {
     return Utilities.getProjectGroups();
   },
+
+  invite_error: function () {
+    return Session.get("inviteError");
+  },
 });
 
 Template.inviteUserForm.events({
   "click #invite-user-send-button": function (e) {
     var form = $("#invite-user-form");
-    form.modal("hide");
 
     var list = {
       email: form.find("#email").val(),
@@ -280,7 +283,10 @@ Template.inviteUserForm.events({
       role: $("#role option:selected").attr("id"),
     };
 
-    Utilities.callMeteorMethod("enrollUser", list);
+    Meteor.call("enrollUser", list, function (err) {
+      Session.set("inviteError", err ? err.reason || err.message : reset_variable());
+      if (!err) form.modal("hide");
+    });
   },
 });
 

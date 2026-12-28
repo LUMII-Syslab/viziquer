@@ -277,21 +277,44 @@ Meteor.methods({
           "emails.address": list.email,
         });
 
-        //if user is not registred in the system, then sending an invitation email
+        //users without a password need a link to set one
+        var password = new_user?.services?.password;
+        var needs_link = !password?.bcrypt && !password?.argon2;
+        if (
+          needs_link &&
+          Meteor.isProduction &&
+          !process.env.MAIL_URL &&
+          !Meteor.settings.packages?.email
+        ) {
+          throw new Meteor.Error(
+            "mail-not-configured",
+            "This server cannot send emails, so only registered users can be invited",
+          );
+        }
+
         if (!new_user) {
           //inserting user in accounts
           new_user_id = await Accounts.createUser({
             email: list.email,
-            password: "password",
           });
 
           //inserting user
           var user_data = build_user_data(new_user_id, list);
           await Users.insertAsync(user_data);
-
-          // Accounts.sendEnrollmentEmail(new_user_id);
         } else {
           new_user_id = new_user._id;
+        }
+
+        if (needs_link) {
+          try {
+            await Accounts.sendEnrollmentEmail(new_user_id);
+          } catch (err) {
+            console.error("Error in sending enrolment email", err);
+            throw new Meteor.Error(
+              "mail-failed",
+              "The invitation email could not be sent",
+            );
+          }
         }
 
         //inviting the user
@@ -454,7 +477,9 @@ Accounts.onLoginFailure(async function (obj) {
 });
 
 // Accounts.emailTemplates.siteName = build_site_name();
-// Accounts.emailTemplates.from = build_from_address();
+if (process.env.MAIL_FROM) {
+  Accounts.emailTemplates.from = process.env.MAIL_FROM;
+}
 // Accounts.emailTemplates.enrollAccount.subject = function (user) {
 //     return "ajoo registration";
 // };
@@ -476,8 +501,8 @@ Accounts.emailTemplates.enrollAccount.text = function (user, url) {
   //	"This is from ajoo , click on the link: " + url;
 
   return (
-    "Hello, you have successfully been registred in ajoo system.\n" +
-    "To activate the account, click on the link: " +
+    "Hello, you have been invited to a project in ViziQuer.\n" +
+    "To set your password and log in, click on the link: " +
     url
   );
 };
