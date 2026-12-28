@@ -1,12 +1,15 @@
 import { Tools, DiagramTypes, ElementTypes, CompartmentTypes, Diagrams, Elements, Compartments, DialogTabs, PaletteButtons } from '../../../db/platform/collections.js'
+import { is_system_admin } from '../../../libs/platform/user_rights.js'
 
 
 Meteor.methods({
 
-	exportToolConfiguration: function(list) {
+	exportToolConfiguration: async function(list) {
+
+		if (!await is_system_admin(Meteor.userId())) return;
 
 		var export_tool = new ExportDiagramConfig();
-		var res = export_tool.export(list.toolId);
+		var res = await export_tool.export(list.toolId);
 
 		return JSON.stringify(res, null, 2);
 
@@ -25,11 +28,11 @@ function ExportDiagramConfig() {
 
 ExportDiagramConfig.prototype = {
 
-	export: function(tool_id) {
+	export: async function(tool_id) {
 
-		this.exportTool(tool_id);
-		this.exportDiagramTypes(tool_id);
-		this.exportDiagrams(tool_id);
+		await this.exportTool(tool_id);
+		await this.exportDiagramTypes(tool_id);
+		await this.exportDiagrams(tool_id);
 
 		return {tool: this.tool, types: this.types, presentations: this.presentations,};
 	},
@@ -45,7 +48,7 @@ ExportDiagramConfig.prototype = {
 		var self = this;
 
 		// var diagram_type = DiagramTypes.findOne({toolId: tool_id});
-		this.types = await DiagramTypes.find({toolId: tool_id}).mapAsync(function(diagram_type) {
+		this.types = await DiagramTypes.find({toolId: tool_id}).mapAsync(async function(diagram_type) {
 
 						if (!diagram_type) {
 							console.error("No diagram type");
@@ -55,11 +58,11 @@ ExportDiagramConfig.prototype = {
 						var diagram_type_id = diagram_type._id;
 
 						var diagram_type_out = {object: diagram_type,
-												dialog: self.exportDiagramTypeDialog(diagram_type_id),
-												compartmentTypes: self.exportDiagramTypeCompartmentTypes(diagram_type_id),
-												boxTypes: self.exportBoxTypes(diagram_type_id),
-												lineTypes: self.exportLineTypes(diagram_type_id),
-												paletteButtons: self.exportPalette(diagram_type_id),
+												dialog: await self.exportDiagramTypeDialog(diagram_type_id),
+												compartmentTypes: await self.exportDiagramTypeCompartmentTypes(diagram_type_id),
+												boxTypes: await self.exportBoxTypes(diagram_type_id),
+												lineTypes: await self.exportLineTypes(diagram_type_id),
+												paletteButtons: await self.exportPalette(diagram_type_id),
 											};
 
 						return diagram_type_out;
@@ -73,13 +76,13 @@ ExportDiagramConfig.prototype = {
 
 		var self = this;
 
-		return await ElementTypes.find({diagramTypeId: diagram_type_id, type: "Box"}).mapAsync(function(elem_type) {
+		return await ElementTypes.find({diagramTypeId: diagram_type_id, type: "Box"}).mapAsync(async function(elem_type) {
 
 			var elem_type_id = elem_type._id
 
 			return {object: elem_type,
-					compartmentTypes: self.exportCompartmentTypes(elem_type_id),
-					dialog: self.exportElementTypeDialog(diagram_type_id, elem_type_id),
+					compartmentTypes: await self.exportCompartmentTypes(elem_type_id),
+					dialog: await self.exportElementTypeDialog(diagram_type_id, elem_type_id),
 				};
 		});
 	},
@@ -88,13 +91,13 @@ ExportDiagramConfig.prototype = {
 
 		var self = this;
 
-		return await ElementTypes.find({diagramTypeId: diagram_type_id, type: "Line"}).mapAsync(function(elem_type) {
+		return await ElementTypes.find({diagramTypeId: diagram_type_id, type: "Line"}).mapAsync(async function(elem_type) {
 
 			var elem_type_id = elem_type._id
 
 			return {object: elem_type,
-					compartmentTypes: self.exportCompartmentTypes(elem_type_id),
-					dialog: self.exportElementTypeDialog(diagram_type_id, elem_type_id),
+					compartmentTypes: await self.exportCompartmentTypes(elem_type_id),
+					dialog: await self.exportElementTypeDialog(diagram_type_id, elem_type_id),
 				};
 		});
 
@@ -136,7 +139,7 @@ ExportDiagramConfig.prototype = {
 
 		var self = this;
 
-		self.presentations = await Diagrams.find({toolId: tool_id,}).mapAsync(function(diagram) {
+		self.presentations = await Diagrams.find({toolId: tool_id,}).mapAsync(async function(diagram) {
 
 			if (!diagram) {
 				console.error("No diagram");
@@ -144,12 +147,10 @@ ExportDiagramConfig.prototype = {
 			}
 
 			var diagram_id = diagram._id;
-			self.exportBoxes(diagram_id);
-			self.exportLines(diagram_id);
 
 			var diagram_out = {object: diagram,
-								boxes: self.exportBoxes(diagram_id),
-								lines: self.exportLines(diagram_id),
+								boxes: await self.exportBoxes(diagram_id),
+								lines: await self.exportLines(diagram_id),
 							};
 
 			return diagram_out;
@@ -162,9 +163,9 @@ ExportDiagramConfig.prototype = {
 
 		var self = this;
 
-		return await Elements.find({type: "Box", diagramId: diagram_id,}).mapAsync(function(box) {
+		return await Elements.find({type: "Box", diagramId: diagram_id,}).mapAsync(async function(box) {
 			return {object: box,
-					compartments: self.exportCompartments(box._id),
+					compartments: await self.exportCompartments(box._id),
 				};
 		});
 	},
@@ -173,9 +174,9 @@ ExportDiagramConfig.prototype = {
 
 		var self = this;
 
-		return await Elements.find({type: "Line", diagramId: diagram_id,}).mapAsync(function(line) {
+		return await Elements.find({type: "Line", diagramId: diagram_id,}).mapAsync(async function(line) {
 			return {object: line,
-					compartments: self.exportCompartments(line._id),
+					compartments: await self.exportCompartments(line._id),
 				};
 		});
 	},
