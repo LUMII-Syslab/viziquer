@@ -296,59 +296,6 @@ Meteor.methods({
     }
   },
 
-  enrollUserAccepted: async function (list) {
-    if (!list) {
-      return;
-    }
-
-    var user = await Meteor.users.findOneAsync({
-      "services.password.reset.token": list.token,
-    });
-    if (user) {
-      if (list.name || list.surname)
-        await Users.updateAsync(
-          { systemId: user._id },
-          { $set: { name: list.name, surname: list.surname } },
-        );
-
-      await Accounts.setPasswordAsync(user._id, list.password);
-
-      var email = user.emails[0].address;
-
-      await Meteor.users.updateAsync(
-        { _id: user._id, "emails.address": email },
-        { $set: { "emails.$.verified": true } },
-      );
-      return email;
-    }
-  },
-
-  verifyAccount: async function (list) {
-    if (!list) {
-      return;
-    }
-
-    // console.log("verify ");
-
-    // Email.send({
-    //   to: "arturs.sprogis@gmail.com",
-    //   from: "viziquer@viziquer.lv",
-    //   subject: "Example Email",
-    //   text: "The contents of our email in plain text.",
-    // });
-
-    var user = await Meteor.users.findOneAsync({
-      "services.email.verificationTokens.token": list.token,
-    });
-    if (user) {
-      var email = user.emails[0].address;
-      await Meteor.users.updateAsync(
-        { _id: user._id, "emails.address": email },
-        { $set: { "emails.$.verified": true } },
-      );
-    }
-  },
-
   //for testing
   generate_users: async function (list) {
     var user_id = Meteor.userId();
