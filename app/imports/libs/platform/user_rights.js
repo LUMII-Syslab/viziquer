@@ -109,6 +109,9 @@ async function is_project_admin(user_id, doc) {
 
 //checks if the user is system admin
 async function is_system_admin(system_id) {
+  //MongoDB ignores an undefined id and finds the first user, who is an admin
+  if (!system_id) return false;
+
   const user = await Users.findOneAsync({ systemId: system_id });
 
   if (user && user["isSystemAdmin"] === true) {
