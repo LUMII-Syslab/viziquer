@@ -157,7 +157,6 @@ Meteor.methods({
           projectId: project._id,
           versionId: versionId,
           url: project_link,
-          user_id: user_id,
         };
 
         await Meteor.callAsync("uploadProjectDataByUrl", list2);

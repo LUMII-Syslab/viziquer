@@ -1,5 +1,5 @@
 import { Tools, DiagramTypes, ElementTypes, CompartmentTypes, Projects, Diagrams, Elements, Compartments } from '../../../db/platform/collections.js'
-import { is_project_member } from '../../../libs/platform/user_rights.js'
+import { is_project_member, is_project_version_admin } from '../../../libs/platform/user_rights.js'
 import { is_public_diagram } from '../../../platform/server/_helpers.js'
 import { fetch, Headers } from 'meteor/fetch';
 
@@ -105,9 +105,8 @@ Meteor.methods({
 });
 
 async function uploadProject(list) {
-		//var user_id = this.userId;
-		var user_id = list.user_id;
-		if (await is_project_member(user_id, list)) {
+		var user_id = Meteor.userId();
+		if (await is_project_version_admin(user_id, list)) {
 
 			var project_id = list.projectId;
 			var version_id = list.versionId;
