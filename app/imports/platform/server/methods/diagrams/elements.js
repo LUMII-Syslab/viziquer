@@ -89,6 +89,9 @@ Meteor.methods({
     ) {
       var compartments = list.initialCompartments;
 
+      //only the configurator sends data, it changes the types of the tool
+      if (!(await is_system_admin(user_id))) delete list.data;
+
       var id = await Elements.insertAsync(list);
       var domain = list.data;
 
