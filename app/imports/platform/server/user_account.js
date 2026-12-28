@@ -199,18 +199,27 @@ Meteor.methods({
   updateUser: async function (list) {
     var user_id = Meteor.userId();
     if (user_id) {
-      //users cannot set admin property by themselves
-      if (list.isSystemAdmin) return;
-      //updating user's properties
-      else {
-        var operation = "$set";
-        if (list.operation) operation = list.operation;
+      //users can change only these properties by themselves
+      var values = _.pick(
+        list.update,
+        "name",
+        "surname",
+        "profileImage",
+        "language",
+        "tags",
+        "activeProject",
+        "activeVersion",
+      );
+      if (_.isEmpty(values)) return;
 
-        var update = {};
-        update[operation] = list.update;
+      var operation = "$set";
+      if (list.operation === "push") operation = "$push";
+      else if (list.operation === "pull") operation = "$pull";
 
-        await Users.updateAsync({ systemId: user_id }, update);
-      }
+      var update = {};
+      update[operation] = values;
+
+      await Users.updateAsync({ systemId: user_id }, update);
     }
   },
 
