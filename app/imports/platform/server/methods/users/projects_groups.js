@@ -3,7 +3,6 @@ import {
   ProjectsGroups,
   ProjectsUsers,
   Diagrams,
-  Documents,
 } from "../../../../db/platform/collections.js";
 
 ProjectsGroups.after.remove(async function (user_id, doc) {
@@ -14,10 +13,6 @@ ProjectsGroups.after.remove(async function (user_id, doc) {
 
   //removing the group from the allowed groups
   await Diagrams.updateAsync(
-    { projectId: proj_id },
-    { $pull: { allowedGroups: group_id } },
-  );
-  await Documents.updateAsync(
     { projectId: proj_id },
     { $pull: { allowedGroups: group_id } },
   );
@@ -46,19 +41,6 @@ Meteor.methods({
           );
         } else if (list.currentProjectDiagrams) {
           await Diagrams.updateAsync(
-            { projectId: list.projectId, versionId: list.versionId },
-            { $push: { allowedGroups: group_id } },
-          );
-        }
-
-        //documents
-        if (list.allProjectDocuments) {
-          await Documents.updateAsync(
-            { projectId: list.projectId },
-            { $push: { allowedGroups: group_id } },
-          );
-        } else if (list.currentProjectDocuments) {
-          await Documents.updateAsync(
             { projectId: list.projectId, versionId: list.versionId },
             { $push: { allowedGroups: group_id } },
           );
