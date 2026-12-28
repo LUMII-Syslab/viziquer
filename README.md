@@ -34,7 +34,7 @@ Go to the [ViziQuer Tools repository](https://github.com/LUMII-Syslab/viziquer-t
 ### Configuration for the first use
 
 - The first user that signs up to the tool instance shall get administrator rights (the rights to manage tool configurations)
-- To invite people who have no account yet, the server must be able to send emails. Set these environment variables:
+- To invite people who have no account yet, and to reset forgotten passwords, the server must be able to send emails. Set these environment variables:
   - `MAIL_URL`: the mail server, for example `smtps://user:password@mail.example.com:465`
   - `MAIL_FROM`: the sender, for example `ViziQuer <no-reply@example.com>`
   - `ROOT_URL`: the public address of the tool, which is used in the links

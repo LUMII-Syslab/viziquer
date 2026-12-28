@@ -45,6 +45,13 @@ FlowRouter.route("/signup", {
   },
 });
 
+FlowRouter.route("/reset-password", {
+  name: "resetPasswordPage",
+  action() {
+    this.render("publicLayout", { main: "resetPasswordPageTemplate" });
+  },
+});
+
 FlowRouter.route("/reset-password/:token", {
   name: "resetPassword",
   action() {

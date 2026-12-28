@@ -225,14 +225,27 @@ Meteor.methods({
   },
 
   sendResetPasswordLink: async function (list) {
-    if (list) {
-      //var secret_phrase = list.secretPhrase || "";
+    if (list && typeof list.email === "string") {
+      if (!can_send_emails()) {
+        throw new Meteor.Error(
+          "mail-not-configured",
+          "This server cannot send emails. Contact its administrator",
+        );
+      }
 
-      var user = await Users.findOneAsync({ email: list.email });
+      //the answer does not show if there is such a user
+      var user = await Accounts.findUserByEmail(list.email);
       if (user) {
-        var user_id = user.systemId;
+        var user_id = user._id;
+
+        //at most one email in a minute
+        var last_sent = user.services?.password?.reset?.when;
+        if (last_sent && Date.now() - last_sent < 60000) return;
+
         if (!is_test_user(list.email))
-          Accounts.sendResetPasswordEmail(user_id);
+          Accounts.sendResetPasswordEmail(user_id).catch(function (err) {
+            console.error("Error in sending reset password email", err);
+          });
 
         //reseting fails count
         await Users.updateAsync(
@@ -280,12 +293,7 @@ Meteor.methods({
         //users without a password need a link to set one
         var password = new_user?.services?.password;
         var needs_link = !password?.bcrypt && !password?.argon2;
-        if (
-          needs_link &&
-          Meteor.isProduction &&
-          !process.env.MAIL_URL &&
-          !Meteor.settings.packages?.email
-        ) {
+        if (needs_link && !can_send_emails()) {
           throw new Meteor.Error(
             "mail-not-configured",
             "This server cannot send emails, so only registered users can be invited",
@@ -508,21 +516,25 @@ Accounts.emailTemplates.enrollAccount.text = function (user, url) {
 };
 
 Accounts.emailTemplates.resetPassword.subject = function (user) {
-  return "ajoo reset password";
+  return "ViziQuer reset password";
 };
 
-Accounts.emailTemplates.resetPassword.text = async function (user_obj, url) {
-  var user = await Users.findOneAsync({ systemId: user_obj._id });
+Accounts.emailTemplates.resetPassword.text = function (user_obj, url) {
   return (
-    "Hello, " +
-    user.name +
-    " " +
-    user.surname +
-    "\n" +
-    "Click on the link: " +
-    url
+    "Hello, to set a new password for ViziQuer, click on the link: " +
+    url +
+    "\nIf you did not ask for this, ignore this email."
   );
 };
+
+//in development, Meteor prints the emails instead
+function can_send_emails() {
+  return (
+    !Meteor.isProduction ||
+    !!process.env.MAIL_URL ||
+    !!Meteor.settings.packages?.email
+  );
+}
 
 function build_user_data(user_id, list) {
   var date = get_current_time();

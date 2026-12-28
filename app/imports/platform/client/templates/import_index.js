@@ -2,8 +2,8 @@
 import "/imports/platform/client/templates/account/enroll.html";
 import "/imports/platform/client/templates/account/enrollAccount.js";
 import "/imports/platform/client/templates/account/go_to_email.html";
-import "/imports/platform/client/templates/account/reset_password.html";
-import "/imports/platform/client/templates/account/reset_password_page.html";
+import "/imports/platform/client/templates/account/reset_password.js";
+import "/imports/platform/client/templates/account/reset_password_page.js";
 
 // archive
 import "/imports/platform/client/templates/archive/archive.js";
