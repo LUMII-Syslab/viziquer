@@ -117,6 +117,10 @@ Notifications.after.update(
       }
 
       //roles
+      //roles of custom groups and newer versions may not exist yet
+      for (const name of roles) {
+        await Roles.createRoleAsync(name, { unlessExists: true });
+      }
       await Roles.addUsersToRolesAsync(user_id, roles);
     } else if (modifier.$set.status === "rejected") {
       await ProjectsUsers.removeAsync({

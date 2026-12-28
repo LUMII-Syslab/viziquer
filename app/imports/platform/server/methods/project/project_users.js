@@ -151,6 +151,10 @@ ProjectsUsers.after.update(
         );
       });
 
+      //roles of custom groups and newer versions may not exist yet
+      for (const name of roles) {
+        await Roles.createRoleAsync(name, { unlessExists: true });
+      }
       await Roles.addUsersToRolesAsync(target_user, roles);
     }
 
