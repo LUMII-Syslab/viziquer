@@ -141,7 +141,9 @@ ProjectsUsers.after.update(
           status: "New",
         });
         if (last_new_version)
-          roles.push(build_project_version_admin_role(proj_id, version_id));
+          roles.push(
+            build_project_version_admin_role(proj_id, last_new_version._id),
+          );
       }
 
       //adding reading rights
