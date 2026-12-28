@@ -338,12 +338,15 @@ Meteor.methods({
 
           var elements = await Elements.find({
             _id: { $in: element_ids },
+            projectId: clipboard.projectId,
           }).fetchAsync();
           var compartments = await Compartments.find({
             elementId: { $in: element_ids },
+            projectId: clipboard.projectId,
           }).fetchAsync();
           var elements_sections = await ElementsSections.find({
             elementId: { $in: element_ids },
+            projectId: clipboard.projectId,
           }).fetchAsync();
 
           //var elements = clipboard.elements;

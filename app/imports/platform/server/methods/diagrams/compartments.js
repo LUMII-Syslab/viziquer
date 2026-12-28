@@ -76,7 +76,7 @@ Meteor.methods({
               projectId: compart_in.projectId,
               versionId: compart_in.versionId,
             },
-            { $set: list.elementStyleUpdate },
+            { $set: only_style(list.elementStyleUpdate) },
           );
         }
       }
@@ -92,7 +92,7 @@ Meteor.methods({
       if (list.value || list.value === "") {
         var update = {};
         if (list.compartmentStyleUpdate) {
-          update = list.compartmentStyleUpdate;
+          update = only_style(list.compartmentStyleUpdate);
         }
 
         if (list.subCompartments) {
@@ -122,9 +122,9 @@ Meteor.methods({
         }
 
         if (list.elementStyleUpdate) {
-          var elem_update = list.elementStyleUpdate;
+          var elem_update = only_style(list.elementStyleUpdate);
           await Elements.updateAsync(
-            { _id: list.elementId },
+            { _id: list.elementId, projectId: list.projectId },
             { $set: elem_update },
           );
         }
@@ -158,16 +158,23 @@ Meteor.methods({
       var current_compart = list.currentCompartment;
 
       await Compartments.updateAsync(
-        { _id: prev_compart.id },
+        { _id: prev_compart.id, projectId: list.projectId },
         { $set: { index: current_compart.index } },
       );
       await Compartments.updateAsync(
-        { _id: current_compart.id },
+        { _id: current_compart.id, projectId: list.projectId },
         { $set: { index: prev_compart.index } },
       );
     }
   },
 });
+
+//leaves out other fields, like projectId, that would move the object to another project
+function only_style(update) {
+  return _.pick(update, function (val, key) {
+    return key.startsWith("style");
+  });
+}
 
 async function update_compartment(user_id, doc) {
   var update = {};
@@ -175,7 +182,10 @@ async function update_compartment(user_id, doc) {
   if (!doc.elementId && doc.isObjectRepresentation) {
     update.name = doc.value;
 
-    await Diagrams.updateAsync({ _id: doc.diagramId }, { $set: update });
+    await Diagrams.updateAsync(
+      { _id: doc.diagramId, projectId: doc.projectId },
+      { $set: update },
+    );
   }
 }
 
