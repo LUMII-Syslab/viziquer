@@ -178,7 +178,10 @@ publishComposite("Notifications", function (list) {
     children: [
       {
         find(notification) {
-          return Meteor.users.find({ _id: notification.createdBy });
+          return Meteor.users.find(
+            { _id: notification.createdBy },
+            { fields: { _id: 1, status: 1 } },
+          );
         },
         children: [
           {

@@ -463,7 +463,10 @@ publishComposite("DiagramLogs", async function (list) {
     children: [
       {
         find(log) {
-          return Meteor.users.find({ _id: log.authorId });
+          return Meteor.users.find(
+            { _id: log.authorId },
+            { fields: { _id: 1, status: 1 } },
+          );
         },
         children: [
           {
@@ -726,7 +729,10 @@ publishComposite("ProjectsUsers_Users", async function (list) {
     children: [
       {
         find(projectUser) {
-          return Meteor.users.find({ _id: projectUser.userSystemId });
+          return Meteor.users.find(
+            { _id: projectUser.userSystemId },
+            { fields: { _id: 1, status: 1 } },
+          );
         },
         children: [
           {
