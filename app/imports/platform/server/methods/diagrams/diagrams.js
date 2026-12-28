@@ -259,7 +259,7 @@ Meteor.methods({
 
   addTargetDiagram: async function (list) {
     var user_id = Meteor.userId();
-    if (await is_project_version_admin(user_id, list)) {
+    if (await is_project_version_admin(user_id, list.diagram)) {
       var diagram = list.diagram;
       build_diagram(diagram, user_id);
 
@@ -272,9 +272,9 @@ Meteor.methods({
       var id = await Diagrams.insertAsync(diagram);
       await Elements.updateAsync(
         {
-          _id: element.id,
-          projectId: elem.projectId,
-          versionId: elem.versionId,
+          _id: elem.id,
+          projectId: diagram.projectId,
+          versionId: diagram.versionId,
         },
         { $set: { targetId: id } },
       );
