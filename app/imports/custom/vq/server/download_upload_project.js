@@ -82,6 +82,8 @@ Meteor.methods({
 
 	uploadProjectDataByUrl: async function(list) {
 
+		if (!await is_project_version_admin(Meteor.userId(), list)) return;
+
 		// console.log("in uploadProjectDataByUrl", list)
     	// var result = HTTP.call('GET', list.url);
 		// console.log("result", result.data)
