@@ -306,6 +306,7 @@ Template.AddMergeValues.events({
 
 				var list = {compartmentId: document.getElementById($(Template.AddMergeValues.attribute.get().target).closest(".multi-field").attr("id")).getAttribute("compartmentid"),
 					projectId: Session.get("activeProject"),
+					diagramId: Session.get("activeDiagram"),
 					versionId: Session.get("versionId"),
 				};
 

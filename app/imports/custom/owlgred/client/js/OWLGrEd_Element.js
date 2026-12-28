@@ -310,6 +310,7 @@ class OWLGrEd_Element{
 						a["value"] = value;
 						a["id"] = comp["_id"];
 						a["projectId"] = Session.get("activeProject");
+						a["diagramId"] = Session.get("activeDiagram");
 			 			a["versionId"] = Session.get("versionId");
 
 			 			await Utilities.callMeteorMethodAsync("updateCompartment", a);
@@ -709,6 +710,7 @@ class OWLGrEd_Element{
 					a["value"] = " ";
 					a["id"] = comp["_id"];
 					a["projectId"] = Session.get("activeProject");
+					a["diagramId"] = Session.get("activeDiagram");
 					a["versionId"] = Session.get("versionId");
 					Utilities.callMeteorMethod("updateCompartment", a);
 			  };

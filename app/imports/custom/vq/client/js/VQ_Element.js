@@ -1241,6 +1241,7 @@ VQ_Element.prototype = {
 						a["value"] = value;
 						a["id"] = comp["_id"];
 						a["projectId"] = Session.get("activeProject");
+						a["diagramId"] = Session.get("activeDiagram");
 			 			a["versionId"] = Session.get("versionId");
 
 			 			Utilities.callMeteorMethod("updateCompartment", a);
@@ -2839,6 +2840,7 @@ class VQ_Element_Async{
 						a["value"] = value;
 						a["id"] = comp["_id"];
 						a["projectId"] = Session.get("activeProject");
+						a["diagramId"] = Session.get("activeDiagram");
 			 			a["versionId"] = Session.get("versionId");
 
 			 			await Utilities.callMeteorMethodAsync("updateCompartment", a);

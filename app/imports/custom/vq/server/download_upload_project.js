@@ -10,12 +10,9 @@ Meteor.methods({
 		console.log("getProjectJson", list)
 		console.log("")
 
-		console.log("adsfaf ", is_public_diagram(list["diagramId"]))
-		console.log("")
-
 
 		var user_id = this.userId;
-		if (await is_project_member(user_id, list) || is_public_diagram(list["diagramId"])) {
+		if (await is_project_member(user_id, list) || await is_public_diagram(list)) {
 
 			console.log("adsfasf1")
 

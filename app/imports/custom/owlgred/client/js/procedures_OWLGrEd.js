@@ -501,6 +501,7 @@ Interpreter.customMethods({
 					a["value"] = " ";
 					a["id"] = comp["_id"];
 					a["projectId"] = Session.get("activeProject");
+					a["diagramId"] = Session.get("activeDiagram");
 					a["versionId"] = Session.get("versionId");
 					Utilities.callMeteorMethod("updateCompartment", a);
 			  };
@@ -519,6 +520,7 @@ Interpreter.customMethods({
 					a["value"] = " ";
 					a["id"] = comp["_id"];
 					a["projectId"] = Session.get("activeProject");
+					a["diagramId"] = Session.get("activeDiagram");
 					a["versionId"] = Session.get("versionId");
 					Utilities.callMeteorMethod("updateCompartment", a);
 			  };
@@ -563,6 +565,7 @@ Interpreter.customMethods({
 					a["value"] = " ";
 					a["id"] = comp["_id"];
 					a["projectId"] = Session.get("activeProject");
+					a["diagramId"] = Session.get("activeDiagram");
 					a["versionId"] = Session.get("versionId");
 					Utilities.callMeteorMethod("updateCompartment", a);
 			  };
@@ -607,6 +610,7 @@ Interpreter.customMethods({
 					a["value"] = " ";
 					a["id"] = comp["_id"];
 					a["projectId"] = Session.get("activeProject");
+					a["diagramId"] = Session.get("activeDiagram");
 					a["versionId"] = Session.get("versionId");
 					Utilities.callMeteorMethod("updateCompartment", a);
 			  };
@@ -645,6 +649,7 @@ Interpreter.customMethods({
 					a["value"] = " ";
 					a["id"] = comp["_id"];
 					a["projectId"] = Session.get("activeProject");
+					a["diagramId"] = Session.get("activeDiagram");
 					a["versionId"] = Session.get("versionId");
 					Utilities.callMeteorMethod("updateCompartment", a);
 			  };
@@ -690,6 +695,7 @@ Interpreter.customMethods({
 					a["value"] = " ";
 					a["id"] = comp["_id"];
 					a["projectId"] = Session.get("activeProject");
+					a["diagramId"] = Session.get("activeDiagram");
 					a["versionId"] = Session.get("versionId");
 					Utilities.callMeteorMethod("updateCompartment", a);
 			  };
@@ -708,6 +714,7 @@ Interpreter.customMethods({
 					a["value"] = " ";
 					a["id"] = comp["_id"];
 					a["projectId"] = Session.get("activeProject");
+					a["diagramId"] = Session.get("activeDiagram");
 					a["versionId"] = Session.get("versionId");
 					Utilities.callMeteorMethod("updateCompartment", a);
 			  };
@@ -751,6 +758,7 @@ Interpreter.customMethods({
 					a["value"] = " ";
 					a["id"] = comp["_id"];
 					a["projectId"] = Session.get("activeProject");
+					a["diagramId"] = Session.get("activeDiagram");
 					a["versionId"] = Session.get("versionId");
 					Utilities.callMeteorMethod("updateCompartment", a);
 			  };
@@ -792,6 +800,7 @@ Interpreter.customMethods({
 					a["value"] = " ";
 					a["id"] = comp["_id"];
 					a["projectId"] = Session.get("activeProject");
+					a["diagramId"] = Session.get("activeDiagram");
 					a["versionId"] = Session.get("versionId");
 					Utilities.callMeteorMethod("updateCompartment", a);
 			  };
@@ -828,6 +837,7 @@ Interpreter.customMethods({
 					a["value"] = " ";
 					a["id"] = comp["_id"];
 					a["projectId"] = Session.get("activeProject");
+					a["diagramId"] = Session.get("activeDiagram");
 					a["versionId"] = Session.get("versionId");
 					Utilities.callMeteorMethod("updateCompartment", a);
 			  };

@@ -52,7 +52,7 @@ Meteor.methods({
     var compart_in = list.compartment;
     if (
       (await is_project_member(user_id, compart_in)) ||
-      is_public_diagram(compart_in.diagramId)
+      (await is_public_diagram(compart_in))
     ) {
       if (
         !_.isUndefined(compart_in.value) &&
@@ -87,7 +87,7 @@ Meteor.methods({
     var user_id = Meteor.userId() || get_unknown_public_user_name();
     if (
       (await is_project_member(user_id, list)) ||
-      is_public_diagram(list.diagramId)
+      (await is_public_diagram(list))
     ) {
       if (list.value || list.value === "") {
         var update = {};
@@ -136,7 +136,7 @@ Meteor.methods({
     var user_id = Meteor.userId() || get_unknown_public_user_name();
     if (
       (await is_project_member(user_id, list)) ||
-      is_public_diagram(list.diagramId)
+      (await is_public_diagram(list))
     ) {
       if (!list.compartmentId) return;
 
@@ -152,7 +152,7 @@ Meteor.methods({
     var user_id = Meteor.userId() || get_unknown_public_user_name();
     if (
       (await is_project_member(user_id, list)) ||
-      is_public_diagram(list.diagramId)
+      (await is_public_diagram(list))
     ) {
       var prev_compart = list.prevCompartment;
       var current_compart = list.currentCompartment;

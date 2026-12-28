@@ -108,11 +108,21 @@ function empty_query() {
   return { _id: -1 };
 }
 
-async function is_public_diagram(diagram_id) {
-  let diagram = await Diagrams.findOneAsync({ _id: diagram_id });
-  if (diagram) {
-    return diagram.isPublic;
+// checks both ids, because the callers act on the project, not only on the diagram
+async function is_public_diagram(list) {
+  if (
+    !list ||
+    typeof list.diagramId !== "string" ||
+    typeof list.projectId !== "string"
+  ) {
+    return false;
   }
+
+  let diagram = await Diagrams.findOneAsync({
+    _id: list.diagramId,
+    projectId: list.projectId,
+  });
+  return !!diagram && diagram.isPublic === true;
 }
 
 function get_unknown_public_user_name() {

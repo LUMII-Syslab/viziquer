@@ -307,7 +307,7 @@ Meteor.publish("Diagram_Palette_ElementType", async function (list) {
 
   if (
     (await is_project_version_reader(user_id, list, role)) ||
-    (await is_public_diagrams(diagrams))
+    (await is_public_diagram({ diagramId: list.id, projectId: proj_id }))
   ) {
     var version = await Versions.findOneAsync({
       _id: list.versionId,
@@ -377,7 +377,7 @@ Meteor.publish("Diagram_Palette_ElementType", async function (list) {
       }
     }
   } else {
-    error_msg(checked_rights);
+    error_msg();
     return this.stop();
   }
 });
@@ -483,8 +483,6 @@ Meteor.publish("Diagram_Types", async function (list) {
     return this.stop();
   }
 
-  var diagram = Diagrams.find({ _id: list.id });
-
   var role;
   var proj_id = list.projectId;
   var proj_user = await ProjectsUsers.findOneAsync({
@@ -497,7 +495,7 @@ Meteor.publish("Diagram_Types", async function (list) {
 
   if (
     (await is_project_version_reader(user_id, list, role)) ||
-    (await is_public_diagrams(diagram))
+    (await is_public_diagram({ diagramId: list.id, projectId: proj_id }))
   ) {
     var version = await Versions.findOneAsync({
       _id: list.versionId,
@@ -531,7 +529,7 @@ Meteor.publish("Diagram_Types", async function (list) {
       ];
     }
   } else {
-    error_msg(checked_rights);
+    error_msg();
     return this.stop();
   }
 });
@@ -545,7 +543,7 @@ Meteor.publish("Diagram_Locker", async function (list) {
 
   if (
     (await is_project_version_reader(this.userId, list)) ||
-    (await is_public_diagrams(diagram))
+    (await is_public_diagram(list))
   ) {
     var self = this;
 
@@ -858,16 +856,4 @@ async function select_project_users(user_id, list) {
   return { projectId: { $in: proj_ids } };
 
   //return {authorId: {$in: proj_users}};
-}
-
-async function is_public_diagrams(diagrams) {
-  let resp = true;
-
-  _.each(await diagrams.fetchAsync(), function (diagram) {
-    if (!is_public_diagram(diagram._id)) {
-      resp = false;
-    }
-  });
-
-  return resp;
 }

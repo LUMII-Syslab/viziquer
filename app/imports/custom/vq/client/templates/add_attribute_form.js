@@ -421,6 +421,7 @@ Template.AddAttribute.events({
 		if (prev_index >= 0) {
 			var prev_compart = compartments[prev_index];
 			var list = {projectId: Session.get("activeProject"),
+						diagramId: Session.get("activeDiagram"),
 						elementId: Session.get("activeElement"),
 						prevCompartment: {id: prev_compart._id, index: prev_compart.index,},
 						currentCompartment: {id: current_compart._id, index: current_compart.index,},
@@ -437,6 +438,7 @@ Template.AddAttribute.events({
 
 		var list = {compartmentId: $(e.target).closest(".attribute")[0].childNodes[1].getAttribute("name"),
 					projectId: Session.get("activeProject"),
+					diagramId: Session.get("activeDiagram"),
 					versionId: Session.get("versionId"),
 				};
 

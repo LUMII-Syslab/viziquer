@@ -1584,6 +1584,7 @@ async function findNamedGraphsInQuery(elem, visitedClasses){
 				namedGraphs.push({graph:nGraphs[ng].graph, graphInstruction: nGraphs[ng].graphInstruction})
 				var list = {compartmentId: nGraphs[ng]["_id"],
 					projectId: Session.get("activeProject"),
+					diagramId: Session.get("activeDiagram"),
 					versionId: Session.get("versionId"),
 				};
 				await Utilities.callMeteorMethodAsync("removeCompartment", list);

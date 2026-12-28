@@ -30,6 +30,7 @@ Template.multiFieldBody.events({
       var next_compart = compartments[next_index];
       var list = {
         projectId: Session.get("activeProject"),
+        diagramId: Session.get("activeDiagram"),
         elementId: Session.get("activeElement"),
         prevCompartment: {
           id: current_compart._id,
@@ -57,6 +58,7 @@ Template.multiFieldBody.events({
 
       var list = {
         projectId: Session.get("activeProject"),
+        diagramId: Session.get("activeDiagram"),
         elementId: Session.get("activeElement"),
         prevCompartment: { id: prev_compart._id, index: prev_compart.index },
         currentCompartment: {
@@ -124,6 +126,7 @@ Template.multiFieldBody.events({
     var list = {
       compartmentId: compart_id,
       projectId: Session.get("activeProject"),
+      diagramId: Session.get("activeDiagram"),
       versionId: Session.get("versionId"),
     };
     let compart = Compartments.findOne({ _id: compart_id });

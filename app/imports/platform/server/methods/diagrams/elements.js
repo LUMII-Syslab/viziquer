@@ -85,7 +85,7 @@ Meteor.methods({
     var user_id = Meteor.userId() || get_unknown_public_user_name();
     if (
       (await is_project_version_admin(user_id, list)) ||
-      is_public_diagram(list.diagramId)
+      (await is_public_diagram(list))
     ) {
       var compartments = list.initialCompartments;
 
@@ -204,7 +204,7 @@ Meteor.methods({
     if (list.projectId) {
       if (
         (await is_project_version_admin(user_id, list)) ||
-        is_public_diagram(list.diagramId)
+        (await is_public_diagram(list))
       ) {
         var query = {
           projectId: list.projectId,
@@ -230,7 +230,7 @@ Meteor.methods({
 
     if (
       (await is_project_version_admin(user_id, list)) ||
-      is_public_diagram(list.diagramId)
+      (await is_public_diagram(list))
     ) {
       //update for element
       var update_element = {};
@@ -254,7 +254,7 @@ Meteor.methods({
 
       var notification = build_diagram_notification(user_id, list, edit);
       await DiagramNotifications.insertAsync(notification);
-    } else error_msg(rights);
+    } else error_msg();
   },
 
   copyElements: async function (list) {
@@ -262,7 +262,7 @@ Meteor.methods({
     if (list.projectId) {
       if (
         (await is_project_version_admin(user_id, list)) ||
-        is_public_diagram(list.diagramId)
+        (await is_public_diagram(list))
       ) {
         if (list.elements) {
           await Clipboard.updateAsync(
@@ -300,7 +300,7 @@ Meteor.methods({
     if (list.projectId) {
       if (
         (await is_project_version_admin(user_id, list)) ||
-        is_public_diagram(list.diagramId)
+        (await is_public_diagram(list))
       ) {
         var clipboard = await Clipboard.findOneAsync({
           userId: user_id,
@@ -460,7 +460,7 @@ Meteor.methods({
     if (list.projectId) {
       if (
         (await is_project_version_admin(user_id, list)) ||
-        is_public_diagram(list.diagramId)
+        (await is_public_diagram(list))
       ) {
         var query = {
           projectId: list.projectId,
@@ -498,7 +498,7 @@ Meteor.methods({
     if (list.projectId) {
       if (
         (await is_project_version_admin(user_id, list)) ||
-        is_public_diagram(list.diagramId)
+        (await is_public_diagram(list))
       ) {
         await delete_elements(user_id, list);
       }
@@ -512,7 +512,7 @@ Meteor.methods({
     if (list.projectId) {
       if (
         (await is_project_version_admin(user_id, list)) ||
-        is_public_diagram(list.diagramId)
+        (await is_public_diagram(list))
       ) {
         var query = {
           _id: list.elementId,

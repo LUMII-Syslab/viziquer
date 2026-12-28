@@ -555,6 +555,7 @@ Template.ManageIndividualList.events({
 			
 			var list = {compartmentId: deletedRowId,
 					projectId: Session.get("activeProject"),
+					diagramId: Session.get("activeDiagram"),
 					versionId: Session.get("versionId"),
 				};
 

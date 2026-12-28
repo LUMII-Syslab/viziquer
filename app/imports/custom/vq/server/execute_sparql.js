@@ -622,7 +622,7 @@ Meteor.methods({
   async executeSparql(list) {
     const user_id = Meteor.userId();
 
-    if (!await is_project_member(user_id, list) && !is_public_diagram(list.diagramId)) {
+    if (!await is_project_member(user_id, list) && !await is_public_diagram(list)) {
       return null;
     }
 

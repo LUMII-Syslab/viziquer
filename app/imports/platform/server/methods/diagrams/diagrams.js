@@ -318,7 +318,7 @@ Meteor.methods({
       );
     } else if (
       (await is_project_version_admin(user_id, list)) ||
-      is_public_diagram(list.diagramId)
+      (await is_public_diagram(list))
     ) {
       await Diagrams.updateAsync(
         {
@@ -341,7 +341,7 @@ Meteor.methods({
       );
     } else if (
       (await is_project_version_admin(user_id, list)) ||
-      is_public_diagram(list.diagramId)
+      (await is_public_diagram(list))
     ) {
       await Diagrams.updateAsync(
         {
