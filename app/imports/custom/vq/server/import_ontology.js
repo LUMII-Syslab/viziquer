@@ -1,4 +1,5 @@
 import { DiagramTypes, ElementTypes, CompartmentTypes, Projects, Diagrams, Elements, Compartments } from '../../../db/platform/collections.js'
+import { is_project_version_admin } from '../../../libs/platform/user_rights.js'
 
 
 
@@ -6,6 +7,7 @@ Meteor.methods({
 
     importOntologyNew: async function(list, ontology) {
 		var user_id = Meteor.userId();
+		if (!await is_project_version_admin(user_id, list)) return;
 
         let project = await Projects.findOneAsync({_id: list.projectId,});
         if (!project) {
