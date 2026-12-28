@@ -1,9 +1,11 @@
-import { is_system_admin } from '../../../libs/platform/user_rights.js'
+import { is_project_admin, is_system_admin } from '../../../libs/platform/user_rights.js'
 import { Tools, ToolVersions, Versions, DiagramTypes, ElementTypes, CompartmentTypes, Projects, Diagrams, Elements, Compartments } from '../../../db/platform/collections.js'
 
 Meteor.methods({
 
 	migrate: async function(list) {
+		if (!await is_project_admin(Meteor.userId(), list)) return;
+
 		var target_tool = await Tools.findOneAsync({name: list.toolName});
 		if (!target_tool) {
 			console.error("No target tool", list.toolName);
@@ -29,6 +31,7 @@ Meteor.methods({
 	},
 
 	migrateIndexes: async function(projectId) {
+		if (!await is_project_admin(Meteor.userId(), {projectId: projectId})) return;
 
 		await Diagrams.find({projectId: projectId}).forEachAsync(async function(diagram) {
 
