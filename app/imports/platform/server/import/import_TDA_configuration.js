@@ -28,6 +28,7 @@ import {
 } from "../methods/configurator/initialTypes/compartment_types.js";
 import { generate_id } from "../../../libs/platform/lib.js";
 import { build_compartment } from "../methods/diagrams/compartments.js";
+import { import_ajoo_configuration } from "./import_ajoo_configuration.js";
 
 Meteor.methods({
   importConfiguration: async function (list) {
@@ -38,7 +39,7 @@ Meteor.methods({
         var ids = ImportTDAConfiguration.importDiagramTypes(user_id);
         ImportTDAConfiguration.addVQProperties(ids);
       } else if (list.data && list.data.types) {
-        await Meteor.callAsync("importAjooConfiguration", list);
+        await import_ajoo_configuration(list);
       } else {
         // var user_id = Meteor.userId();
 

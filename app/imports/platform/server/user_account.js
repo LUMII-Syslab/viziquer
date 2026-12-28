@@ -8,6 +8,7 @@ import {
   is_system_admin,
 } from "../../libs/platform/user_rights.js";
 import { load_configurator } from "./load_configuration.js";
+import { import_ajoo_configuration } from "./import/import_ajoo_configuration.js";
 import { Users, Tools, ToolVersions } from "../../db/platform/collections.js";
 import { Services } from "../../db/platform/collections.js";
 import { is_test_user } from "./_global_functions.js";
@@ -158,7 +159,7 @@ Meteor.methods({
               toolId: tool_id,
             });
 
-            await Meteor.callAsync("importAjooConfiguration", {
+            await import_ajoo_configuration({
               toolId: tool_id,
               versionId: version_id,
               data: configurationData,

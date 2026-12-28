@@ -12,16 +12,23 @@ import {
   PaletteButtons,
 } from "../../../db//platform/collections.js";
 
+// has no permission check, because the first user is not logged in yet during sign-up
+export async function import_ajoo_configuration(list) {
+  const _import = new ImportAjooConfiguration(list.toolId, list.versionId);
+  await _import.init();
+
+  const data = list.data;
+
+  await _import.importTool(data.tool);
+  await _import.importDiagrams(data.presentations);
+  await _import.importDiagramTypes(data.types);
+}
+
 Meteor.methods({
   importAjooConfiguration: async function (list) {
-    const _import = new ImportAjooConfiguration(list.toolId, list.versionId);
-    await _import.init();
-
-    const data = list.data;
-
-    await _import.importTool(data.tool);
-    await _import.importDiagrams(data.presentations);
-    await _import.importDiagramTypes(data.types);
+    if (await is_system_admin(Meteor.userId())) {
+      await import_ajoo_configuration(list);
+    }
   },
 
   addConfiguratorExportButtonInToolbar: async function () {
