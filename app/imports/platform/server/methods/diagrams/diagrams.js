@@ -209,13 +209,16 @@ Meteor.methods({
   },
 
   updateDiagram: async function (list) {
-    var user_id = Meteor.userId() || is_public_diagram(list.diagramId);
+    // other fields, like projectId and isPublic, decide who can access the diagram
+    if (!["name", "comment", "imageUrl"].includes(list.attrName)) return;
+
+    var user_id = Meteor.userId();
     var update = {};
     update[list.attrName] = list.attrValue;
 
     if (
       (await is_project_version_admin(user_id, list)) ||
-      get_unknown_public_user_name()
+      (await is_public_diagram(list))
     ) {
       await Diagrams.updateAsync(
         {
