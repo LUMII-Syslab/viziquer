@@ -105,12 +105,6 @@ async function is_project_admin(user_id, doc) {
     const role_name = build_project_admin_role(doc["projectId"]);
     return await Roles.userIsInRoleAsync(user_id, [role_name]);
   }
-
-  //if doc is project object
-  if (doc["_id"]) {
-    const role_name = build_project_admin_role(doc["_id"]);
-    return await Roles.userIsInRoleAsync(user_id, [role_name]);
-  }
 }
 
 //checks if the user is system admin
