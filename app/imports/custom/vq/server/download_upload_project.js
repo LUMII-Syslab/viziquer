@@ -193,6 +193,7 @@ async function uploadProject(list) {
 				var elements = diagram.elements;
 				delete diagram.elements;
 				delete diagram._id;
+				delete diagram.isPublic; // would open the whole project to everyone
 
 				var diagram_type_id = diagram.diagramTypeId;
 
