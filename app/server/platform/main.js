@@ -114,7 +114,7 @@ Meteor.startup(async () => {
   console.log(`Looking for env in ${envPath}`);
   const env = dotenv.config({ path: envPath });
   if (env && env.parsed) {
-    console.log("env loaded:", env.parsed);
+    console.log("env loaded:", Object.keys(env.parsed));
   } else {
     console.log("no env found");
   }
