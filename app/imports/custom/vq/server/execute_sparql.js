@@ -651,8 +651,10 @@ Meteor.methods({
     const HTTP_REQUEST_BUILDER = selectHttpRequestProfile(options);
 
     const currentTime = new Date();
+    const { endpointPassword, ...logged_options } = options;
     const sparql_log_entry = {
       ...list,
+      options: logged_options,
       user: user_id,
       date: currentTime.toLocaleDateString(),
       time: currentTime.toLocaleTimeString(),
@@ -843,7 +845,6 @@ Meteor.methods({
     if (!(await is_project_member(user_id, options))) return null;
 
     console.log('in test endpoint');
-    console.log('options:', options);
 
     if (!options.endpoint) {
       console.error('No data specified');
