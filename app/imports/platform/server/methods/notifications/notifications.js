@@ -144,10 +144,17 @@ Meteor.methods({
 
   updateNotification: async function (list) {
     var user_id = Meteor.userId();
-    if (user_id) {
+    var status = list.update.$set?.status;
+    if (user_id && (status === "confirmed" || status === "rejected")) {
+      //confirming adds project roles, so invitations can be answered only once
       await Notifications.updateAsync(
-        { _id: list.id, receiver: user_id },
-        list.update,
+        {
+          _id: list.id,
+          receiver: user_id,
+          type: "Invitation",
+          status: { $in: ["new", "seen"] },
+        },
+        { $set: { status: status } },
       );
     }
   },
