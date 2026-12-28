@@ -37,6 +37,9 @@ async function executeUnlimited(query, abortSignal) {
     query,
     url: maybeEndpoint,
     jobId,
+    projectId: Session.get("activeProject"),
+    versionId: Session.get("versionId"),
+    diagramId: Session.get("activeDiagram"),
   };
 
   abortSignal.onabort = async function () {

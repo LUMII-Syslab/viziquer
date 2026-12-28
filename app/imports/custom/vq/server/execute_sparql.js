@@ -500,6 +500,9 @@ function selectHttpRequestProfile(options) {
  * @property {string} url
  * @property {string} query
  * @property {string} jobId identifier that can be used to abort the request
+ * @property {string} projectId
+ * @property {string} versionId
+ * @property {string} diagramId
  */
 
 /**
@@ -530,7 +533,11 @@ Meteor.methods({
   /**
    * @param {ExecuteSparqlSimpleJsonParams} options
    */
-  async executeSparqlSimpleJson({ url, query, jobId }) {
+  async executeSparqlSimpleJson({ url, query, jobId, ...ids }) {
+    if (!await is_project_member(Meteor.userId(), ids) && !await is_public_diagram(ids)) {
+      throw new Meteor.Error('access-denied', 'No rights to run queries in this project');
+    }
+
     this.unblock(); // NOTE: to allow request abortion
     const timeout = TIMEOUT_EXECUTE;
 
