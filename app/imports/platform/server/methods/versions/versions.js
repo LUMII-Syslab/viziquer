@@ -271,10 +271,6 @@ Meteor.methods({
       });
     }
   },
-
-  addAdminRights: async function (list) {
-    await add_admin_role(list.projectId, list.versionId);
-  },
 });
 
 async function add_admin_role(proj_id, version_id) {
@@ -283,9 +279,12 @@ async function add_admin_role(proj_id, version_id) {
 
   //selecting project admins
   var project_admin_role = build_project_admin_role(proj_id);
-  var admins = await Roles.getUsersInRoleAsync(project_admin_role).fetch();
+  var admins = await (
+    await Roles.getUsersInRoleAsync(project_admin_role)
+  ).fetchAsync();
 
   //adding admin and read roles in the new version to the admins
+  await Roles.createRoleAsync(admin_role, { unlessExists: true });
   await Roles.addUsersToRolesAsync(admins, admin_role);
 }
 
