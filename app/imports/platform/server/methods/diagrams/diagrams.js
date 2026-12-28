@@ -425,7 +425,6 @@ Meteor.methods({
         })
         delete new_compart._id
         await Compartments.insertAsync(new_compart);
-        await Compartments.insertAsync(old_compart);
       });
     }
   },
