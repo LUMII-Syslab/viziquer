@@ -201,7 +201,7 @@ Template.diagram_toolbar.helpers({
       //this is a hack to show the imported translet button in the toolbar
       var imported_translets = ImportedTranslets.findOne();
       if (imported_translets) {
-        var res = [];
+        res = [];
         var item = {
           icon: "fa-tasks",
           id: generate_id(),

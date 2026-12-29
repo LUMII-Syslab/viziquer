@@ -38,6 +38,7 @@ import {
   empty_query,
   get_unknown_public_user_name,
   is_public_diagram,
+  not_loggedin_msg,
 } from "../_helpers.js";
 
 Meteor.publish("Diagrams", async function (list) {

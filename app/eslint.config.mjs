@@ -85,6 +85,8 @@ export default defineConfig([globalIgnores([
         "no-mixed-spaces-and-tabs": 0,
         "require-await": 1,
         "nfp/no-floating-promise": 1,
+        "no-constant-condition": 0,
+        "no-unreachable": 0,
         // "ydnlu/each": 1,
         // "ydnlu/map": 1,
         // "ydnlu/keys": 1,

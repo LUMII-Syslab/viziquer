@@ -31,7 +31,7 @@ Meteor.methods({
 
       list.name = res[0];
       list.extension = res[1];
-      list.fullName = list.fullName;
+      // list.fullName = list.fullName;
       list.initialName = list.fullName;
 
       var file_id = await CloudFiles.insertAsync(list);

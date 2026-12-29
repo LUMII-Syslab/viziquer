@@ -45,7 +45,7 @@ Meteor.methods({
 						})
 					}
 					if (compartments.count() > 1 ){
-						comp_ind = compartments.map(function (c) {
+						const comp_ind = compartments.map(function (c) {
 							return {_id:c._id, index:c.index, input:c.input};
 						});
 						comp_ind.sort(function(a, b) { return a.index - b.index; })

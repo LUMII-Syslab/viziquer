@@ -54,7 +54,7 @@ Template.toolbarButtons.events({
     };
 
     var pull;
-    var src = $(".toolbar-tab.active");
+    src = $(".toolbar-tab.active");
 
     //if edit mode
     if (src.attr("type") === "edit-mode") {
