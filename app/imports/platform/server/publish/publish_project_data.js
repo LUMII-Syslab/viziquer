@@ -764,12 +764,17 @@ Meteor.publish("Searches", async function (list) {
 
       return Searches.find(query, { sort: { counter: -1 }, limit: 10 });
     } else return this.stop();
-  } else if (system_id) {
+    // lint fix: `system_id` is not defined, so the previous version just crashed
+    // for non-members; assuming the logged-in user's id (this.userId) was meant.
+    // } else if (system_id) {
+  } else if (this.userId) {
     if (list.text && list.text !== "") {
       query = {
         phrase: { $regex: "^" + list.text.toLowerCase() },
         type: list.type,
-        userSystemId: system_id,
+        // lint fix: same as above.
+        // userSystemId: system_id,
+        userSystemId: this.userId,
       };
 
       return Searches.find(query, { sort: { counter: -1 }, limit: 10 });

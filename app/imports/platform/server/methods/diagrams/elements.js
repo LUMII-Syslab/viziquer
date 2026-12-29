@@ -291,7 +291,10 @@ Meteor.methods({
         }
       }
     } else if (
-      (await is_system_admin(system_id)) &&
+      // lint fix: `system_id` is not defined, so the previous version just crashed
+      // here; assuming the method's `user_id` was meant.
+      // (await is_system_admin(system_id)) &&
+      (await is_system_admin(user_id)) &&
       is_version_not_published(list)
     ) {
       console.log("copying configurator elmeents");
@@ -868,4 +871,4 @@ async function add_compartment_type_ids(compartments, diagram_id) {
   }
 }
 
-export { build_diagram_notification };
+export { build_diagram_notification, resize_element };

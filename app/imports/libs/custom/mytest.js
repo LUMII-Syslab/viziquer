@@ -1,5 +1,6 @@
 import { is_project_version_admin, is_system_admin } from '../../libs/platform/user_rights.js'
 import { Elements } from '../../db/platform/collections.js'
+import { resize_element } from '../../platform/server/methods/diagrams/elements.js'
 
 Meteor.methods({
 
@@ -23,7 +24,10 @@ Meteor.methods({
 		}
 		else if (await is_system_admin(user_id, list)) {
 			var query = {toolId: list["toolId"], versionId: list["versionId"]};
-			resize_element(list, query, user_id);
+			// lint fix: resize_element was not imported, so the previous version just crashed
+			// here; assuming the (async) one from diagrams/elements.js was meant.
+			// resize_element(list, query, user_id);
+			await resize_element(list, query, user_id);
 		}
 	}
 

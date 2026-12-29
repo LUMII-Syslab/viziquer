@@ -299,4 +299,4 @@ function get_suffix(compart_type, default_value) {
   return compart_type.suffix || "";
 }
 
-export { add_compartments_by_values, build_compartment };
+export { add_compartments_by_values, build_compartment, add_compartments };

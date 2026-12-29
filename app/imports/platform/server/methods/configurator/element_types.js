@@ -21,6 +21,7 @@ import {
   is_zoom_chart_editor,
 } from "../../../../libs/platform/lib.js";
 import { build_initial_element_type } from "./initialTypes/element_types.js";
+import { add_compartments } from "../diagrams/compartments.js";
 
 ElementTypes.after.update(
   async function (user_id, doc, fields, modifier, options) {
@@ -228,7 +229,10 @@ Meteor.methods({
       var node_id = await Elements.insertAsync(box);
 
       box.id = node_id;
-      add_compartments(box);
+      // lint fix: add_compartments was not imported, so the previous version just crashed
+      // here; assuming the (async) one from diagrams/compartments.js was meant.
+      // add_compartments(box);
+      await add_compartments(box);
 
       //line
       var edge = list.line;

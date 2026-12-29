@@ -87,7 +87,10 @@ function migrateProjectByTool(target_tool, list) {
 
 			var current_elem_type = ElementTypes.findOne({_id: elem.elementTypeId,});
 			if (!current_elem_type) {
-				console.error("No current element type ", current_element_type);
+				// lint fix: `current_element_type` is not defined, so the previous version just
+				// crashed here; assuming the missing type's id (elem.elementTypeId) should be logged.
+				// console.error("No current element type ", current_element_type);
+				console.error("No current element type ", elem.elementTypeId);
 				return;
 			}
 

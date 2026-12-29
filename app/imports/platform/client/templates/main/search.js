@@ -362,3 +362,6 @@ function contacts_search() {
 diagrams_search();
 users_search();
 contacts_search();
+
+// used by the users search bar (templates/users/users.js)
+export { search_keyup };

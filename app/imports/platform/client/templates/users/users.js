@@ -9,6 +9,10 @@ import { Utilities, reset_variable } from "../../js/utilities/utils.js";
 
 import "./users.html";
 import { joined_date } from "../../js/utilities/time_utilities.js";
+// lint fix: search_keyup (used by the "click #searchUser" handler) was not imported, so
+// clicking the search button just crashed; assuming the one from main/search.js was meant
+// (the users search bar has the same #searchField markup it expects).
+import { search_keyup } from "../main/search.js";
 
 // Start of members tab
 Template.membersTab.helpers({

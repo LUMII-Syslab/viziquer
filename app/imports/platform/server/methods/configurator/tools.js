@@ -124,7 +124,9 @@ Meteor.methods({
         status: "New",
       });
 
-      return version_id;
+      // lint fix: `version_id` is not defined, so the previous version just crashed
+      // after the remove; assuming no return value is needed (nothing calls this method).
+      // return version_id;
     }
   },
 });

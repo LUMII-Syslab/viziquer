@@ -99,11 +99,17 @@ Template.tool_version_buttons.events({
       var tool_id = Session.get("toolId");
 
       var list = { toolId: tool_id };
-      Meteor.call("newToolVersion", list, function (err) {
+      // lint fix: `version_id` was not defined and `Router.go` does not exist, so the
+      // previous version just crashed; assuming the id returned by newToolVersion and
+      // FlowRouter.go were meant.
+      // Meteor.call("newToolVersion", list, function (err) {
+      Meteor.call("newToolVersion", list, function (err, version_id) {
         if (err) console.log("Error in newToolVersion callback", err);
         else {
-          if (version_id)
-            Router.go("tool", { _id: tool_id, versionId: version_id });
+          if (version_id) {
+            // Router.go("tool", { _id: tool_id, versionId: version_id });
+            FlowRouter.go("tool", { _id: tool_id, versionId: version_id });
+          }
         }
       });
     }
