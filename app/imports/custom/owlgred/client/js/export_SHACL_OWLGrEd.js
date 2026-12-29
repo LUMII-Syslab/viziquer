@@ -2619,7 +2619,7 @@ async function getTypeExpression(dataType, ontology) {
 	let prefixedName = await getFullName(name, namespace);
 	return prefixedName;
   } else {
-	 return parsed_exp_data = data_range_grammar_parser_OWLGrEd.parse(dataType, {});
+	 return data_range_grammar_parser_OWLGrEd.parse(dataType, {});
   }
 
   return null; // or just return dataType if you prefer

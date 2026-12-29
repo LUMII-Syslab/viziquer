@@ -169,7 +169,7 @@ Template.dialogTabContent.events({
     if (parent.length > 0) {
       update_compartment_from_sub_fields(parent, elem_id);
     } else {
-      var parent = src.closest(".form-group");
+      parent = src.closest(".form-group");
       var src_id = parent.attr("compartmentId");
 
       var radio_value = src.attr("input");
@@ -353,51 +353,59 @@ function update_combobox(e) {
   return false;
 }
 
-//Generating new dialog templates
-function define_dialog_tab_template(id) {
-  var template_structure =
-    '{{> Template.dynamic template="dialogTabContent" data=compart_types}}';
-
-  compileTemplate(id, template_structure);
-}
-
-function compileTemplate(name, html_text) {
-  try {
-    var compiled = SpacebarsCompiler.compile(html_text, { isTemplate: true });
-    var renderer = eval(compiled);
-    UI.Template.__define__(name, renderer);
-
-    add_template_helpers(name);
-  } catch (err) {
-    console.error("Error compiling template:" + html_text);
-    console.error(err.message);
-  }
-}
-
-function add_template_helpers(id) {
-  //helpers
-  Template[id].helpers({
-    compart_types: function () {
-      return CompartmentTypes.find(
-        { dialogTabId: id },
-        { sort: { tabIndex: 1 } },
-      ).map(function (compart_type) {
-        var compartment = Compartments.findOne({
-          compartmentTypeId: compart_type._id,
-          elementId: Session.get("activeElement"),
-        });
-
-        var is_visible = check_compartment_visibility(
-          compart_type,
-          compartment,
-        );
-        if (is_visible) {
-          return render_dialog_fields(compart_type, compartment);
-        }
-      });
-    },
-  });
-}
+// NOTE (lint cleanup): define_dialog_tab_template, compileTemplate and
+// add_template_helpers were defined twice in this file. In JavaScript the later
+// definition wins, so these first copies were never called. They are commented out
+// (duplicate declarations stop ESLint from parsing the file) and kept so the author
+// can compare them with the active versions further down. Difference: the active
+// add_template_helpers calls Dialog.checkCompartmentVisibility and
+// Dialog.renderDialogFields instead of check_compartment_visibility (not defined
+// anywhere) and render_dialog_fields.
+// //Generating new dialog templates
+// function define_dialog_tab_template(id) {
+//   var template_structure =
+//     '{{> Template.dynamic template="dialogTabContent" data=compart_types}}';
+//
+//   compileTemplate(id, template_structure);
+// }
+//
+// function compileTemplate(name, html_text) {
+//   try {
+//     var compiled = SpacebarsCompiler.compile(html_text, { isTemplate: true });
+//     var renderer = eval(compiled);
+//     UI.Template.__define__(name, renderer);
+//
+//     add_template_helpers(name);
+//   } catch (err) {
+//     console.error("Error compiling template:" + html_text);
+//     console.error(err.message);
+//   }
+// }
+//
+// function add_template_helpers(id) {
+//   //helpers
+//   Template[id].helpers({
+//     compart_types: function () {
+//       return CompartmentTypes.find(
+//         { dialogTabId: id },
+//         { sort: { tabIndex: 1 } },
+//       ).map(function (compart_type) {
+//         var compartment = Compartments.findOne({
+//           compartmentTypeId: compart_type._id,
+//           elementId: Session.get("activeElement"),
+//         });
+//
+//         var is_visible = check_compartment_visibility(
+//           compart_type,
+//           compartment,
+//         );
+//         if (is_visible) {
+//           return render_dialog_fields(compart_type, compartment);
+//         }
+//       });
+//     },
+//   });
+// }
 
 function build_sub_compartment_tree(parent, compart_type, compart_tree) {
   var sub_compart_types = compart_type.subCompartmentTypes;

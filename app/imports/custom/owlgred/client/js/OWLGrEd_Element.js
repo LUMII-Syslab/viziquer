@@ -177,7 +177,7 @@ class OWLGrEd_Element{
                         if (!subcompartment_name_list || subcompartment_name_list.length === 0) {
                             // Use all available subcompartments with title = name
                             for (var sc_name in c.subCompartments[compartment_name][compartment_name]) {
-                                if (c.subCompartments[compartment_name][compartment_name].hasOwnProperty(sc_name)) {
+                                if (Object.hasOwn(c.subCompartments[compartment_name][compartment_name], sc_name)) {
                                     res[sc_name] = c.subCompartments[compartment_name][compartment_name][sc_name]["input"];
                                 }
                             }

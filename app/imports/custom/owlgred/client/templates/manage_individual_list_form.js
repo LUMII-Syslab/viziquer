@@ -17,7 +17,7 @@ Template.ManageIndividuals.individualCount = new ReactiveVar("");
 
 function getCellValue2(col, valueById, valueByName) {
 	// 1. Normal case: column id and individual item id are equal
-	if (Object.prototype.hasOwnProperty.call(valueById, col.id)) {
+	if (Object.hasOwn(valueById, col.id)) {
 		return valueById[col.id];
 	}
 
@@ -26,7 +26,7 @@ function getCellValue2(col, valueById, valueByName) {
 	// column id: KQH9kkLuoso7y4EeL
 	// item id: http://owlgred.lumii.lv/web/2026#studentNumber
 	// item name: studentNumber
-	if (Object.prototype.hasOwnProperty.call(valueByName, col.name)) {
+	if (Object.hasOwn(valueByName, col.name)) {
 		return valueByName[col.name];
 	}
 

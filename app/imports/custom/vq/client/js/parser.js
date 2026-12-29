@@ -707,7 +707,7 @@ function setVariableName(varName, alias, variableData, generateNewName, useAlias
 	if(reserverNames.indexOf(varName) != -1) varName = varName + " ";
 	if(reserverNames.indexOf(alias) != -1) alias = alias + " ";
 	
-	reservedNames = [
+	const reservedNames = [
 						"slice",
 						"map",
 						"filter",

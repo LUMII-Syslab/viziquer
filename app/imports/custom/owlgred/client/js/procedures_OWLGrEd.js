@@ -876,7 +876,7 @@ Interpreter.customMethods({
 function flattenObjectToArray(obj, prefix = '') {
     let result = [];
     for (let key in obj) {
-        if (!obj.hasOwnProperty(key)) continue;
+        if (!Object.hasOwn(obj, key)) continue;
         const value = obj[key];
         const attrName = prefix ? `${prefix}.${key}` : key;
 

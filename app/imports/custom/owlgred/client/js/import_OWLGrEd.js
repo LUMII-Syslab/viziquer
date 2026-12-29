@@ -212,7 +212,7 @@ function makePrefixFromNamespace(namespace, prefixes) {
 
   let prefix = candidate;
   let i = 1;
-  while (Object.prototype.hasOwnProperty.call(prefixes, prefix)) {
+  while (Object.hasOwn(prefixes, prefix)) {
     prefix = `${candidate}${i++}`;
   }
 
@@ -1822,35 +1822,45 @@ if (p.value === OWL + 'disjointWith') {
   }
 }
 
-function getDatatypeLocalName(iri) {
-  if (!iri || typeof iri !== 'string') return null;
-  if (iri.startsWith(XSD)) return iri.slice(XSD.length);
-  if (iri.startsWith(RDFS)) return iri.slice(RDFS.length);
-  if (iri.startsWith(RDF)) return iri.slice(RDF.length);
-  if (iri.startsWith(OWL)) return iri.slice(OWL.length);
-  return null;
-}
-
-function formatCardinalityRange({
-  cardinality = null,
-  minCardinality = null,
-  maxCardinality = null,
-  qualifiedCardinality = null,
-  minQualifiedCardinality = null,
-  maxQualifiedCardinality = null
-} = {}) {
-  const exact = qualifiedCardinality ?? cardinality;
-  if (Number.isFinite(exact)) return `${exact}..${exact}`;
-
-  const min = minQualifiedCardinality ?? minCardinality;
-  const max = maxQualifiedCardinality ?? maxCardinality;
-
-  if (Number.isFinite(min) && Number.isFinite(max)) return `${min}..${max}`;
-  if (Number.isFinite(min)) return `${min}..*`;
-  if (Number.isFinite(max)) return `0..${max}`;
-
-  return null;
-}
+// NOTE (lint cleanup): getDatatypeLocalName and formatCardinalityRange were defined
+// twice in this file. In JavaScript the later definition wins, so these first copies
+// were never called. They are commented out (duplicate declarations stop ESLint from
+// parsing the file) and kept so the author can check them against the active versions
+// further down, which behave differently:
+//  - the active getDatatypeLocalName returns a local name only for a fixed list of
+//    built-in datatypes; this copy strips any XSD/RDFS/RDF/OWL namespace;
+//  - the active formatCardinalityRange returns a plain number for an exact cardinality
+//    and "0..*"-style defaults when bounds are missing; this copy returns "n..n" for
+//    an exact cardinality and null when no bound is set.
+// function getDatatypeLocalName(iri) {
+//   if (!iri || typeof iri !== 'string') return null;
+//   if (iri.startsWith(XSD)) return iri.slice(XSD.length);
+//   if (iri.startsWith(RDFS)) return iri.slice(RDFS.length);
+//   if (iri.startsWith(RDF)) return iri.slice(RDF.length);
+//   if (iri.startsWith(OWL)) return iri.slice(OWL.length);
+//   return null;
+// }
+//
+// function formatCardinalityRange({
+//   cardinality = null,
+//   minCardinality = null,
+//   maxCardinality = null,
+//   qualifiedCardinality = null,
+//   minQualifiedCardinality = null,
+//   maxQualifiedCardinality = null
+// } = {}) {
+//   const exact = qualifiedCardinality ?? cardinality;
+//   if (Number.isFinite(exact)) return `${exact}..${exact}`;
+//
+//   const min = minQualifiedCardinality ?? minCardinality;
+//   const max = maxQualifiedCardinality ?? maxCardinality;
+//
+//   if (Number.isFinite(min) && Number.isFinite(max)) return `${min}..${max}`;
+//   if (Number.isFinite(min)) return `${min}..*`;
+//   if (Number.isFinite(max)) return `0..${max}`;
+//
+//   return null;
+// }
 
 function extendWithQualifierAnnotationsN3(store, structure, prefixes = {}) {
   const QUALIFIER_IRI =
@@ -4996,7 +5006,7 @@ function getComplementTargetIri(store, bn) {
 function flattenObjectToArray(obj, prefix = '') {
     let result = [];
     for (let key in obj) {
-        if (!obj.hasOwnProperty(key)) continue;
+        if (!Object.hasOwn(obj, key)) continue;
         const value = obj[key];
         const attrName = prefix ? `${prefix}.${key}` : key;
 
@@ -5195,6 +5205,5 @@ function ensureAnonClassForNamedExpr(classes, classExpr, propertyIri, propertyKi
 export {
   loadOntololgyN3OWLGrEd,
   loadOntololgyFromProjectN3OWLGrEd,
-  loadOntololgyRDFLibOWLGrEd,
   loadOntololgyFromProjectRDFLibOWLGrEd
 }

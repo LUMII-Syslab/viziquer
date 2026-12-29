@@ -13,6 +13,7 @@ import {
 import { Projects } from '../../../../db/platform/collections.js'
 import { Utilities } from '../../../../platform/client/js/utilities/utils.js'
 import { Random } from 'meteor/random'
+import { Template } from 'meteor/templating'
 
 /** @typedef
  * {NonNullable<React.ComponentProps<typeof MultiCardinalTableServer>["pagination"]>}

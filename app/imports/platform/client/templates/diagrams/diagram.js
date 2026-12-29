@@ -650,10 +650,10 @@ Template.diagramEditor.onDestroyed(function () {
 
     editor.stage.destroy();
   } else if (is_zoom_chart_editor(editor_type)) {
-    var elem_handle = this.elementHandle.get();
+    elem_handle = this.elementHandle.get();
     elem_handle.stop();
 
-    var compart_handle = this.compartmentHandle.get();
+    compart_handle = this.compartmentHandle.get();
     compart_handle.stop();
 
     if (Session.get("edited")) {
@@ -947,5 +947,4 @@ function downloadURI(uri, name) {
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
-  delete link;
 }

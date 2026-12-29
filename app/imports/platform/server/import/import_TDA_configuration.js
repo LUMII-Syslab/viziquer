@@ -953,7 +953,6 @@ var ImportTDAConfiguration = {
       "OWL_specific.get_namespaces": "get_namespaces",
       "OWL_specific.get_properties": "get_properties",
       "OWL_specific.get_attribute_ns": "get_attribute_ns",
-      "OWL_specific.default_types": "default_types",
       "OWL_specific.default_multiplicity": "default_multiplicity",
       "OWL_specific.class_name_from_ns": "class_name_from_ns",
       "OWL_specific.get_generalization_ns": "get_generalization_ns",
