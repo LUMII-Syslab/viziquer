@@ -35,6 +35,7 @@ export default defineConfig([globalIgnores([
     "imports/custom/vq/client/js/vq_language_grammar_completion_parser.js",
     "imports/custom/vq/client/js/generateSQL.js",
     "imports/platform/client/js/editor/ajooEditor/ajoo/*",
+    "public/lib/owlgred/rdflib.min.js",
   ]), {
     extends: compat.extends("eslint:recommended"),
 
