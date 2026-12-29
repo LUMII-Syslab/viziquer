@@ -20,6 +20,11 @@ module.exports = defineConfig(Meteor => {
         { test: /\.css$/i, resourceQuery: /raw/, type: 'asset/source' },
       ],
     },
+    // Leave Express out of the server bundle: Meteor loads it from node_modules at
+    // run time, as it did before Rspack. Bundled, its view loader
+    // (`require(mod)` for template engines, which the /api app never uses) gave
+    // "Critical dependency: the request of a dependency is an expression".
+    ...(Meteor.isServer && Meteor.compileWithMeteor(['express'])),
     // The dev server's overlay shows every uncaught error and unhandled promise
     // rejection as a full-screen "ERROR" box. Without Rspack these went only to
     // the browser console, and the app has several such errors that predate
