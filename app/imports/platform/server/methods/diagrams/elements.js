@@ -218,7 +218,7 @@ Meteor.methods({
         await resize_element(list, query, user_id);
       }
     } else if (await is_system_admin(user_id, list)) {
-      var query = {
+      query = {
         toolId: list.toolId,
         versionId: list.versionId,
         diagramId: list.diagramId,
@@ -291,7 +291,10 @@ Meteor.methods({
         }
       }
     } else if (
-      (await is_system_admin(system_id)) &&
+      // lint fix: `system_id` is not defined, so the previous version just crashed
+      // here; assuming the method's `user_id` was meant.
+      // (await is_system_admin(system_id)) &&
+      (await is_system_admin(user_id)) &&
       is_version_not_published(list)
     ) {
       console.log("copying configurator elmeents");
@@ -385,7 +388,7 @@ Meteor.methods({
           //iterates over lines
           for (const element of elements) {
             if (element.type === "Line") {
-              var old_id = element._id;
+              old_id = element._id;
 
               delete element._id;
 
@@ -410,7 +413,7 @@ Meteor.methods({
 
                 _.extend(element, new_ids);
 
-                var new_id = await Elements.insertAsync(element);
+                new_id = await Elements.insertAsync(element);
 
                 lines.push(new_id);
 
@@ -489,7 +492,7 @@ Meteor.methods({
         }
       }
     } else if (await is_system_admin(user_id, list)) {
-      var query = {
+      query = {
         toolId: list.toolId,
         versionId: list.versionId,
         diagramId: list.diagramId,
@@ -572,7 +575,7 @@ Meteor.methods({
         await Compartments.updateAsync(query2, compart_update, { multi: true });
       }
     } else if (await is_system_admin(user_id, list)) {
-      var update = {
+      update = {
         $set: {
           "swimlane.horizontalLines": list.horizontalLines,
           "swimlane.verticalLines": list.verticalLines,
@@ -683,7 +686,7 @@ async function change_position(list, query, system_id) {
 
   if (list.movedBoxes) {
     for (const box of list.movedBoxes) {
-      var box_query = { _id: box.id, type: "Box" };
+      box_query = { _id: box.id, type: "Box" };
       _.extend(box_query, query);
 
       var update = {};
@@ -868,4 +871,4 @@ async function add_compartment_type_ids(compartments, diagram_id) {
   }
 }
 
-export { build_diagram_notification };
+export { build_diagram_notification, resize_element };

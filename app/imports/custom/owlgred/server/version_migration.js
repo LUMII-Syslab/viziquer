@@ -38,14 +38,14 @@ Meteor.methods({
 
 				var elem_type = ElementTypes.findOne({_id: elem.elementTypeId,});
 				CompartmentTypes.find({elementTypeId:elem_type._id}).forEach(function(compType){
-					compartments = Compartments.find({projectId:projectId, elementId:elem._id, compartmentTypeId:compType._id });
+					let compartments = Compartments.find({projectId:projectId, elementId:elem._id, compartmentTypeId:compType._id });
 					if (compartments.count() === 1 ){
 					    compartments.forEach(function(c){
 							Compartments.update({_id: c._id, projectId:projectId,},{$set: { index: compType.index,}});
 						})
 					}
 					if (compartments.count() > 1 ){
-						comp_ind = compartments.map(function (c) {
+						const comp_ind = compartments.map(function (c) {
 							return {_id:c._id, index:c.index, input:c.input};
 						});
 						comp_ind.sort(function(a, b) { return a.index - b.index; })
@@ -87,7 +87,10 @@ function migrateProjectByTool(target_tool, list) {
 
 			var current_elem_type = ElementTypes.findOne({_id: elem.elementTypeId,});
 			if (!current_elem_type) {
-				console.error("No current element type ", current_element_type);
+				// lint fix: `current_element_type` is not defined, so the previous version just
+				// crashed here; assuming the missing type's id (elem.elementTypeId) should be logged.
+				// console.error("No current element type ", current_element_type);
+				console.error("No current element type ", elem.elementTypeId);
 				return;
 			}
 

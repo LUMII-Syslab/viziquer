@@ -230,7 +230,7 @@ async function collect_data(id, fields, list, view_filter, change) {
         actual_key_index,
       );
 
-      var pie_chart_data = await collect_pie_chart_data(data_links);
+      pie_chart_data = await collect_pie_chart_data(data_links);
 
       return {
         netChartData: { nodes: nodes, edges: edges },
@@ -246,12 +246,12 @@ async function collect_data(id, fields, list, view_filter, change) {
 
   //if filter was loaded
   else {
-    var time_chart_data = await collect_time_chart_data(
+    time_chart_data = await collect_time_chart_data(
       data_links,
       actual_key_index,
     );
 
-    var pie_chart_data = await collect_pie_chart_data(data_links);
+    pie_chart_data = await collect_pie_chart_data(data_links);
     var table_data = await collect_transactions_table(list, fields);
 
     return {
@@ -328,7 +328,8 @@ async function collect_pie_chart_data(data_links) {
     toCompanyName: 4,
     toAccountCode: 5,
   };
-  var valKey = [, , , , , ,];
+  // var valKey = [, , , , , ,];
+  var valKey = new Array(7);
   var accountIds = {};
   var v;
   await data_links.forEachAsync(function (data_elem, i) {
@@ -643,7 +644,7 @@ function build_netchart_nin_query(fields) {
   if (fields.filter) {
     var net_chart_filter = fields.filter.netChartFilter;
     if (net_chart_filter && net_chart_filter.edges) {
-      var net_chart_filter = fields.filter.netChartFilter;
+      net_chart_filter = fields.filter.netChartFilter;
       if (net_chart_filter && net_chart_filter.edges) {
         if (net_chart_filter.edges.nin.length > 0) {
           return { _id: { $nin: net_chart_filter.edges.nin } };

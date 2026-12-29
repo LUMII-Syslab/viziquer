@@ -301,17 +301,18 @@ function remove_selected_item() {
 }
 
 function compute_index(arrow_type, count, compute_index_fn) {
+  let step_direction, initial_value, end_index
   if (arrow_type === "up") {
-    var step_direction = -1;
-    var initial_value = count - 1;
-    var end_index = 0;
+    step_direction = -1;
+    initial_value = count - 1;
+    end_index = 0;
   } else if (arrow_type === "down") {
-    var step_direction = 1;
-    var initial_value = 0;
-    var end_index = count - 1;
+    step_direction = 1;
+    initial_value = 0;
+    end_index = count - 1;
   }
 
-  var index = compute_index_fn();
+  let index = compute_index_fn();
   if (typeof index === "undefined") {
     index = initial_value;
   } else {
@@ -361,3 +362,6 @@ function contacts_search() {
 diagrams_search();
 users_search();
 contacts_search();
+
+// used by the users search bar (templates/users/users.js)
+export { search_keyup };

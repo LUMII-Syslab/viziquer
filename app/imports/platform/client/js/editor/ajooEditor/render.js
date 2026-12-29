@@ -166,7 +166,7 @@ Interpreter.renderAjooEditorDiagram = function (editor, template) {
         else if (element.type === "Line") {
           element.setStyle(fields.style);
 
-          var parent = element.presentation.getParent();
+          parent = element.presentation.getParent();
           if (parent.name === "ShapesLayer") {
             parent.batchDraw();
           } else {
@@ -191,7 +191,7 @@ Interpreter.renderAjooEditorDiagram = function (editor, template) {
         var parent_layer = element.presentation.getLayer();
 
         if (element.type === "Box") {
-          var selected = editor.getSelectedElements();
+          selected = editor.getSelectedElements();
           if (selected[element._id]) {
             if (editor.isEditMode() && element.type === "Box") {
               element.removeResizers();
@@ -216,7 +216,7 @@ Interpreter.renderAjooEditorDiagram = function (editor, template) {
 
         element.setPoints(new_points);
 
-        var parent_layer = element.presentation.getLayer();
+        parent_layer = element.presentation.getLayer();
         parent_layer.batchDraw();
       }
 
@@ -475,7 +475,7 @@ Interpreter.renderAjooEditorDiagram = function (editor, template) {
       var element_presentation = element.presentation;
 
       // if (compartment && _.size(compartment.compartments) > 0) {
-      var compartments = compartment.compartments;
+      compartments = compartment.compartments;
       compartments.removeOne(id);
 
       if (compartment.placement && compartment.placement.name) {
@@ -622,7 +622,7 @@ function build_palette_button(id, palette_button) {
   }
 
   palette_button.style = complex_style;
-  
+
   let elementTypeIds = [];
   for(let i = 0; i < palette_button.elementTypeIds.length; i++){
 	 let elem_type_temp = ElementTypes.findOne({
@@ -640,7 +640,7 @@ function build_palette_button(id, palette_button) {
 		 });
 		 if(start_elem_type_temp)startSubTypeIds = start_elem_type_temp.subTypeIds;
 
-		 
+
 		 elementTypeIds[palette_button.elementTypeIds[i]] = {
 			 startElementTypeId: elem_type_temp.startElementTypeId,
 			 endElementTypeId: elem_type_temp.endElementTypeId,

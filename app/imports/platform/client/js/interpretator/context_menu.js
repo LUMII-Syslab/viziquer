@@ -5,10 +5,12 @@ import {
   ElementTypes,
   DiagramTypes,
 } from "../../../../db/platform/collections.js";
-import { _contextMenu } from "../../../../client/lib/global_variables.js";
 import { reset_variable } from "../utilities/utils.js";
 
 import { dataShapes } from "../../../../custom/vq/client/js/DataShapes.js";
+
+// the currently open context menu (or undefined)
+let _contextMenu;
 
 _.extend(Interpreter, {
   processContextMenu: function (e, menu, params, isZoomChart) {

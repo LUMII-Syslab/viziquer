@@ -60,12 +60,12 @@ function build_initial_element_type(list, editor_type) {
 
   //line
   else {
-    var keyStrokes = [{ keyStroke: "Delete", procedure: "Delete" }];
+    keyStrokes = [{ keyStroke: "Delete", procedure: "Delete" }];
     res.keyStrokes = keyStrokes;
 
     res.readModeKeyStrokes = [];
 
-    var contextMenu = [{ item: "Delete", procedure: "Delete" }];
+    contextMenu = [{ item: "Delete", procedure: "Delete" }];
     res.contextMenu = contextMenu;
 
     res.readModeContextMenu = [];

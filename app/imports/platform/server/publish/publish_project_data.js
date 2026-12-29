@@ -38,6 +38,7 @@ import {
   empty_query,
   get_unknown_public_user_name,
   is_public_diagram,
+  not_loggedin_msg,
 } from "../_helpers.js";
 
 Meteor.publish("Diagrams", async function (list) {
@@ -127,7 +128,7 @@ Meteor.publish("FoundDiagrams", async function (list) {
   if (await is_project_version_reader(user_id, list, role)) {
     //if search filter is applied, then selects diagrams from compartments
     if (list.text && list.text !== "") {
-      var proj_id = list.projectId;
+      proj_id = list.projectId;
       var version_id = list.versionId;
 
       //selects compartments and then their diagrams ids
@@ -763,12 +764,17 @@ Meteor.publish("Searches", async function (list) {
 
       return Searches.find(query, { sort: { counter: -1 }, limit: 10 });
     } else return this.stop();
-  } else if (system_id) {
+    // lint fix: `system_id` is not defined, so the previous version just crashed
+    // for non-members; assuming the logged-in user's id (this.userId) was meant.
+    // } else if (system_id) {
+  } else if (this.userId) {
     if (list.text && list.text !== "") {
-      var query = {
+      query = {
         phrase: { $regex: "^" + list.text.toLowerCase() },
         type: list.type,
-        userSystemId: system_id,
+        // lint fix: same as above.
+        // userSystemId: system_id,
+        userSystemId: this.userId,
       };
 
       return Searches.find(query, { sort: { counter: -1 }, limit: 10 });

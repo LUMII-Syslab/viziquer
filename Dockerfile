@@ -1,5 +1,5 @@
 # The tag here should match the Meteor version of your app, per .meteor/release
-FROM geoffreybooth/meteor-base:3.3.2
+FROM geoffreybooth/meteor-base:3.6.4
 
 # Accept the build argument from GitHub Actions
 ARG APP_VERSION=dev
@@ -18,8 +18,8 @@ COPY ./app $APP_SOURCE_FOLDER/
 RUN bash $SCRIPTS_FOLDER/build-meteor-bundle.sh
 
 
-# Use the specific version of Node expected by your Meteor release, per https://docs.meteor.com/changelog.html; this is expected for Meteor 3.1.2
-FROM node:22.19.0-alpine
+# Use the specific version of Node expected by your Meteor release, per https://docs.meteor.com/changelog.html; this is expected for Meteor 3.6.4
+FROM node:26.15.1-alpine
 
 ENV APP_BUNDLE_FOLDER=/opt/bundle
 ENV SCRIPTS_FOLDER=/docker
@@ -42,7 +42,7 @@ RUN bash $SCRIPTS_FOLDER/build-meteor-npm-dependencies.sh --build-from-source
 
 # Start another Docker stage, so that the final image doesn’t contain the layer with the build dependencies
 # See previous FROM line; this must match
-FROM node:22.19.0-alpine
+FROM node:26.15.1-alpine
 
 ENV APP_BUNDLE_FOLDER=/opt/bundle
 ENV SCRIPTS_FOLDER=/docker

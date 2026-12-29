@@ -252,7 +252,7 @@ Interpreter.customMethods({
 
 		Template.AddLink.Count.set(startCount);
 		const associations = await getAllAssociations();
-		asc = [];
+		const asc = [];
 		for (let a of associations) {
 			asc.push(
 				{
@@ -508,7 +508,7 @@ Template.AddLink.events({
 
 	"click #ok-add-link": async function () {
 		if (Template.AddLink.isDataSchema.get()) {
-			addNewLinksForDataSchema();
+			await addNewLinksForDataSchema();
 			return;
 		}
 		//Read user's choise
@@ -1497,7 +1497,7 @@ async function getAllAssociations() {
 				if (typeof scName !== "undefined" && scName !== null && scName !== "" && dataShapes.schema.schema !== scName) {
 					param.schema = scName;
 				}
-				
+
 				var prop = await dataShapes.getProperties(param, newStartElement, null, className);
 				complete = complete && prop.complete;
 

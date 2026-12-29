@@ -557,7 +557,10 @@ Meteor.methods({
 			    element_map[generalizationToFork_box_id] = generalizationToFork_box_id;
 			  }else {
 				if(!element_map[iri]) console.error("No superclass for Generalization", iri);
-				if(!element_map[subClasses[0]]) console.error("No sub class for Generalization", subClasses[sc]);
+				// lint fix: `sc` is not defined, so the previous version just crashed here;
+				// assuming subClasses[0] (the sub class checked in the condition) was meant.
+				// if(!element_map[subClasses[0]]) console.error("No sub class for Generalization", subClasses[sc]);
+				if(!element_map[subClasses[0]]) console.error("No sub class for Generalization", subClasses[0]);
 			  }
 			}
 		}

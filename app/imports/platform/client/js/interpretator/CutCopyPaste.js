@@ -79,13 +79,13 @@ Interpreter.methods({
         return elem.id;
       });
 
-      var res = Interpreter.executeExtensionPoint(
+      res = Interpreter.executeExtensionPoint(
         diagram_type,
         "beforeCopyCollection",
         selected_elements,
       );
       if (res !== false) {
-        var list = {
+        list = {
           diagramId: diagram_id,
           elements: selected_elem_list,
         };
@@ -138,8 +138,8 @@ Interpreter.methods({
       );
       editor.data = {};
     } else {
-      var list = { diagramId: diagram_id };
-      var res = Interpreter.executeExtensionPoint(
+      list = { diagramId: diagram_id };
+      res = Interpreter.executeExtensionPoint(
         diagram_type,
         "pasteCollection",
         list,

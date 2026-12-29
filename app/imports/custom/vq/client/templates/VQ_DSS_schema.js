@@ -1249,7 +1249,7 @@ Template.VQ_DSS_schema.events({
 		// Update list of chosen classes
     console.log(fragmentClasses)
     let allParams = {main: { ids:fragmentClasses}}; //{main: { limit: fragSize, ids:fragmentClasses}};
-		rr = await dataShapes.callServerFunction("xx_getClassListfromIds", allParams);
+		const rr = await dataShapes.callServerFunction("xx_getClassListfromIds", allParams);
     _.each(rr.data, function(cl) {
 			if ( mainClasses.includes(cl.id))
         cl.seed = true;
@@ -1430,7 +1430,7 @@ Template.VQ_DSS_schema.events({
   'keyup #filter' : async function(){
     let filter = $("#filter").val().toLowerCase();
     let allParams = {main: { limit: 100, filter: filter }};
-		rr = await dataShapes.callServerFunction("xx_getClassList", allParams);
+		const rr = await dataShapes.callServerFunction("xx_getClassList", allParams);
     Template.VQ_DSS_schema.ClassesF.set(rr.data);
   },
   'keyup #class_filter' : async function(){
@@ -1639,7 +1639,7 @@ Template.VQ_DSS_schema.events({
         cp.name = `UZ ${cp.prefix}:${cp.display_name} (${cp.cnt})`;
     }
 
-    rr = await dataShapes.callServerFunction("xx_getPPInfo", allParams);
+    const rr = await dataShapes.callServerFunction("xx_getPPInfo", allParams);
     const pp_info = rr.data;
     console.log('PP_rels_info', rr.data.length)
 
@@ -1828,7 +1828,7 @@ Template.VQ_DSS_schema.events({
     };
 
     for (const k of Object.keys(table_representation.Class)) {
-      el = table_representation.Class[k];
+      const el = table_representation.Class[k];
       if ( k !== 'T1_0' && k !== 'T2_0') {
         if ( connected[k] === undefined ) {
           if ( el.TypeNew === 'Class') {

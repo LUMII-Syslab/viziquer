@@ -282,14 +282,14 @@ Template.passwordPanel.events({
             });
         }
       } else if (field.attr("id") === "confirmPassword") {
-        var confirmed_password = field.val();
+        confirmed_password = field.val();
         if (confirmed_password === "") {
           Session.set("confirmedPasswordError", {
             errorClass: get_error_class(),
             message: get_empty_field_error(),
           });
         } else {
-          var new_password = $("#newPassword").val();
+          new_password = $("#newPassword").val();
           if (new_password !== confirmed_password) {
             Session.set("confirmedPasswordError", {
               errorClass: get_error_class(),
@@ -412,12 +412,17 @@ function initialize_user_tag_field(tags) {
 }
 
 function update_session_var_list(variable_name, attr_name, attr_value) {
-  var list = Session.get(query_name);
+  // lint fix: `query_name` is not defined, so the previous version just crashed;
+  // assuming the parameter `variable_name` (the Session key) was meant.
+  // var list = Session.get(query_name);
+  var list = Session.get(variable_name);
   if (!list) {
     list = {};
   }
 
   list[attr_name] = attr_value;
 
-  Session.set(query_name, list);
+  // lint fix: same as above.
+  // Session.set(query_name, list);
+  Session.set(variable_name, list);
 }

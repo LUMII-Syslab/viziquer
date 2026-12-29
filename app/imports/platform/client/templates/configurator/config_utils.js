@@ -41,7 +41,7 @@ var Configurator = {
 
     var seperator = src.attr("seperator");
     if (seperator) {
-      splitted_val = val.split(seperator);
+      let splitted_val = val.split(seperator);
       if (val === splitted_val) {
         splitted_val = val.split(",");
       }
@@ -357,7 +357,7 @@ var Configurator = {
 
     //diagram types
     else {
-      var list = { id: Session.get("targetDiagramType"), field: field_update };
+      list = { id: Session.get("targetDiagramType"), field: field_update };
       Utilities.callMeteorMethod("updateDiagramTypeKeystrokeOrItem", list);
     }
   },

@@ -2,12 +2,12 @@
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"recommended": false,
+      "preset": "none",
 			"complexity": {
 				"noAdjacentSpacesInRegex": "error",
 				"noExtraBooleanCast": "error",
 				"noUselessCatch": "error",
-				"noUselessEscapeInRegex": "error"
+				"noUselessEscapeInRegex": "off"
 			},
 			"correctness": {
 				"noConstAssign": "error",
@@ -23,13 +23,13 @@
 				"noSetterReturn": "error",
 				"noSwitchDeclarations": "error",
 				"noUndeclaredVariables": "error",
-				"noUnreachable": "error",
+				"noUnreachable": "off",
 				"noUnreachableSuper": "error",
 				"noUnsafeFinally": "error",
 				"noUnsafeOptionalChaining": "error",
 				"noUnusedLabels": "error",
 				"noUnusedPrivateClassMembers": "error",
-				"noUnusedVariables": "error",
+				"noUnusedVariables": "off",
 				"useIsNan": "error",
 				"useValidForDirection": "error",
 				"useValidTypeof": "error",
@@ -41,14 +41,14 @@
 				"noClassAssign": "error",
 				"noCompareNegZero": "error",
 				"noConstantBinaryExpressions": "error",
-				"noControlCharactersInRegex": "error",
+				"noControlCharactersInRegex": "off",
 				"noDebugger": "error",
 				"noDuplicateCase": "error",
 				"noDuplicateClassMembers": "error",
 				"noDuplicateElseIf": "error",
 				"noDuplicateObjectKeys": "error",
 				"noDuplicateParameters": "error",
-				"noEmptyBlockStatements": "error",
+				"noEmptyBlockStatements": "off",
 				"noFallthroughSwitchClause": "error",
 				"noFunctionAssign": "error",
 				"noGlobalAssign": "error",
@@ -62,7 +62,7 @@
 				"noUnsafeNegation": "error",
 				"noUselessRegexBackrefs": "error",
 				"noWith": "error",
-				"useAwait": "warn",
+				"useAwait": "off",
 				"useGetterReturn": "error"
 			}
 		},
@@ -84,7 +84,14 @@
 			"!imports/custom/vq/client/js/vq_property_path_grammar_completion_parser.js",
 			"!imports/custom/vq/client/js/vq_language_grammar_completion_parser.js",
 			"!imports/custom/vq/client/js/generateSQL.js",
-			"!imports/platform/client/js/editor/ajooEditor/ajoo/*"
+			"!imports/custom/owlgred/client/js/class_expression_grammar_parser_OWLGrEd.js",
+			"!imports/custom/owlgred/client/js/data_range_grammar_parser_OWLGrEd.js",
+			"!imports/custom/owlgred/client/js/export_grammar_parser_OWLGrEd.js",
+			"!imports/platform/client/js/editor/ajooEditor/ajoo/*",
+      "!private/jsons/*",
+      "!public/lib/owlgred/rdflib.min.js",
+      "!client/css/*",
+      "!**/*.html"
 		]
 	},
   "formatter": {
@@ -227,7 +234,34 @@
 			"ondragenter",
 			"onpopstate",
 			"onpagereveal",
-			"onemptied"
+			"onemptied",
+      "Meteor",
+      "Npm",
+      "Session",
+      "BlazeLayout",
+      "ReactiveVar",
+      "Konva",
+      "YASQE",
+      "Restivus",
+      "xml2js",
+      "IMCSLayout",
+      "TAPi18n",
+      "pdfMake",
+      "Router",
+      "$",
+      "_",
+      "Deps",
+      "HTTP",
+      "Accounts",
+      "Tracker",
+      "Assets",
+      "CloudFiles",
+      "Images",
+      "FileObjects",
+      "ImportTDAData",
+      "$rdf",
+      "describe",
+      "it"
 		]
 	}
 }

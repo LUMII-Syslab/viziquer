@@ -201,7 +201,7 @@ Template.diagram_toolbar.helpers({
       //this is a hack to show the imported translet button in the toolbar
       var imported_translets = ImportedTranslets.findOne();
       if (imported_translets) {
-        var res = [];
+        res = [];
         var item = {
           icon: "fa-tasks",
           id: generate_id(),
@@ -260,7 +260,7 @@ Template.diagram_log.helpers({
         text = "Added element " + name;
       } else if (diagram_log.action === "resized") {
         var elem_id = action_data.elementId;
-        var name = build_element_names([elem_id]);
+        name = build_element_names([elem_id]);
 
         text = "Resized element " + name;
       } else if (diagram_log.action === "moved") {
@@ -273,8 +273,8 @@ Template.diagram_log.helpers({
 
         text = "Deleted elements: <br>- " + elements;
       } else if (diagram_log.action === "style") {
-        var elem_id = action_data.elementId;
-        var name = build_element_names([elem_id]);
+        elem_id = action_data.elementId;
+        name = build_element_names([elem_id]);
 
         text = "Updated style " + name;
       } else if (diagram_log.action === "updated") {

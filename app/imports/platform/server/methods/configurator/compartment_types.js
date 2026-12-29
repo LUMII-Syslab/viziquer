@@ -296,7 +296,7 @@ Meteor.methods({
           { multi: true },
         );
       } else if (list.attrName === "compartmentStyle") {
-        var style_id = list.attrValue;
+        style_id = list.attrValue;
         if (style_id === "NoStyle") return false;
 
         //setting the base style
@@ -305,7 +305,7 @@ Meteor.methods({
         });
         if (!compart_type || !compart_type.styles) return;
 
-        var style_update = {};
+        style_update = {};
         style_update.styleId = style_id;
 
         var styles = compart_type.styles;
@@ -313,7 +313,7 @@ Meteor.methods({
 
         build_compartment_style_update(style_update, styles, style_id);
 
-        var query = { input: list.input, compartmentTypeId: list.id };
+        query = { input: list.input, compartmentTypeId: list.id };
 
         //updating only compartments with styleId
         await Compartments.updateAsync(
@@ -325,7 +325,7 @@ Meteor.methods({
 
       //updating compartment values or inputs
       else if (list.attrName === "value" || list.attrName === "input") {
-        var query = { input: list.input, compartmentTypeId: list.id };
+        query = { input: list.input, compartmentTypeId: list.id };
 
         var compart_update = {};
         compart_update[list.attrName] = list.attrValue;

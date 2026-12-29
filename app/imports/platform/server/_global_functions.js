@@ -35,7 +35,7 @@ async function get_user_rights_to_access_project(list, user_system_id) {
             });
             if (project) {
               //selects the tool version
-              var version_id = list.versionId;
+              version_id = list.versionId;
               version_query = { toolVersionId: version_id, projectId: proj_id };
             } else {
               return {

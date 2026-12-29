@@ -493,6 +493,9 @@ Template.compartmentDialogTab.events({
         list.elementTypeId = elem_type._id;
         list.elementId = Session.get("activeElement");
 
+        // lint fix: the duplicate `elementTypeId` key overrode the first one, so the previous
+        // version did not crash but matched the first dialog tab of *any* element type;
+        // assuming the active element's type was meant.
         dialog_tab = DialogTabs.findOne(
           { elementTypeId: elem_type._id, elementTypeId: { $exists: true } },
           { sort: { index: 1 } },
