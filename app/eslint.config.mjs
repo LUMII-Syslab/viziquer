@@ -34,6 +34,9 @@ export default defineConfig([globalIgnores([
     "imports/custom/vq/client/js/vq_property_path_grammar_completion_parser.js",
     "imports/custom/vq/client/js/vq_language_grammar_completion_parser.js",
     "imports/custom/vq/client/js/generateSQL.js",
+    "imports/custom/owlgred/client/js/class_expression_grammar_parser_OWLGrEd.js",
+    "imports/custom/owlgred/client/js/data_range_grammar_parser_OWLGrEd.js",
+    "imports/custom/owlgred/client/js/export_grammar_parser_OWLGrEd.js",
     "imports/platform/client/js/editor/ajooEditor/ajoo/*",
     "public/lib/owlgred/rdflib.min.js",
   ]), {
@@ -66,6 +69,7 @@ export default defineConfig([globalIgnores([
             IMCSLayout: false,
             TAPi18n: false,
             pdfMake: false,
+            $rdf: false,
         },
 
         parser: babelParser,
