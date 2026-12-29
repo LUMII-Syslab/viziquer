@@ -357,7 +357,7 @@ var Configurator = {
 
     //diagram types
     else {
-      var list = { id: Session.get("targetDiagramType"), field: field_update };
+      list = { id: Session.get("targetDiagramType"), field: field_update };
       Utilities.callMeteorMethod("updateDiagramTypeKeystrokeOrItem", list);
     }
   },

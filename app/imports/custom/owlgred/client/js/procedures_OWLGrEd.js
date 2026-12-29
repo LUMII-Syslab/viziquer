@@ -169,7 +169,7 @@ Interpreter.customMethods({
 
 		return defaultTypes;
 	},
-	
+
 	setPropertyAssertionNegationOwlgred: async function(compartment){
 
 		const elem = Elements.findOne({_id: Session.get("activeElement")});
@@ -186,7 +186,7 @@ Interpreter.customMethods({
 			await elemOWLGrEd.setCompartmentValue("Property", "", "", false);
 		}
 	},
-	
+
 	setPropertyAssertionNegationForPropertyOwlgred: async function(elem_id, src_id, input, mapped_value, elemStyleId, compartStyleId){
 		let compart_type = this;
 		const elem = Elements.findOne({_id: Session.get("activeElement")});
@@ -200,7 +200,7 @@ Interpreter.customMethods({
 		return Dialog.updateCompartmentValue(compart_type, elem_id, roleName, value, src_id);
 	},
 
-	
+
 	setRestrictionInverseOwlgred: async function(compartment){
 
 		const elem = Elements.findOne({_id: Session.get("activeElement")});
@@ -508,14 +508,14 @@ Interpreter.customMethods({
 			};
 
 			if(compartTypeName === "SuperProperties"){
-				var comp_type =  CompartmentTypes.findOne({name: "HorizontalLine8", elementTypeId: elem_type_id});
+				comp_type =  CompartmentTypes.findOne({name: "HorizontalLine8", elementTypeId: elem_type_id});
 
 			if (comp_type) {
-			  var comp_type_id = comp_type["_id"];
-			  var comp =  Compartments.findOne({elementId: elemId, compartmentTypeId: comp_type_id});
+			  comp_type_id = comp_type["_id"];
+			  comp =  Compartments.findOne({elementId: elemId, compartmentTypeId: comp_type_id});
 			  if (comp) {
 				  let visible = true
-				  var a = { "compartmentStyleUpdate": {"style.visible":visible}};
+				  a = { "compartmentStyleUpdate": {"style.visible":visible}};
 					a["input"] = " ";
 					a["value"] = " ";
 					a["id"] = comp["_id"];
@@ -528,9 +528,9 @@ Interpreter.customMethods({
 			}
 		}
 	},
-	
+
 	setHorizontalLineProperty: async function(elemId, compart_type_id){
-		
+
 		if(typeof compart_type_id === "undefined") {
 			compart_type_id = elemId.compartmentType._id;
 			elemId = Session.get("activeElement");
@@ -538,10 +538,10 @@ Interpreter.customMethods({
 		console.log(elemId, compart_type_id)
 		let elem = await Elements.findOneAsync({_id: elemId});
 		let compart_type = CompartmentTypes.findOne({_id: compart_type_id});
-		
+
 		let compartTypeName = compart_type.name;
 
-		if(compartTypeName === "Multiplicity" || compartTypeName === "EquivalentProperties" || compartTypeName === "SuperProperties" || compartTypeName === "DisjointProperties" || compartTypeName === "Domain"|| compartTypeName === "Range"	
+		if(compartTypeName === "Multiplicity" || compartTypeName === "EquivalentProperties" || compartTypeName === "SuperProperties" || compartTypeName === "DisjointProperties" || compartTypeName === "Domain"|| compartTypeName === "Range"
 		){
 
 			let horLineNames = {
@@ -572,9 +572,9 @@ Interpreter.customMethods({
 			};
 		}
 	},
-	
+
 	setHorizontalLineDataProperty: async function(elemId, compart_type_id){
-		
+
 		if(typeof compart_type_id === "undefined") {
 			compart_type_id = elemId.compartmentType._id;
 			elemId = Session.get("activeElement");
@@ -582,11 +582,11 @@ Interpreter.customMethods({
 		console.log(elemId, compart_type_id)
 		let elem = await Elements.findOneAsync({_id: elemId});
 		let compart_type = CompartmentTypes.findOne({_id: compart_type_id});
-		
+
 		let compartTypeName = compart_type.name;
 
-		if(compartTypeName === "Multiplicity" || compartTypeName === "EquivalentProperties" || compartTypeName === "SuperProperties" 
-		|| compartTypeName === "DisjointProperties"	|| compartTypeName === "Domain"	|| compartTypeName === "Range"	
+		if(compartTypeName === "Multiplicity" || compartTypeName === "EquivalentProperties" || compartTypeName === "SuperProperties"
+		|| compartTypeName === "DisjointProperties"	|| compartTypeName === "Domain"	|| compartTypeName === "Range"
 		){
 
 			let horLineNames = {
@@ -617,9 +617,9 @@ Interpreter.customMethods({
 			};
 		}
 	},
-	
+
 	setHorizontalLineDataPropertyAssertion: async function(elemId, compart_type_id){
-		
+
 		if(typeof compart_type_id === "undefined") {
 			compart_type_id = elemId.compartmentType._id;
 			elemId = Session.get("activeElement");
@@ -627,7 +627,7 @@ Interpreter.customMethods({
 		console.log(elemId, compart_type_id)
 		let elem = await Elements.findOneAsync({_id: elemId});
 		let compart_type = CompartmentTypes.findOne({_id: compart_type_id});
-		
+
 		let compartTypeName = compart_type.name;
 
 		if(compartTypeName === "Type" || compartTypeName === "Value"){
@@ -702,14 +702,14 @@ Interpreter.customMethods({
 			};
 
 			if(compartTypeName === "SuperProperties"){
-				var comp_type =  CompartmentTypes.findOne({name: "HorizontalLine8", elementTypeId: elem_type_id});
+				comp_type =  CompartmentTypes.findOne({name: "HorizontalLine8", elementTypeId: elem_type_id});
 
 			if (comp_type) {
-			  var comp_type_id = comp_type["_id"];
-			  var comp =  Compartments.findOne({elementId: compart.elementId, compartmentTypeId: comp_type_id});
+			  comp_type_id = comp_type["_id"];
+			  comp =  Compartments.findOne({elementId: compart.elementId, compartmentTypeId: comp_type_id});
 			  if (comp) {
 				  let visible = false
-				  var a = { "compartmentStyleUpdate": {"style.visible":visible}};
+				  a = { "compartmentStyleUpdate": {"style.visible":visible}};
 					a["input"] = " ";
 					a["value"] = " ";
 					a["id"] = comp["_id"];
@@ -723,7 +723,7 @@ Interpreter.customMethods({
 		}
 		}
 	},
-	
+
 	removeHorizontalLineProperty: async function(compart_id){
 	  let compart = Compartments.findOne({_id: compart_id});
 	  let compartments = Compartments.find({compartmentTypeId: compart.compartmentTypeId, elementId:compart.elementId}).map(function(c){return c["input"];});
@@ -733,8 +733,8 @@ Interpreter.customMethods({
 		let compart_type = CompartmentTypes.findOne({_id: compart.compartmentTypeId});
 		let compartTypeName = compart_type.name;
 
-		if(compartTypeName === "Multiplicity" || compartTypeName === "EquivalentProperties" || compartTypeName === "SuperProperties" 
-		|| compartTypeName === "DisjointProperties"	|| compartTypeName === "Domain"	|| compartTypeName === "Range"	
+		if(compartTypeName === "Multiplicity" || compartTypeName === "EquivalentProperties" || compartTypeName === "SuperProperties"
+		|| compartTypeName === "DisjointProperties"	|| compartTypeName === "Domain"	|| compartTypeName === "Range"
 		){
 
 			let horLineNames = {
@@ -765,8 +765,8 @@ Interpreter.customMethods({
 			};
 		}
 		}
-	},	
-	
+	},
+
 	removeHorizontalLineDataProperty: async function(compart_id){
 	  let compart = Compartments.findOne({_id: compart_id});
 	  let compartments = Compartments.find({compartmentTypeId: compart.compartmentTypeId, elementId:compart.elementId}).map(function(c){return c["input"];});
@@ -776,7 +776,7 @@ Interpreter.customMethods({
 		let compart_type = CompartmentTypes.findOne({_id: compart.compartmentTypeId});
 		let compartTypeName = compart_type.name;
 
-		if(compartTypeName === "Multiplicity" || compartTypeName === "EquivalentProperties" || compartTypeName === "SuperProperties" || compartTypeName === "DisjointProperties" || compartTypeName === "Domain" || compartTypeName === "Range"	
+		if(compartTypeName === "Multiplicity" || compartTypeName === "EquivalentProperties" || compartTypeName === "SuperProperties" || compartTypeName === "DisjointProperties" || compartTypeName === "Domain" || compartTypeName === "Range"
 		){
 
 			let horLineNames = {
@@ -808,7 +808,7 @@ Interpreter.customMethods({
 		}
 		}
 	},
-	
+
 	removeHorizontalLineDataPropertyAssertion: async function(compart_id){
 	  let compart = Compartments.findOne({_id: compart_id});
 	  let compartments = Compartments.find({compartmentTypeId: compart.compartmentTypeId, elementId:compart.elementId}).map(function(c){return c["input"];});
@@ -845,10 +845,10 @@ Interpreter.customMethods({
 		}
 		}
 	},
-	
-	
+
+
 	setClassifierTypeOwlgred: async function(compart_id){
-		
+
 		let compart = Compartments.findOne({_id: compart_id.compartmentId});
 		let elem = await Elements.findOneAsync({_id: compart.elementId});
 		var compTypeLabel =  CompartmentTypes.findOne({name: "Label", elementTypeId: elem["elementTypeId"]});
@@ -869,7 +869,7 @@ Interpreter.customMethods({
 			await elemOWLGrEd.setCompartmentValue("ClosedClassifier", "false", "");
 			await elemOWLGrEd.setCompartmentValue("DifferentIndividuals", "false", "");
 		}
-		
+
 	},
 });
 

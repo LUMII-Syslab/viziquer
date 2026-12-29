@@ -296,7 +296,7 @@ Meteor.methods({
           { multi: true },
         );
       } else if (list.attrName === "compartmentStyle") {
-        var style_id = list.attrValue;
+        style_id = list.attrValue;
         if (style_id === "NoStyle") return false;
 
         //setting the base style
@@ -305,7 +305,7 @@ Meteor.methods({
         });
         if (!compart_type || !compart_type.styles) return;
 
-        var style_update = {};
+        style_update = {};
         style_update.styleId = style_id;
 
         var styles = compart_type.styles;

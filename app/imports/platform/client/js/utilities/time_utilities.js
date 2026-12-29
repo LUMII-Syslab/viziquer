@@ -48,24 +48,24 @@ function time_interval_from_given_date(date, current_date) {
     } else {
       var mili_secs_in_day = mili_secs_in_hour * 24;
       if (diff < mili_secs_in_day) {
-        var res = Math.round(diff / mili_secs_in_hour);
-        var tmp = "hours";
+        res = Math.round(diff / mili_secs_in_hour);
+        tmp = "hours";
         if (res === 1) tmp = "hour";
         //diff_text = res + " " + tmp + " ago";
         diff_text = { number: res, time: tmp };
       } else {
         var mili_secs_in_month = mili_secs_in_day * 30;
         if (diff < mili_secs_in_month) {
-          var res = Math.round(diff / mili_secs_in_day);
-          var tmp = "days";
+          res = Math.round(diff / mili_secs_in_day);
+          tmp = "days";
           if (res === 1) tmp = "day";
           //diff_text = res + " " + tmp + " ago";
           diff_text = { number: res, time: tmp };
         } else {
           var mili_secs_in_year = mili_secs_in_month * 12;
           if (diff < mili_secs_in_year) {
-            var res = Math.round(diff / mili_secs_in_month);
-            var tmp = "months";
+            res = Math.round(diff / mili_secs_in_month);
+            tmp = "months";
             if (res === 1) tmp = "month";
             //diff_text = res + " " + tmp + " ago";
             diff_text = { number: res, time: tmp };

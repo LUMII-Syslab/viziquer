@@ -76,7 +76,7 @@ function findINExpressionTable(expressionTable, level){
 	if(typeof expressionTable !== "undefined"){
 		for(let key in expressionTable){
 			if (key == level) {
-				v = expressionTable[key];
+				const v = expressionTable[key];
 				return v;
 			}else{
 				if(typeof expressionTable[key] == 'object'){

@@ -58,7 +58,7 @@ async function load_configurator(user_id) {
     tool_id,
     version_id,
   );
-  var diagram_type_id = await DiagramTypes.insertAsync(diagram_type_obj);
+  diagram_type_id = await DiagramTypes.insertAsync(diagram_type_obj);
 
   //Element types
   var elem_type_list = {};

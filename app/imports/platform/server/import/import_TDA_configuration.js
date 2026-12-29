@@ -672,7 +672,7 @@ var ImportTDAConfiguration = {
         }
 
         //adding dialog tab
-        var old_tab_id = compart_type_in.tabId;
+        old_tab_id = compart_type_in.tabId;
         if (old_tab_id || dialog_tab_id) {
           var new_tab_id = self.mappings[old_tab_id];
           if (!new_tab_id) {
@@ -749,7 +749,7 @@ var ImportTDAConfiguration = {
 
         var style_name = style_in.id;
 
-        var new_style_obj = { id: generate_id(), name: style_name };
+        new_style_obj = { id: generate_id(), name: style_name };
 
         self.mappings[style_in.repId] = new_style_obj.id;
 
@@ -792,7 +792,7 @@ var ImportTDAConfiguration = {
       else {
         var style_name = style_in.id;
 
-        var new_style_obj = { id: generate_id(), name: style_name, style: {} };
+        new_style_obj = { id: generate_id(), name: style_name, style: {} };
 
         self.mappings[style_in.repId] = new_style_obj.id;
 
@@ -1228,7 +1228,7 @@ var ImportTDAConfiguration = {
 
       //if element type
       else if (obj_type.diagramTypeId) {
-        var tmp = {
+        tmp = {
           diagramTypeId: obj_type.diagramTypeId,
           elementTypeId: obj_type_id,
         };
@@ -1238,7 +1238,7 @@ var ImportTDAConfiguration = {
 
       //if compartment type
       else {
-        var tmp = { diagramTypeId: obj_type_id };
+        tmp = { diagramTypeId: obj_type_id };
         _.extend(item, tmp);
       }
 
@@ -1470,8 +1470,8 @@ var ImportTDAConfiguration = {
                   },
                 );
 
-                var extension_points = attr_sub_compart_type.extensionPoints;
-                var item = _.find(extension_points, function (extension_point) {
+                extension_points = attr_sub_compart_type.extensionPoints;
+                item = _.find(extension_points, function (extension_point) {
                   return extension_point.extensionPoint === "dynamicDropDown";
                 });
 
@@ -1484,7 +1484,7 @@ var ImportTDAConfiguration = {
                   });
                 }
 
-                var item = _.find(extension_points, function (extension_point) {
+                item = _.find(extension_points, function (extension_point) {
                   return extension_point.extensionPoint === "dynamicDropDown";
                 });
 
@@ -1517,8 +1517,8 @@ var ImportTDAConfiguration = {
             }
 
             if (compart_type.name === "Subquery Link") {
-              var extension_points = compart_type.extensionPoints;
-              var item = _.find(extension_points, function (extension_point) {
+              extension_points = compart_type.extensionPoints;
+              item = _.find(extension_points, function (extension_point) {
                 return extension_point.extensionPoint === "afterUpdate";
               });
 

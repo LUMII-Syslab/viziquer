@@ -134,7 +134,7 @@ ProjectsUsers.after.update(
 
       //if the role was modified to the admin, then adding admin rights
       if (role === "Admin") {
-        var roles = [build_project_admin_role(proj_id)];
+        roles = [build_project_admin_role(proj_id)];
 
         var last_new_version = await Versions.findOneAsync({
           projectId: proj_id,
@@ -161,7 +161,7 @@ ProjectsUsers.after.update(
     }
 
     if (modifier.$set.versionId) {
-      var version_id = modifier.$set.versionId;
+      version_id = modifier.$set.versionId;
       var settings_id = await UserVersionSettings.findOneAsync({
         userSystemId: user_id,
         projectId: proj_id,
@@ -191,7 +191,7 @@ ProjectsUsers.after.update(
     //prevent sending notifications to the user himself
     if (doc && doc.userSystemId === user_id) return false;
 
-    var role = doc.role;
+    role = doc.role;
     var date = new Date();
 
     var notification = await Notifications.findOneAsync({
@@ -251,7 +251,7 @@ ProjectsUsers.after.update(
 ProjectsUsers.after.remove(async function (user_id, doc) {
   if (!doc) return false;
 
-  var user_id = user_id || get_unknown_public_user_name();
+  user_id = user_id || get_unknown_public_user_name();
 
   var target_user = doc.userSystemId;
   var role = doc.role;
@@ -316,7 +316,7 @@ ProjectsUsers.after.remove(async function (user_id, doc) {
 
     //sending email
     var subject = "Deletion";
-    var proj_name = await get_project_name(doc.projectId);
+    proj_name = await get_project_name(doc.projectId);
     var text = "You have been removed from the project " + proj_name + ".";
 
     //await sending_notification_email( target_user, doc.projectId, subject, text,);

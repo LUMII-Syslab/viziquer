@@ -188,7 +188,7 @@ Meteor.publish("ConfiguratorDiagram", async function (list) {
       diagramTypeId: list.diagramTypeId,
     };
 
-    var diagram_type_query2 = {
+    diagram_type_query2 = {
       toolId: await get_configurator_tool_id(),
       _id: list.diagramTypeId,
     };

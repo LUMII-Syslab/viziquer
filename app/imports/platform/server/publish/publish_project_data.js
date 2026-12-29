@@ -127,7 +127,7 @@ Meteor.publish("FoundDiagrams", async function (list) {
   if (await is_project_version_reader(user_id, list, role)) {
     //if search filter is applied, then selects diagrams from compartments
     if (list.text && list.text !== "") {
-      var proj_id = list.projectId;
+      proj_id = list.projectId;
       var version_id = list.versionId;
 
       //selects compartments and then their diagrams ids
@@ -765,7 +765,7 @@ Meteor.publish("Searches", async function (list) {
     } else return this.stop();
   } else if (system_id) {
     if (list.text && list.text !== "") {
-      var query = {
+      query = {
         phrase: { $regex: "^" + list.text.toLowerCase() },
         type: list.type,
         userSystemId: system_id,

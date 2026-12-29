@@ -85,7 +85,7 @@ Interpreter.customMethods({
 				if (await endClass.isUnion() && !(await endClass.isRoot())) { // [ + ] element, that has link to upper class
 					if (await endClass.getLinkToRoot()){
 						let element = await endClass.getLinkToRoot().link.getElements();
-						var newStartClass = "";
+						newStartClass = "";
 						if (await endClass.getLinkToRoot().start) {
 							newStartClass = await createVQ_Element(element.start.obj._id);
 		    			} else {
@@ -144,9 +144,9 @@ Interpreter.customMethods({
 						let element = await startClass.getLinkToRoot().link.getElements();
 						var newStartClass = "";
 						if (await startClass.getLinkToRoot().start) {
-							var newStartClass = await createVQ_Element(element.start.obj._id);
+							newStartClass = await createVQ_Element(element.start.obj._id);
 		    			} else {
-		    				var newStartClass = await createVQ_Element(element.end.obj._id);
+		    				newStartClass = await createVQ_Element(element.end.obj._id);
 		    			}
 		    			if (newStartClass.obj["_id"] !== startClass.obj["_id"]) {
 		    				usedClasses[0].name = await newStartClass.getName();
@@ -161,11 +161,11 @@ Interpreter.customMethods({
 				if (await endClass.isUnion() && !(await endClass.isRoot())) { // [ + ] element, that has link to upper class
 					if (await endClass.getLinkToRoot()){
 						let element = await endClass.getLinkToRoot().link.getElements();
-						var newStartClass = "";
+						newStartClass = "";
 						if (await endClass.getLinkToRoot().start) {
-							var newStartClass = await createVQ_Element(element.start.obj._id);
+							newStartClass = await createVQ_Element(element.start.obj._id);
 		    			} else {
-		    				var newStartClass = await createVQ_Element(element.end.obj._id);
+		    				newStartClass = await createVQ_Element(element.end.obj._id);
 		    			}
 		    			if (newStartClass.obj["_id"] !== startClass.obj["_id"]) {
 		    				usedClasses[1].name = await newStartClass.getName();

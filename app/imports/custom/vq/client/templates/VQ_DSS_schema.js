@@ -1639,7 +1639,7 @@ Template.VQ_DSS_schema.events({
         cp.name = `UZ ${cp.prefix}:${cp.display_name} (${cp.cnt})`;
     }
 
-    rr = await dataShapes.callServerFunction("xx_getPPInfo", allParams);
+    const rr = await dataShapes.callServerFunction("xx_getPPInfo", allParams);
     const pp_info = rr.data;
     console.log('PP_rels_info', rr.data.length)
 

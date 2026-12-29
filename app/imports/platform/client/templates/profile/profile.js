@@ -282,14 +282,14 @@ Template.passwordPanel.events({
             });
         }
       } else if (field.attr("id") === "confirmPassword") {
-        var confirmed_password = field.val();
+        confirmed_password = field.val();
         if (confirmed_password === "") {
           Session.set("confirmedPasswordError", {
             errorClass: get_error_class(),
             message: get_empty_field_error(),
           });
         } else {
-          var new_password = $("#newPassword").val();
+          new_password = $("#newPassword").val();
           if (new_password !== confirmed_password) {
             Session.set("confirmedPasswordError", {
               errorClass: get_error_class(),

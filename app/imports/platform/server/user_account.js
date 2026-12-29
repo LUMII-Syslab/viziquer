@@ -357,7 +357,7 @@ Meteor.methods({
         var password = surname + surname;
 
         //inserting user in accounts
-        var user_id = await Accounts.createUser({
+        user_id = await Accounts.createUser({
           email: mail,
           password: password,
         });
