@@ -2,3 +2,7 @@
 data
 **/node_modules
 **/.meteor/local
+# Rspack build output (generated; holds absolute local paths)
+**/_build
+**/_build-*
+**/.rsdoctor

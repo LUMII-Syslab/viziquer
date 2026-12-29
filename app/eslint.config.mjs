@@ -20,6 +20,9 @@ const compat = new FlatCompat({
 export default defineConfig([globalIgnores([
     "**/node_modules",
     "**/.meteor",
+    "_build",
+    "_build-*",
+    ".rsdoctor",
     "libs/3rdparty",
     "imports/platform/client/js/editor/ajooEditor/ajoo/layoutEngine.js",
     "imports/platform/client/js/editor/ajooEditor/ajoo/layoutEngine.max.js",

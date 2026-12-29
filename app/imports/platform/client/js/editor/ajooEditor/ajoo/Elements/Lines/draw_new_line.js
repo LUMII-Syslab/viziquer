@@ -664,6 +664,8 @@ ANewLine.prototype = {
 
     var end_point_obj;
     var middle_point1, middle_point2, new_end_point, end_shape_intersection;
+    // rspack: Rspack bundles app files as strict-mode ES modules, where assigning an undeclared name throws (Meteor's sloppy mode silently created a global).
+    var new_start_point;
 
     //if horizontal
     if (start_point_obj_v.distance < start_point_obj_h.distance) {

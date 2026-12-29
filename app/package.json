@@ -35,16 +35,27 @@
   },
   "meteor": {
     "mainModule": {
+      "client": "client/main.js",
       "server": "server/platform/main.js"
     },
     "testModule": "tests/main.js",
-    "modern": true
+    "modern": true,
+    "modules": [
+      "client/css/"
+    ]
   },
   "devDependencies": {
     "@babel/eslint-parser": "^7.28.5",
     "@babel/preset-env": "^7.28.5",
     "@biomejs/biome": "2.6.12",
     "@eslint/js": "^9.39.2",
+    "@meteorjs/rspack": "^3.0.0",
+    "@rsdoctor/rspack-plugin": "^1.6.4",
+    "@rspack/cli": "^2.2.7",
+    "@rspack/core": "^2.2.7",
+    "@rspack/dev-server": "^2.2.1",
+    "@rspack/plugin-react-refresh": "^2.0.2",
+    "@swc/core": "^1.16.2",
     "@triply/yasqe": "4.2.28",
     "@types/jquery": "^3.5.33",
     "@types/meteor-collection-hooks": "^0.8.9",
@@ -59,6 +70,7 @@
     "eslint-plugin-meteor": "^7.3.0",
     "eslint-plugin-no-floating-promise": "^2.0.0",
     "eslint-plugin-you-dont-need-lodash-underscore": "^6.14.0",
-    "globals": "^17.15.1"
+    "globals": "^17.15.1",
+    "react-refresh": "^0.19.0"
   }
 }

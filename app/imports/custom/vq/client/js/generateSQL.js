@@ -1479,7 +1479,9 @@ function generateSQLWHEREInfo(sqlTable, ws, fil, counter, parentClassJoinOn, cou
 }
 
 function coluntSelectsInQuery(sqlTable){
-	selectCount = 0;
+	// rspack: Rspack bundles app files as strict-mode ES modules, where assigning an undeclared name throws (Meteor's sloppy mode silently created a global).
+	// selectCount = 0;
+	var selectCount = 0;
 
 	// link from part
 	for (var expression in sqlTable["link"]){
@@ -1576,7 +1578,9 @@ function generateFromPart(whereInfo, countSel){
 	else{
 		var queryFrom =  whereInfo[0]["select"] + " " + whereInfo[0]["name"];
 		var select1 = whereInfo[0];
-		for (i = 1; i < whereInfo.length; i++) {
+		// rspack: Rspack bundles app files as strict-mode ES modules, where assigning an undeclared name throws (Meteor's sloppy mode silently created a global).
+		// for (i = 1; i < whereInfo.length; i++) {
+		for (var i = 1; i < whereInfo.length; i++) {
 			var joinType = "\nINNER JOIN\n";
 			if(typeof whereInfo[i]["linkType"] !== 'undefined' && whereInfo[i]["linkType"] != "NOT EXISTS")joinType = whereInfo[i]["linkType"];
 
