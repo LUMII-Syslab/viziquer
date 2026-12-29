@@ -249,7 +249,12 @@
       "Deps",
       "HTTP",
       "Accounts",
-      "Tracker"
+      "Tracker",
+      "Assets",
+      "CloudFiles",
+      "Images",
+      "FileObjects",
+      "ImportTDAData"
 		]
 	}
 }

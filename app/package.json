@@ -7,12 +7,13 @@
     "test-app": "TEST_WATCH=1 meteor test --full-app --driver-package meteortesting:mocha",
     "dev": "meteor --inspect --exclude-archs web.cordova,web.browser.legacy --port 3333",
     "visualize": "meteor --production --extra-packages bundle-visualizer",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "lint2": "biome lint --max-diagnostics 1200 "
   },
   "dependencies": {
     "@babel/runtime": "^7.28.4",
     "@fortawesome/fontawesome-free": "^6.7.2",
-    "@swc/helpers": "^0.5.18",
+    "@swc/helpers": "^0.5.24",
     "body-parser": "^2.4.0",
     "bootstrap-colorpicker": "^3.4.0",
     "ClientStorage": "^4.0.1",
