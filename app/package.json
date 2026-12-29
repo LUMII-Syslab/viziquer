@@ -7,11 +7,10 @@
     "test-app": "TEST_WATCH=1 meteor test --full-app --driver-package meteortesting:mocha",
     "dev": "meteor --inspect --exclude-archs web.cordova,web.browser.legacy --port 3333",
     "visualize": "meteor --production --extra-packages bundle-visualizer",
-    "lint": "eslint .",
-    "lint2": "biome lint --max-diagnostics 1200 "
+    "lint": "biome lint --max-diagnostics 1200 "
   },
   "dependencies": {
-    "@babel/runtime": "^7.28.4",
+    "@babel/runtime": "^8.1.8",
     "@fortawesome/fontawesome-free": "^6.7.2",
     "@swc/helpers": "^0.5.24",
     "body-parser": "^2.4.0",
@@ -45,10 +44,7 @@
     ]
   },
   "devDependencies": {
-    "@babel/eslint-parser": "^7.28.5",
-    "@babel/preset-env": "^7.28.5",
     "@biomejs/biome": "2.6.12",
-    "@eslint/js": "^9.39.2",
     "@meteorjs/rspack": "^3.0.0",
     "@rsdoctor/rspack-plugin": "^1.6.4",
     "@rspack/cli": "^2.2.7",
@@ -65,11 +61,6 @@
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.5",
     "@types/sparql-http-client": "^3.1.0",
-    "eslint": "^9.39.2",
-    "eslint-plugin-import": "^2.32.0",
-    "eslint-plugin-meteor": "^7.3.0",
-    "eslint-plugin-no-floating-promise": "^2.0.0",
-    "eslint-plugin-you-dont-need-lodash-underscore": "^6.14.0",
     "globals": "^17.15.1",
     "react-refresh": "^0.19.0"
   }
