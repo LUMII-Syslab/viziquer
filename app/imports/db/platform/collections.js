@@ -81,6 +81,20 @@ const FoundDiagrams = new Mongo.Collection("FoundDiagrams");
 
 const Services = new Mongo.Collection("Services");
 
+// -- various collections to be investigated, perhaps to deprecate
+
+const Contacts = new Mongo.Collection("Contacts");
+const CloudFiles = new Mongo.Collection("CloudFiles");
+const Sections = new Mongo.Collection("Sections");
+const Documents = new Mongo.Collection("Documents");
+const Views = new Mongo.Collection("Views");
+const FileUploads = new Mongo.Collection("FileUploads");
+const DataMetaData = new Mongo.Collection("DataMetaData");
+const ViewFilter = new Mongo.Collection("ViewFilter");
+const ViewUser = new Mongo.Collection("ViewUser");
+const DataLinks = new Mongo.Collection("DataLinks");
+const DataNodes = new Mongo.Collection("DataNodes");
+
 export {
   Users,
   Projects,
@@ -121,4 +135,17 @@ export {
   Searches,
   FoundDiagrams,
   Services,
+
+  Contacts,
+  CloudFiles,
+  Sections,
+  Documents,
+  Views,
+  FileUploads,
+  DataMetaData,
+  ViewFilter,
+  ViewUser,
+  DataLinks,
+  DataNodes,
+
 };
