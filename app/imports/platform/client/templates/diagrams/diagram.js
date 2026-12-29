@@ -675,7 +675,11 @@ Template.diagramEditor.onDestroyed(function () {
   //reseting editor's variable
   Interpreter.ediotr = reset_variable();
 
-  _EDITOR = reset_variable();
+  // rspack: Rspack bundles app files as strict-mode ES modules, so assigning an
+  // undeclared name throws a ReferenceError. That aborted this onDestroyed
+  // callback and left the diagram page on screen after navigating away.
+  // Under Meteor's sloppy mode it created a global that nothing reads.
+  // _EDITOR = reset_variable();
 
   Session.set("editMode", reset_variable());
   Session.set("editingDialog", reset_variable());

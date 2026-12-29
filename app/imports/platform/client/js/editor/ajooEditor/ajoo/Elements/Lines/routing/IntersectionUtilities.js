@@ -25,7 +25,9 @@ var info;
  *
  *****/
 function init(e) {
-  if (window.svgDocument === null) svgDocument = e.target.ownerDocument;
+  // rspack: Rspack bundles app files as strict-mode ES modules, where assigning an undeclared name throws (Meteor's sloppy mode silently created a global).
+  // if (window.svgDocument === null) svgDocument = e.target.ownerDocument;
+  if (window.svgDocument === null) window.svgDocument = e.target.ownerDocument;
 
   azap = new AntiZoomAndPan();
   mouser = new Mouser();
@@ -2479,7 +2481,9 @@ Polynomial.prototype.getRootsInInterval = function (min, max) {
     if (droots.length > 0) {
       root = this.bisection(min, droots[0]);
       if (root != null) roots.push(root);
-      for (i = 0; i <= droots.length - 2; i++) {
+      // rspack: Rspack bundles app files as strict-mode ES modules, where assigning an undeclared name throws (Meteor's sloppy mode silently created a global).
+      // for (i = 0; i <= droots.length - 2; i++) {
+      for (var i = 0; i <= droots.length - 2; i++) {
         root = this.bisection(droots[i], droots[i + 1]);
         if (root != null) roots.push(root);
       }
@@ -2527,7 +2531,10 @@ Polynomial.prototype.getCubicRoots = function () {
     var offset = c2 / 3;
     var discrim = (b * b) / 4 + (a * a * a) / 27;
     var halfB = b / 2;
-    if (Math.abs(discrim) <= Polynomial.TOLERANCE) disrim = 0;
+    // rspack: Rspack bundles app files as strict-mode ES modules, where assigning an undeclared name throws (Meteor's sloppy mode silently created a global).
+    // This line assigned the misspelled `disrim`, so it never changed anything; commented
+    // out to keep that behaviour. The intended line is probably `discrim = 0;`.
+    // if (Math.abs(discrim) <= Polynomial.TOLERANCE) disrim = 0;
     if (discrim > 0) {
       var e = Math.sqrt(discrim);
       var tmp;
@@ -3739,8 +3746,12 @@ RelativeLineto.prototype.toString = function () {
   else lastPoint = new Point(0, 0);
   point = this.handles[0].point.subtract(lastPoint);
   if (this.previous.constructor != this.constuctor)
-    if (this.previous.constructor != RelativeMoveto) cmd = this.command;
-  return cmd + point.toString();
+    // rspack: Rspack bundles app files as strict-mode ES modules, where assigning an undeclared name throws (Meteor's sloppy mode silently created a global).
+    // `cmd` was an undeclared misspelling of the local `command`.
+    // if (this.previous.constructor != RelativeMoveto) cmd = this.command;
+    if (this.previous.constructor != RelativeMoveto) command = this.command;
+  // return cmd + point.toString();
+  return command + point.toString();
 };
 RelativeLineto.prototype.getIntersectionParams = function () {
   return new IntersectionParams("Line", [

@@ -6,8 +6,15 @@ import { createRoot } from "react-dom/client";
 import {
     PortalContext,
 } from "multicardinal-table";
+// rspack: Meteor returned the injected <style> element from a CSS import, Rspack returns
+// nothing, so `rdfToolbagStyle.textContent` below crashed the whole client bundle.
+// The plain import still adds the stylesheet to the page, as Meteor did; the `?raw`
+// import gives its text (rule in rspack.config.js).
+// import rdfToolbagStyle from 'multicardinal-table/dist/multicardinal-table.css';
 // @ts-ignore
-import rdfToolbagStyle from 'multicardinal-table/dist/multicardinal-table.css';
+import 'multicardinal-table/dist/multicardinal-table.css';
+// @ts-ignore
+import rdfToolbagStyle from 'multicardinal-table/dist/multicardinal-table.css?raw';
 import { dataShapes } from '../../../vq/client/js/DataShapes.js'
 
 // NOTE: Using `rem` and `styleOverrideMap` to emulate the default 1rem=16px layout because
@@ -56,7 +63,8 @@ const varOverrideStyleSheet = styleSheetFromString(`:host { ${
     Object.entries(styleOverrideMap).map(([k, v]) => `${k}: ${v};\n`).join("")
 } }`);
 
-const rdfToolbagStyleSheet = styleSheetFromString(rdfToolbagStyle.textContent);
+// const rdfToolbagStyleSheet = styleSheetFromString(rdfToolbagStyle.textContent);
+const rdfToolbagStyleSheet = styleSheetFromString(rdfToolbagStyle);
 
 // NOTE: We picked a z-index that's bigger than bootstrap modal's z-index with the assumption that
 // this modal will be above other modals.

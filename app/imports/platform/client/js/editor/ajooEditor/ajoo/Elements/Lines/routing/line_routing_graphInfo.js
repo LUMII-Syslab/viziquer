@@ -205,7 +205,10 @@ function FGraphInfo() {
 }
 FGraphInfo.prototype.addGenBox = function (type) {
   var info = { size: [64, 32], center: [0, 0] };
-  if (type === "forkFlow") size = [16, 8];
+  // rspack: Rspack bundles app files as strict-mode ES modules, where assigning an undeclared name throws (Meteor's sloppy mode silently created a global).
+  // This line assigned a global `size`, so it never changed the box; commented out to
+  // keep that behaviour. The intended line is probably `info.size = [16, 8];`.
+  // if (type === "forkFlow") size = [16, 8];
   info.id = "N" + this.genrationNumb.toString();
   info.type = type;
   this.genrationNumb++;
