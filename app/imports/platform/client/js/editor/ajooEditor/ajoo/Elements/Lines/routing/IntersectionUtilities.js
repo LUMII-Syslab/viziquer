@@ -158,13 +158,28 @@ function showIntersections(shapes) {
 
 var roots = [];
 
-Array.prototype.foreach = function (func) {
+// fix: add these array helpers as non-enumerable properties, like the built-in
+// array methods. Assigned directly (`Array.prototype.foreach = ...`), they were
+// enumerable, so every `for (k in someArray)` also visited foreach, grep, min and
+// max. The colResizable plugin bundled in YASR (client/templates/main.html) loops
+// over an array that way on every window resize, and threw
+// "e.removeClass is not a function". The functions themselves are unchanged.
+function defineArrayMethod(name, fn) {
+  Object.defineProperty(Array.prototype, name, {
+    value: fn,
+    writable: true,
+    configurable: true,
+    enumerable: false,
+  });
+}
+
+defineArrayMethod("foreach", function (func) {
   var length = this.length;
   for (var i = 0; i < length; i++) {
     func(this[i]);
   }
-};
-Array.prototype.grep = function (func) {
+});
+defineArrayMethod("grep", function (func) {
   var length = this.length;
   var result = [];
   for (var i = 0; i < length; i++) {
@@ -174,9 +189,9 @@ Array.prototype.grep = function (func) {
     }
   }
   return result;
-};
+});
 // Array.prototype.map=function(func){var length=this.length;var result=[];for(var i=0;i<length;i++){result.push(func(this[i]));}return result;};
-Array.prototype.min = function () {
+defineArrayMethod("min", function () {
   var length = this.length;
   var min = this[0];
   for (var i = 0; i < length; i++) {
@@ -184,14 +199,14 @@ Array.prototype.min = function () {
     if (elem < min) min = elem;
   }
   return min;
-};
-Array.prototype.max = function () {
+});
+defineArrayMethod("max", function () {
   var length = this.length;
   var max = this[0];
   for (var i = 0; i < length; i++) var elem = this[i];
   if (elem > max) max = elem;
   return max;
-};
+});
 AntiZoomAndPan.VERSION = "1.2";
 function AntiZoomAndPan() {
   this.init();
