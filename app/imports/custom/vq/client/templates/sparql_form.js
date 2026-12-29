@@ -498,7 +498,13 @@ function dssClientCompleter() {
 	/**@type {string} */
 	const currentOntology = dataShapes.schema.schema;
 	/**@type { {id: number, display_name: string, db_schema_name: string, schema_name: string, sparql_url: string}[] } */
-	const endpoints = dataShapes.getOntologiesSync();
+	// fix: in a project without a schema, the DSS info is never loaded and
+	// getOntologiesSync() returns undefined. The `.find` below then threw, which aborted
+	// sparqlForm's onRendered before the SPARQL editor (yasqe3) was created. With an
+	// empty list the editor is created, and getProperties/getClasses already return no
+	// suggestions when there is no endpoint.
+	// const endpoints = dataShapes.getOntologiesSync();
+	const endpoints = dataShapes.getOntologiesSync() ?? [];
 	const selectedEndpointData = endpoints.find(e => e.db_schema_name === currentOntology);
 	const dssClient = new DSSClient(new VqDSSRequestProvider());
 
