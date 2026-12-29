@@ -1,6 +1,6 @@
 import { Template } from 'meteor/templating';
 import { Interpreter } from '../../../../client/lib/interpreter.js'
-import { loadOntololgyN3OWLGrEd, loadOntololgyFromProjectN3OWLGrEd, loadOntololgyRDFLibOWLGrEd, loadOntololgyFromProjectRDFLibOWLGrEd } from '../js/import_OWLGrEd.js'
+import { loadOntololgyN3OWLGrEd, loadOntololgyFromProjectN3OWLGrEd, loadOntololgyFromProjectRDFLibOWLGrEd } from '../js/import_OWLGrEd.js'
 import './load_ontology_OWLGrEd.html'
 
 Template.loadOntologyOWLGrEd.fromDiagramm = new ReactiveVar("");
