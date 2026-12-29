@@ -35,3 +35,4 @@ session@1.2.4
 reywood:publish-composite
 spacebars-compiler
 react-meteor-data
+rspack
