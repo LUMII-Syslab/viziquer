@@ -14,6 +14,10 @@ import lv from '../libs/i18n/lv.i18n.json';
 
 import './templates/main.html';
 
+// Font Awesome 4.7 icons (`fa fa-*` classes, also in the tool configurations), served with
+// the app instead of from a CDN. Rspack copies the font files the stylesheet refers to.
+import 'font-awesome/css/font-awesome.css';
+
 // Meteor's universe:i18n compiler used to register libs/i18n/*.i18n.json when
 // it loaded them eagerly. Rspack imports them as plain JSON, so register them
 // here, as that compiler did.
