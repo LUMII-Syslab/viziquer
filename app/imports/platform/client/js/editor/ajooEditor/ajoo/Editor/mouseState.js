@@ -50,13 +50,16 @@ MouseState.prototype = {
     var original_mouse_x = mouseState.getEditorMouseX(e);
     var original_mouse_y = mouseState.getEditorMouseY(e);
 
+    //the stage position without the scroll offset (see Editor/size.js)
+    var stage_offset = editor.size.getStageOffset();
+
     var mouse_x, mouse_y;
     if (e.evt) {
-      mouse_x = (original_mouse_x - stage.x()) / zoom.x;
-      mouse_y = (original_mouse_y - stage.y()) / zoom.y;
+      mouse_x = (original_mouse_x - stage_offset.x) / zoom.x;
+      mouse_y = (original_mouse_y - stage_offset.y) / zoom.y;
     } else {
-      mouse_x = (original_mouse_x - stage.x()) / zoom.x;
-      mouse_y = (original_mouse_y - stage.y()) / zoom.y;
+      mouse_x = (original_mouse_x - stage_offset.x) / zoom.x;
+      mouse_y = (original_mouse_y - stage_offset.y) / zoom.y;
     }
 
     return {
@@ -91,21 +94,29 @@ MouseState.prototype = {
 
   getMousePosition: function (e) {
     var x, y;
+
+    //the stage covers only the visible part of the scene, so the offset in the canvas is
+    //relative to the visible part. Adding the scroll offset gives the position in the whole
+    //scene, as the offset in the old full-size canvas did (see Editor/size.js).
+    var size = this.editor.size;
+    var scroll_x = size ? size.scrollX : 0;
+    var scroll_y = size ? size.scrollY : 0;
+
     if (e.originalEvent) {
       var ev = e.originalEvent;
 
-      x = ev.offsetX;
-      y = ev.offsetY;
+      x = ev.offsetX + scroll_x;
+      y = ev.offsetY + scroll_y;
     } else {
       if (e.evt) {
         // x = e.evt.layerX;
         // y = e.evt.layerY;
 
-        x = e.evt.offsetX;
-        y = e.evt.offsetY;
+        x = e.evt.offsetX + scroll_x;
+        y = e.evt.offsetY + scroll_y;
       } else if (e.offsetX) {
-        x = e.offsetX;
-        y = e.offsetY;
+        x = e.offsetX + scroll_x;
+        y = e.offsetY + scroll_y;
       } else {
         x = e.x;
         y = e.y;

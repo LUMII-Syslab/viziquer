@@ -32,6 +32,13 @@ Grid.prototype = {
     var height = stage.height();
     var width = stage.width();
 
+    //the stage covers only the visible part of the scene: draw the grid over the whole
+    //diagram area (editor.size does not exist yet when the grid is created)
+    if (editor.size) {
+      height = editor.size.extent.height;
+      width = editor.size.extent.width;
+    }
+
     var layer = grid.layer;
 
     var line_props = {

@@ -116,8 +116,9 @@ SelectionDragging.prototype = {
       deltaOriginalX: mouse_state.originalX - mouse_state.originalStartX,
       deltaOriginalY: mouse_state.originalY - mouse_state.originalStartY,
 
-      stageX: stage.x(),
-      stageY: stage.y(),
+      //the stage position without the scroll offset (see Editor/size.js)
+      stageX: selection_dragging.editor.size.getStageOffset().x,
+      stageY: selection_dragging.editor.size.getStageOffset().y,
     };
 
     var delta_obj = selection_dragging.adjustDragGroupToGrid(param);
@@ -268,16 +269,18 @@ SelectionDragging.prototype = {
       var zoom_y = zoom.y;
 
       var divider = editor.grid.step;
-      var stage = editor.stage;
 
-      var new_x = Math.round((newX + (stage.x() % divider)) * zoom_x);
-      var new_y = Math.round((newY + (stage.y() % divider)) * zoom_y);
+      //the stage position without the scroll offset (see Editor/size.js)
+      var stage_offset = editor.size.getStageOffset();
+
+      var new_x = Math.round((newX + (stage_offset.x % divider)) * zoom_x);
+      var new_y = Math.round((newY + (stage_offset.y % divider)) * zoom_y);
 
       var new_point = selection_dragging.computeAdjustedPoint(new_x, new_y);
 
       var presentation = elem.presentation;
-      presentation.x(new_point.x - Math.round((stage.x() % divider) / zoom.x));
-      presentation.y(new_point.y - Math.round((stage.y() % divider) / zoom.y));
+      presentation.x(new_point.x - Math.round((stage_offset.x % divider) / zoom.x));
+      presentation.y(new_point.y - Math.round((stage_offset.y % divider) / zoom.y));
     }
 
     return { deltaX: new_delta_x, deltaY: new_delta_y };

@@ -57,7 +57,8 @@ var AjooEditor = function (settings) {
   var scene_html = "<div id=" + editor.sceneContainerName;
   scene_html += " style='float: left";
   scene_html += "width:" + scene_width + "px; height:" + scene_height + "px;";
-  scene_html += "overflow-x: hidden;overflow-y: hidden";
+  //the scene scrolls over the diagram area; the stage covers only its visible part (see Editor/size.js)
+  scene_html += "overflow: auto; position: relative";
   scene_html += "'></div>";
   $("#" + settings.container).append(scene_html);
 
