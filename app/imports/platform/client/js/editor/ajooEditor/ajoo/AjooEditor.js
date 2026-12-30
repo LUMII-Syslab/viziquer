@@ -121,6 +121,10 @@ var AjooEditor = function (settings) {
   //size
   editor.size = new Size(editor);
 
+  //Command (on a Mac) or Ctrl + mouse wheel zooms around the mouse position (needs the size's
+  //scene container)
+  editor.zoom.enableWheelZoom();
+
   //adding elements to the scene
   var data = settings.data;
 

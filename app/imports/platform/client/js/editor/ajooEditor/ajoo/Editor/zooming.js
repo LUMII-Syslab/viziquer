@@ -1,5 +1,15 @@
 // import { _ } from 'vue-underscore';
 
+//the modifier key of the wheel zoom (see enableWheelZoom): Command on a Mac, Ctrl elsewhere.
+//On a Mac, Ctrl + wheel zooms the whole screen (a macOS setting), so Ctrl is left to the system.
+function get_wheel_zoom_key() {
+  var platform =
+    (navigator.userAgentData && navigator.userAgentData.platform) ||
+    navigator.platform ||
+    "";
+  return /mac/i.test(platform) ? "metaKey" : "ctrlKey";
+}
+
 var Zoom = function (editor) {
   var zoom = this;
   zoom.editor = editor;
@@ -100,6 +110,138 @@ Zoom.prototype = {
   zoomTo100: function () {
     var zoom = this;
     zoom.scale(1, 1);
+  },
+
+  //multiplies the zoom by the factor (kept in the allowed range) and scrolls so that the diagram
+  //point at the mouse position (client_x, client_y), as in a mouse event, stays under the mouse.
+  //Near the diagram's left or top edge the point can move, as the scene does not scroll beyond it.
+  zoomAt: function (factor, client_x, client_y) {
+    var zoom = this;
+    var editor = zoom.editor;
+    var size = editor.size;
+    var container = size.container;
+
+    var old_zoom = zoom.x;
+    var new_zoom = Math.min(Math.max(old_zoom * factor, zoom.min), zoom.max);
+    if (new_zoom === old_zoom) return;
+
+    //the mouse position in the visible part of the scene
+    var rect = container.getBoundingClientRect();
+    var mouse_x = client_x - rect.left - container.clientLeft;
+    var mouse_y = client_y - rect.top - container.clientTop;
+
+    //the diagram point under the mouse, in diagram coordinates (as in zoomToFit). The scroll
+    //position is the one the stage is drawn with (see Editor/size.js).
+    var offset = size.getStageOffset();
+    var point_x = (size.scrollX + mouse_x - offset.x) / old_zoom;
+    var point_y = (size.scrollY + mouse_y - offset.y) / old_zoom;
+
+    //the scroll position is rounded to whole pixels, and the next zoom-in step would enlarge that
+    //error: while the mouse and the scroll position stay where the last step left them (in one
+    //wheel gesture), the exact point of the last step is used
+    var last = zoom.lastWheelPoint;
+    if (
+      last &&
+      last.mouseX === mouse_x &&
+      last.mouseY === mouse_y &&
+      last.scrollX === size.scrollX &&
+      last.scrollY === size.scrollY &&
+      last.offsetX === offset.x &&
+      last.offsetY === offset.y &&
+      last.zoom === old_zoom
+    ) {
+      point_x = last.x;
+      point_y = last.y;
+    }
+
+    //the culling's cached bounding boxes are in layer coordinates, without the zoom: they stay valid
+    editor.culling.viewportChange(function () {
+      zoom.scale(new_zoom, new_zoom);
+    });
+
+    var scroll_x = offset.x + point_x * new_zoom - mouse_x;
+    var scroll_y = offset.y + point_y * new_zoom - mouse_y;
+
+    //the diagram area grows if it is too small to scroll there (and redraws the grid then)
+    size.resizeStage(scroll_x + container.clientWidth, scroll_y + container.clientHeight);
+
+    container.scrollLeft = Math.max(Math.round(scroll_x), 0);
+    container.scrollTop = Math.max(Math.round(scroll_y), 0);
+
+    //moves the stage at once, without waiting for the scroll event
+    size.updateViewport();
+
+    zoom.lastWheelPoint = {
+      x: point_x,
+      y: point_y,
+      mouseX: mouse_x,
+      mouseY: mouse_y,
+      scrollX: size.scrollX,
+      scrollY: size.scrollY,
+      offsetX: offset.x,
+      offsetY: offset.y,
+      zoom: zoom.x,
+    };
+  },
+
+  //Command + mouse wheel on a Mac, Ctrl + mouse wheel on other systems (also two-finger scroll
+  //on a trackpad with that key) zooms around the mouse position, in place of the browser's own
+  //page zoom there. The wheel alone, and the wheel during a mouse action (dragging, resizing,
+  //drawing a line), still scrolls.
+  enableWheelZoom: function () {
+    var zoom = this;
+    var editor = zoom.editor;
+    var container = editor.size.container;
+
+    var zoom_key = get_wheel_zoom_key();
+
+    //one wheel event zooms by exp(-delta * speed), with delta in pixels: 100 pixels, one notch
+    //of a mouse wheel in most browsers, zoom by about 18 %. Larger deltas (fast scrolling with
+    //acceleration) count as 100.
+    var speed = 0.002;
+    var max_delta = 100;
+
+    //the wheel events of one animation frame zoom together, around the last mouse position
+    var pending = null;
+
+    container.addEventListener(
+      "wheel",
+      function (e) {
+        if (!e[zoom_key] || editor.isAction()) return;
+
+        //no scrolling, and no page zoom of the browser (Ctrl + wheel)
+        e.preventDefault();
+
+        var delta = e.deltaY;
+        if (e.deltaMode === 1) {
+          //lines (Firefox)
+          delta *= 16;
+        } else if (e.deltaMode === 2) {
+          //pages
+          delta *= container.clientHeight;
+        }
+        delta = Math.min(Math.max(delta, -max_delta), max_delta);
+
+        if (!pending) {
+          pending = { delta: 0 };
+          requestAnimationFrame(function () {
+            var wheel = pending;
+            pending = null;
+
+            //the editor was closed
+            if (!container.isConnected) return;
+
+            zoom.zoomAt(Math.exp(-wheel.delta * speed), wheel.clientX, wheel.clientY);
+          });
+        }
+
+        pending.delta += delta;
+        pending.clientX = e.clientX;
+        pending.clientY = e.clientY;
+      },
+      //preventDefault needs a listener that is not passive
+      { passive: false },
+    );
   },
 
   zooming: function (zoom_direction, step) {
