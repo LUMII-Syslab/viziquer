@@ -167,7 +167,7 @@ Template.diagramRibbon.helpers({
 
 Template.diagramRibbon.events({
   "click .toolbar-button": function (e) {
-    Dialog.destroyTooltip(e);
+    Dialog.hideRibbonTooltip(e);
     var src = $(e.target).closest(".toolbar-button");
     var proc = src.attr("procedure");
 
@@ -177,8 +177,12 @@ Template.diagramRibbon.events({
 
 /* End of diagram ribbon */
 
-Template.diagram_toolbar.onRendered(function (argument) {
-  Dialog.initTooltip();
+//Tooltips of the toolbar buttons. {{#each}} matches the toolbar items by their position, and the
+//list changes after the toolbar is rendered: from the read-mode toolbar to the longer edit-mode
+//toolbar when the diagram is opened for editing, and back. Blaze then adds buttons, and reuses the
+//others for other items (see Dialog.initRibbonTooltips).
+Template.diagram_toolbar.onRendered(function () {
+  Dialog.initRibbonTooltips(this.$(".ribbon-button-alignment"));
 });
 
 Template.diagram_toolbar.helpers({

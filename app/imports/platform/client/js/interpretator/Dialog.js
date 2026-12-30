@@ -599,6 +599,34 @@ const Dialog = {
     $('[data-toggle="tooltip"]').tooltip();
   },
 
+  //Tooltips of the ribbon buttons (.toolbar-button with data-title) in container, an element that
+  //stays while the buttons change. The buttons are rendered reactively ({{#if}}, {{#each}}), often
+  //after the ribbon: initTooltip() covered only the buttons present when it ran, and the others got
+  //a tooltip only after a click (destroyTooltip re-creates it). One delegated tooltip on the
+  //container covers the buttons added later, and the title function reads the button's current
+  //data-title, which {{#each}} changes when it reuses a button for another item.
+  initRibbonTooltips: function (container) {
+    $(container).tooltip({
+      selector: ".toolbar-button",
+      placement: "bottom",
+      trigger: "hover focus",
+      title: function () {
+        return $(this).attr("data-title");
+      },
+    });
+  },
+
+  //hides the tooltip of the clicked ribbon button (see initRibbonTooltips). After a mouse click the
+  //button also gives up the focus: the tooltip is shown on focus too, so it would stay after the
+  //mouse leaves the focused button. A keyboard click (detail 0) keeps the focus on the button.
+  hideRibbonTooltip: function (e) {
+    var button = $(e.target).closest(".toolbar-button");
+    button.tooltip("hide");
+    if (e.detail !== 0 && button.length) {
+      button.get(0).blur();
+    }
+  },
+
   showTooltip: function (e, placement) {
     // //checks if tootip is already open
     // if (Session.get("tooltip")) {

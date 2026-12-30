@@ -114,15 +114,23 @@ Template.publicDiagramTemplate.helpers({
   },
 });
 
+//Tooltips of the ribbon buttons. The ribbon is a template of its own because it is rendered only
+//when the diagram data is there ({{#if isReady}} in publicDiagramTemplate)
+Template.publicDiagramRibbon.onRendered(function () {
+  Dialog.initRibbonTooltips(this.$("#ribbon"));
+});
+
 Template.publicDiagramTemplate.events({
+  //hides the tooltip of the clicked ribbon button
+  "click #ribbon .toolbar-button": function (e) {
+    Dialog.hideRibbonTooltip(e);
+  },
+
   "click #settings": function (e, templ) {
-    Dialog.destroyTooltip(e);
     $("#ontology-settings-form").modal("show");
   },
 
   "click #download-project": function (e) {
-    Dialog.destroyTooltip(e);
-
     var list = {
       projectId: Session.get("activeProject"),
       versionId: Session.get("versionId"),

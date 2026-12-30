@@ -53,20 +53,20 @@ Template.configuratorTemplate.helpers({
   },
 });
 
+//Tooltips of the ribbon buttons
+Template.configuratorRibbon.onRendered(function () {
+  Dialog.initRibbonTooltips(this.$("#ribbon"));
+});
+
 Template.configuratorRibbon.events({
+  //hides the tooltip of the clicked ribbon button
+  "click .toolbar-button": function (e) {
+    Dialog.hideRibbonTooltip(e);
+  },
+
   //opens dialog to create a new tool
   "click #add-tool": function (e) {
     $("#add-tool-form").modal("show");
-  },
-
-  //shows button's tooltip on mouse over
-  "mouseover .btn-ribbon": function (e, templ) {
-    Dialog.destroyTooltip(e);
-  },
-
-  //removes tooltip on mouse leave
-  "mouseleave .btn-ribbon": function (e, templ) {
-    Dialog.destroyTooltip(e);
   },
 });
 

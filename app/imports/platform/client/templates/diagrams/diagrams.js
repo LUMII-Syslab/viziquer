@@ -86,10 +86,20 @@ Template.diagramsTemplate.events({
 
 // Start of diagramsRibbon template
 
+//Tooltips of the ribbon buttons, also of those that the toolbar template (tool.toolbar, with the
+//VQ and OWLGrEd buttons) renders later, when the project and tool data are there
+Template.diagramsRibbon.onRendered(function () {
+  Dialog.initRibbonTooltips(this.$("#ribbon"));
+});
+
 Template.diagramsRibbon.events({
+  //hides the tooltip of every ribbon button on a click, besides the button's own handler
+  "click .toolbar-button": function (e) {
+    Dialog.hideRibbonTooltip(e);
+  },
+
   //shows dialog window to enter diagram name
   "click #add": function (e) {
-    Dialog.destroyTooltip(e);
     let dt = [];
     for (const d of DiagramTypes.find({}, { $sort: { name: 1 } })) {
       let e = { _id: d._id, name: d.name };
@@ -120,7 +130,6 @@ Template.diagramsRibbon.helpers({
   //if the version is editable and there is atleast one diagram type
   is_toolbar_enabled: function () {
     if (is_toolbar_enabled()) {
-      Dialog.initTooltip();
       return true;
     }
   },
@@ -185,8 +194,6 @@ Template.diagramsToolbar.helpers({
 
 Template.diagramsToolbar.events({
   "click #download-project": function (e) {
-    Dialog.destroyTooltip(e);
-
     var list = {
       projectId: Session.get("activeProject"),
       versionId: Session.get("versionId"),
@@ -220,24 +227,20 @@ Template.diagramsToolbar.events({
 
   "click #upload-project": function (e) {
     // e.preventDefault();
-    Dialog.destroyTooltip(e);
     Template.uploadProject.loading.set(false);
     $("#upload-project-form").modal("show");
   },
 
   "click #import": function (e) {
-    Dialog.destroyTooltip(e);
     $("#import-ontology-form").modal("show");
   },
 
   "click #settings": function (e) {
-    Dialog.destroyTooltip(e);
     $("#ontology-settings-form").modal("show");
   },
 
 
   "click #migrate": function (e) {
-    Dialog.destroyTooltip(e);
     $("#migrate-form").modal("show");
   },
   "click #saveSchema": async function (e) {
@@ -245,7 +248,6 @@ Template.diagramsToolbar.events({
       Session.get("activeProject"),
       "Pirms Shēmas formas atvēršanas",
     );
-    Dialog.destroyTooltip(e);
     await Template.VQ_DSS_schema.rendered("schema");
     $("#VQ-DSS-schema").modal("show");
   },
@@ -254,12 +256,10 @@ Template.diagramsToolbar.events({
       Session.get("activeProject"),
       "Pirms Fragmenta formas atvēršanas",
     );
-    Dialog.destroyTooltip(e);
     await Template.VQ_DSS_schema.rendered("fragment");
     $("#VQ-DSS-schema").modal("show");
   },
   "click #loadOntologyOWLGrEd": function (e) {
-    Dialog.destroyTooltip(e);
     $("#load-ontology-form-owlgred").modal("show");
   },
 });

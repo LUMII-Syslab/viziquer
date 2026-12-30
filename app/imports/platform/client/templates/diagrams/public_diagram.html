@@ -25,29 +25,7 @@
 
   {{#if isReady}}
 
-    <!-- RIBBON -->
-    <div id="ribbon">
-        <!-- <button id="export" class="btn btn-ribbon" data-title="Export Ontology"><i class="fa fa-download"></i></button> -->
-        <button
-            id="settings"
-            class="btn btn-ribbon toolbar-button"
-            data-title="Settings"
-            data-toggle="tooltip"
-            data-placement="bottom"
-        >
-            <i class="fa fa-gear"></i>
-        </button>
-
-        <a
-            id="download-project"
-            class="btn btn-ribbon toolbar-button"
-            data-title="Download Project"
-            data-toggle="tooltip"
-            data-placement="bottom"
-            ><i class="fa fa-cloud-download"></i
-        ></a>
-    </div>
-    <!-- END RIBBON -->
+    {{> publicDiagramRibbon}}
 
     {{> ontologySettings}}
 
@@ -116,3 +94,26 @@
   {{else}} Loading {{/if}}
 </template>
 <!-- End of diagram template -->
+
+<!-- Ribbon of the public diagram. The click handlers are in publicDiagramTemplate. -->
+<template name="publicDiagramRibbon">
+    <!-- RIBBON -->
+    <div id="ribbon">
+        <!-- <button id="export" class="btn btn-ribbon" data-title="Export Ontology"><i class="fa fa-download"></i></button> -->
+        <button
+            id="settings"
+            class="btn btn-ribbon toolbar-button"
+            data-title="Settings"
+        >
+            <i class="fa fa-gear"></i>
+        </button>
+
+        <a
+            id="download-project"
+            class="btn btn-ribbon toolbar-button"
+            data-title="Download Project"
+            ><i class="fa fa-cloud-download"></i
+        ></a>
+    </div>
+    <!-- END RIBBON -->
+</template>

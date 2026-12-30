@@ -23,7 +23,17 @@ Template.toolRibbon.helpers({
   },
 });
 
+//Tooltips of the ribbon buttons
+Template.toolRibbon.onRendered(function () {
+  Dialog.initRibbonTooltips(this.$("#ribbon"));
+});
+
 Template.toolRibbon.events({
+  //hides the tooltip of the clicked ribbon button
+  "click .toolbar-button": function (e) {
+    Dialog.hideRibbonTooltip(e);
+  },
+
   //opens dialog to specify project settings
   "click #settings": function (e) {
     $("#settings-form").modal("show");
@@ -41,15 +51,6 @@ Template.toolRibbon.events({
     $("#rename-tool-form").modal("show");
   },
 
-  //shows button's tooltip on mouse over
-  "mouseover .btn-ribbon": function (e, templ) {
-    Dialog.destroyTooltip(e);
-  },
-
-  //removes tooltip on mouse leave
-  "mouseleave .btn-ribbon": function (e, templ) {
-    Dialog.destroyTooltip(e);
-  },
 
   //shows load model form
   "click #load-model": function (e) {
