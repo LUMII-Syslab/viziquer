@@ -78,8 +78,11 @@ Size.prototype = {
     size.scrollX = size.container.scrollLeft;
     size.scrollY = size.container.scrollTop;
 
-    stage.position({ x: offset.x - size.scrollX, y: offset.y - size.scrollY });
-    stage.batchDraw();
+    //only the visible area changes: keeps the cached bounding boxes of the culling
+    size.editor.culling.viewportChange(function () {
+      stage.position({ x: offset.x - size.scrollX, y: offset.y - size.scrollY });
+      stage.batchDraw();
+    });
   },
 
   fitStageToContainer: function () {
@@ -93,7 +96,9 @@ Size.prototype = {
     if (!width || !height) return;
 
     if (width !== stage.width() || height !== stage.height()) {
-      stage.size({ width: width, height: height });
+      size.editor.culling.viewportChange(function () {
+        stage.size({ width: width, height: height });
+      });
     }
 
     size.updateViewport();
@@ -111,13 +116,19 @@ Size.prototype = {
     var size = this;
     var stage = size.editor.getStage();
 
+    var culling = size.editor.culling;
+
     var position = stage.position();
-    stage.position(size.getStageOffset());
+    culling.viewportChange(function () {
+      stage.position(size.getStageOffset());
+    });
 
     try {
       return fn(stage, size.extent.width, size.extent.height);
     } finally {
-      stage.position(position);
+      culling.viewportChange(function () {
+        stage.position(position);
+      });
     }
   },
 

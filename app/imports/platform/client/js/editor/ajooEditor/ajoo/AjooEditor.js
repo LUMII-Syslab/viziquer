@@ -8,6 +8,7 @@ import MouseState from "./Editor/mouseState.js";
 import Zoom from "./Editor/zooming.js";
 import Grid from "./Editor/grid.js";
 import Size from "./Editor/size.js";
+import Culling from "./Editor/culling.js";
 import { Panning } from "./Editor/panning.js";
 
 import AElements from "./Elements/elements.js";
@@ -90,6 +91,9 @@ var AjooEditor = function (settings) {
   editor.eventLogging = settings.eventLogging || {};
 
   editor.layers = new Layers(editor, settings.area);
+
+  //draws only the visible elements (before the size, which uses it)
+  editor.culling = new Culling(editor);
 
   //add event handlers to the stage
   editor.actions = new Actions(editor);
