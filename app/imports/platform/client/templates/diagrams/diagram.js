@@ -550,6 +550,11 @@ Template.diagramEditor.events({
   },
 });
 
+Template.diagramEditor.onCreated(function () {
+  //the diagram of this editor (onDestroyed runs after the next route has set its own diagram)
+  this.diagramId = Session.get("activeDiagram");
+});
+
 Template.diagramEditor.onRendered(function () {
   Session.set("editingDialog", reset_variable());
 
@@ -607,8 +612,10 @@ Template.diagramEditor.onRendered(function () {
 Template.diagramEditor.onDestroyed(function () {
   //console.log("on destroy diagram editor")
 
-  var list = { diagramId: Session.get("activeDiagram") };
+  var list = { diagramId: this.diagramId };
   Utilities.addingProjectOrToolParams(list);
+  //false when the route went straight to another diagram, which has set the session already
+  var is_leaving_diagram = Session.get("activeDiagram") === this.diagramId;
 
   var editor = Interpreter.editor;
 
@@ -673,6 +680,10 @@ Template.diagramEditor.onDestroyed(function () {
 
   //unbinds keydown of body
   $("body").unbind("keydown");
+
+  if (!is_leaving_diagram) {
+    return;
+  }
 
   Session.set("editorType", reset_variable());
 

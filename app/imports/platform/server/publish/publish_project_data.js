@@ -167,7 +167,9 @@ Meteor.publish("FoundDiagrams", async function (list) {
 
       var dgrs = { noDiagrams: 1 };
       var count = 0;
-      var handle = Diagrams.find(diagrams_query).observeChanges({
+      //Meteor 3: on the server observe/observeChanges return a Promise; without await, handle.stop
+      //was undefined in onStop and the observer was never stopped
+      var handle = await Diagrams.find(diagrams_query).observeChanges({
         added: function (id) {
           count++;
           dgrs[id] = 1;
@@ -552,7 +554,9 @@ Meteor.publish("Diagram_Locker", async function (list) {
     var self = this;
 
     //TODO: This is not reactive when user's name changes (need improvement)
-    var handle = diagram.observe({
+    //Meteor 3: on the server observe/observeChanges return a Promise; without await, handle.stop
+    //was undefined in onStop and the observer was never stopped
+    var handle = await diagram.observe({
       added: async function (doc) {
         var user = await Users.findOneAsync({ systemId: doc.editingUserId });
         if (user && doc.editingUserId) {
@@ -655,7 +659,9 @@ Meteor.publish("elementsCount", async function (list) {
     };
   } else return;
 
-  var handle = Elements.find(query).observeChanges({
+  //Meteor 3: on the server observe/observeChanges return a Promise; without await, handle.stop
+  //was undefined in onStop and the observer was never stopped
+  var handle = await Elements.find(query).observeChanges({
     added: function (id) {
       count++;
       if (!initializing)
