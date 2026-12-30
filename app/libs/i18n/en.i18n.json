@@ -1,7 +1,7 @@
 {
 	"diagrams": "Diagrams",
 	"documents": "Documents",
-	"users": "Users",
+	"users": "Members",
 	"analytics": "Monitoring",
 	"archive": "Archive",
 	"dataAnalytics": "Analytics",
@@ -80,7 +80,7 @@
 	"publish_version": "Publish version",
 	"version_comment": "Comment",
 
-	"project_participant": "Project participants",
+	"project_participants": "Project members",
 	"find_people": "Find people",
 	"user_find_placeholder": "Find",
 	"default_view_role": "Change role",

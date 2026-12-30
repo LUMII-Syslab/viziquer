@@ -26,7 +26,11 @@ Template.panel.helpers({
             isVisible: true,
           },
           // {icon: "archive", id: "archive", route: "archive"},
-          { icon: "fa fa-users", id: "users", route: "users" },
+          {
+            icon: "fa fa-users",
+            id: "users",
+            route: "users"
+          },
           // {icon: "forumbee", id: "forum", route: "forum"},
 
           // {icon: "desktop", id: "analytics", route: "analytics"},

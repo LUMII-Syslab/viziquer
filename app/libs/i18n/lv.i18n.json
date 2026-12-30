@@ -1,7 +1,7 @@
 {
 	"diagrams": "Diagrammas",
 	"documents": "Dokumenti",
-	"users": "Lietotāji",
+	"users": "Dalībnieki",
 	"analytics": "Pārskats",
 	"archive": "Arhīvs",
 	"dataAnalytics": "Analīze",
@@ -80,7 +80,7 @@
 	"publish_version": "Publicēt versiju",
 	"version_comment": "Komentārs",
 
-	"project_participant": "Projekta dalībnieki",
+	"project_participants": "Projekta dalībnieki",
 	"find_people": "Meklēt cilvēkus",
 	"user_find_placeholder": "Meklēt",
 	"default_view_role": "Mainīt lomu",
