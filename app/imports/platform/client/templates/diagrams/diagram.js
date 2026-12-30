@@ -207,7 +207,11 @@ Template.diagramTemplate.events({
     const diagram = Diagrams.findOne({ _id: Session.get("activeDiagram") });
 
     // const dataURL = Konva.stages[1].toDataURL({ pixelRatio: 3 });
-    const dataURL = Interpreter.editor.stage.toDataURL({ pixelRatio: 3 });
+    // const dataURL = Interpreter.editor.stage.toDataURL({ pixelRatio: 3 });
+    // the stage covers only the visible part of the diagram: export the whole diagram area
+    const dataURL = Interpreter.editor.size.withFullStage(function (stage, width, height) {
+      return stage.toDataURL({ pixelRatio: 3, width: width, height: height });
+    });
     downloadURI(dataURL, `${diagram.name}.png`);
   },
 
@@ -859,11 +863,14 @@ function canvas_to_image(list_in, quality) {
   //refreshing layers
   var shapes_layer = editor.getLayer("ShapesLayer");
 
+  //the stage covers only the visible part of the diagram: the image shows the whole diagram area
+  var extent = editor.size.extent;
+
   var background_rect = new Konva.Rect({
     x: 0,
     y: 0,
-    width: stage.getWidth(),
-    height: stage.getHeight(),
+    width: extent.width,
+    height: extent.height,
     fill: $(stage.container()).css("background-color"),
   });
 
@@ -885,15 +892,19 @@ function canvas_to_image(list_in, quality) {
 
   editor.removeGrid();
 
-  stage.toDataURL({
-    mimeType: "image/jpeg",
-    quality: quality,
-    callback: function (data_url) {
-      list_in.attrName = "imageUrl";
-      list_in.attrValue = data_url;
+  editor.size.withFullStage(function (stage, width, height) {
+    stage.toDataURL({
+      mimeType: "image/jpeg",
+      quality: quality,
+      width: width,
+      height: height,
+      callback: function (data_url) {
+        list_in.attrName = "imageUrl";
+        list_in.attrValue = data_url;
 
-      Utilities.callMeteorMethod("updateDiagram", list_in);
-    },
+        Utilities.callMeteorMethod("updateDiagram", list_in);
+      },
+    });
   });
 }
 

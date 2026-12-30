@@ -76,6 +76,9 @@ function CreatePDF(params) {
       shapes_layer.draw();
     }
 
+    //the stage covers only the visible part of the diagram: withFullStage places it as the
+    //old full-size stage was, so that the export starts at the diagram's origin
+    editor.size.withFullStage(function (stage) {
     stage.toImage({
       // mimeType: "image/jpeg",
       quality: 1,
@@ -117,6 +120,7 @@ function CreatePDF(params) {
         background_rect.destroy();
         parent_layer.draw();
       },
+    });
     });
   }
 }

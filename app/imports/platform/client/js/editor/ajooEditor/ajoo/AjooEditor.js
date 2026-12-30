@@ -8,6 +8,7 @@ import MouseState from "./Editor/mouseState.js";
 import Zoom from "./Editor/zooming.js";
 import Grid from "./Editor/grid.js";
 import Size from "./Editor/size.js";
+import Culling from "./Editor/culling.js";
 import { Panning } from "./Editor/panning.js";
 
 import AElements from "./Elements/elements.js";
@@ -57,7 +58,8 @@ var AjooEditor = function (settings) {
   var scene_html = "<div id=" + editor.sceneContainerName;
   scene_html += " style='float: left";
   scene_html += "width:" + scene_width + "px; height:" + scene_height + "px;";
-  scene_html += "overflow-x: hidden;overflow-y: hidden";
+  //the scene scrolls over the diagram area; the stage covers only its visible part (see Editor/size.js)
+  scene_html += "overflow: auto; position: relative";
   scene_html += "'></div>";
   $("#" + settings.container).append(scene_html);
 
@@ -89,6 +91,9 @@ var AjooEditor = function (settings) {
   editor.eventLogging = settings.eventLogging || {};
 
   editor.layers = new Layers(editor, settings.area);
+
+  //draws only the visible elements (before the size, which uses it)
+  editor.culling = new Culling(editor);
 
   //add event handlers to the stage
   editor.actions = new Actions(editor);
