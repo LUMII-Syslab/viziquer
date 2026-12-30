@@ -123,7 +123,7 @@
 
                       <span class="pull-right">
                         <a id="{{_id}}" href="#" class="notification-delete">
-                          <i class="fa fa-trash-o fa-lg text-danger"></i>
+                          <i class="fa-regular fa-trash-can fa-lg text-danger"></i>
                         </a>
                       </span>
 
@@ -137,7 +137,7 @@
                         {{#if confirmed}}
                           <span class="pull-right">
                             <a id="{{_id}}" href="#" class="notification-delete">
-                              <i class="fa fa-trash-o fa-lg text-danger"></i>
+                              <i class="fa-regular fa-trash-can fa-lg text-danger"></i>
                             </a>
                           </span>
                         {{else}}
@@ -149,7 +149,7 @@
                         <div class="pull-left m-left-sm">{{> user_changed}}</div>
                         <span class="pull-right">
                           <a id="{{_id}}" href="#" class="notification-delete">
-                            <i class="fa fa-trash-o fa-lg text-danger"></i>
+                            <i class="fa-regular fa-trash-can fa-lg text-danger"></i>
                           </a>
                         </span>
                       {{/if}}
@@ -158,7 +158,7 @@
                         <div class="pull-left m-left-sm">{{> user_removed}}</div>
                         <span class="pull-right">
                           <a id="{{_id}}" href="#" class="notification-delete">
-                            <i class="fa fa-trash-o fa-lg text-danger"></i>
+                            <i class="fa-regular fa-trash-can fa-lg text-danger"></i>
                           </a>
                         </span>
                       {{/if}}
@@ -167,7 +167,7 @@
                         <div class="pull-left m-left-sm">{{> user_rejected}}</div>
                         <span class="pull-right">
                           <a id="{{_id}}" href="#" class="notification-delete">
-                            <i class="fa fa-trash-o fa-lg text-danger"></i>
+                            <i class="fa-regular fa-trash-can fa-lg text-danger"></i>
                           </a>
                         </span>
                       {{/if}}
@@ -176,7 +176,7 @@
                         <div class="pull-left m-left-sm">{{> user_confirmed}}</div>
                         <span class="pull-right">
                           <a id="{{_id}}" href="#" class="notification-delete">
-                            <i class="fa fa-trash-o fa-lg text-danger"></i>
+                            <i class="fa-regular fa-trash-can fa-lg text-danger"></i>
                           </a>
                         </span>
                       {{/if}}
@@ -192,7 +192,7 @@
 <template name="user_removed">
     {{{_ "notifications_user_removed" project=projectName remover=sendedBy}}}
     <small class="text-muted"
-        ><i class="fa fa-clock-o"></i> {{_ "time_since" number=time.number
+        ><i class="fa-regular fa-clock"></i> {{_ "time_since" number=time.number
         context=time.time}}</small
     >
 </template>
@@ -200,7 +200,7 @@
 <template name="user_rejected">
     {{{_ "notifications_user_rejected" project=projectName person=sendedBy}}}
     <small class="text-muted"
-        ><i class="fa fa-clock-o"></i> {{_ "time_since" number=time.number
+        ><i class="fa-regular fa-clock"></i> {{_ "time_since" number=time.number
         context=time.time}}</small
     >
 </template>
@@ -208,7 +208,7 @@
 <template name="user_confirmed">
     {{{_ "notifications_user_confirmed" project=projectName person=sendedBy}}}
     <small class="text-muted"
-        ><i class="fa fa-clock-o"></i> {{_ "time_since" number=time.number
+        ><i class="fa-regular fa-clock"></i> {{_ "time_since" number=time.number
         context=time.time}}</small
     >
 </template>
@@ -217,7 +217,7 @@
     {{{_ "notifications_user_changed" project=projectName person=sendedBy
     context=data.role}}}
     <small class="text-muted"
-        ><i class="fa fa-clock-o"></i> {{_ "time_since" number=time.number
+        ><i class="fa-regular fa-clock"></i> {{_ "time_since" number=time.number
         context=time.time}}</small
     >
 </template>
@@ -226,7 +226,7 @@
     {{{_ "notifications_new_version" version=data.versionId project=projectName
     person=sendedBy}}}
     <small class="text-muted"
-        ><i class="fa fa-clock-o"></i> {{_ "time_since" number=time.number
+        ><i class="fa-regular fa-clock"></i> {{_ "time_since" number=time.number
         context=time.time}}</small
     >
 </template>
@@ -235,7 +235,7 @@
     {{{_ "notifications_delete_version" version=data.versionId
     project=projectName person=sendedBy}}}
     <small class="text-muted"
-        ><i class="fa fa-clock-o"></i> {{_ "time_since" number=time.number
+        ><i class="fa-regular fa-clock"></i> {{_ "time_since" number=time.number
         context=time.time}}</small
     >
 </template>
@@ -244,7 +244,7 @@
     {{{_ "notifications_publish_version" version=data.versionId
     project=projectName person=sendedBy}}}
     <small class="text-muted"
-        ><i class="fa fa-clock-o"></i> {{_ "time_since" number=time.number
+        ><i class="fa-regular fa-clock"></i> {{_ "time_since" number=time.number
         context=time.time}}</small
     >
 </template>
@@ -253,7 +253,7 @@
     {{{_ "notifications_user_invited" project=projectName inviter=sendedBy
     context=data.role}}}
     <small class="text-muted"
-        ><i class="fa fa-clock-o"></i> {{_ "time_since" number=time.number
+        ><i class="fa-regular fa-clock"></i> {{_ "time_since" number=time.number
         context=time.time}}</small
     >
 </template>

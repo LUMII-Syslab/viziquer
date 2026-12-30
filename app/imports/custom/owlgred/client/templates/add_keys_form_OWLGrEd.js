@@ -220,7 +220,7 @@ Template.AddKeys_OWLGrEd.events({
 		</td>
 								<td>
 								 <button id="delete-key-row-btn" class="btn btn-sm btn-danger delete-btn">
-									<i class="fa fa-trash"></i> Delete
+									<i class="fa fa-trash-can"></i> Delete
 								  </button>
 	   </td>	  `;
 

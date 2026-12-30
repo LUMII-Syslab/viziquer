@@ -386,7 +386,7 @@ Template.AddAttribute_OWLGrEd.events({
 											  </td>
 											  <td>
 												<button class="btn btn-sm btn-danger delete-btn">
-												  <i class="fa fa-trash"></i>
+												  <i class="fa fa-trash-can"></i>
 												</button>
 											  </td>	  `;
 
@@ -404,7 +404,7 @@ Template.AddAttribute_OWLGrEd.events({
 											  </td>
 											  <td>
 												<button class="btn btn-sm btn-danger delete-btn">
-												  <i class="fa fa-trash"></i>
+												  <i class="fa fa-trash-can"></i>
 												</button>
 											  </td>
 											</tr>	  `;
@@ -423,7 +423,7 @@ Template.AddAttribute_OWLGrEd.events({
 											  </td>
 											  <td>
 												<button class="btn btn-sm btn-danger delete-btn">
-												  <i class="fa fa-trash"></i>
+												  <i class="fa fa-trash-can"></i>
 												</button>
 											  </td>
 											</tr>	  `;
@@ -442,7 +442,7 @@ Template.AddAttribute_OWLGrEd.events({
 											  </td>
 											  <td>
 												<button class="btn btn-sm btn-danger delete-btn">
-												  <i class="fa fa-trash"></i>
+												  <i class="fa fa-trash-can"></i>
 												</button>
 											  </td>
 											</tr>	  `;

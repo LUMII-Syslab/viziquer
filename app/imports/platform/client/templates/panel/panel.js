@@ -16,21 +16,22 @@ Template.panel.helpers({
       var tool = Tools.findOne({ _id: project.toolId });
       if (tool) {
         var is_admin = await is_system_admin(Session.get("userSystemId"));
+        //icon: the classes of the item's Font Awesome icon
         var panel = [
           // {icon: "pencil", id: "feed", route: "project", isVisible: true},
           {
-            icon: "picture-o",
+            icon: "fa fa-diagram-project",
             id: "diagrams",
             route: "diagrams",
             isVisible: true,
           },
           // {icon: "archive", id: "archive", route: "archive"},
-          { icon: "group", id: "users", route: "users" },
+          { icon: "fa fa-users", id: "users", route: "users" },
           // {icon: "forumbee", id: "forum", route: "forum"},
 
           // {icon: "desktop", id: "analytics", route: "analytics"},
           {
-            icon: "wrench",
+            icon: "fa fa-wrench",
             id: "configurator",
             route: "configurator",
             isVisible: is_admin,
@@ -80,7 +81,7 @@ Template.panel.helpers({
 async function no_project_panel() {
   var panel = [
     {
-      icon: "wrench",
+      icon: "fa fa-wrench",
       id: "configurator",
       route: "configurator",
       isVisible: await is_system_admin(Session.get("userSystemId")),
