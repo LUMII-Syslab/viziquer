@@ -301,6 +301,18 @@ AjooEditor.prototype = {
     zoom.zoomOut();
   },
 
+  zoomToFit: function () {
+    var editor = this;
+    var zoom = editor.zoom;
+    zoom.zoomToFit();
+  },
+
+  zoomTo100: function () {
+    var editor = this;
+    var zoom = editor.zoom;
+    zoom.zoomTo100();
+  },
+
   //actions
   isAction: function () {
     var editor = this;

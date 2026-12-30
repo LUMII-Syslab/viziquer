@@ -97,6 +97,16 @@ Interpreter.methods({
     editor.zoomOut();
   },
 
+  ZoomingToFit: function () {
+    var editor = Interpreter.editor;
+    editor.zoomToFit();
+  },
+
+  ZoomingTo100: function () {
+    var editor = Interpreter.editor;
+    editor.zoomTo100();
+  },
+
   TestDynamicContextMenu: function () {
     console.log("test dynamic context menu");
 

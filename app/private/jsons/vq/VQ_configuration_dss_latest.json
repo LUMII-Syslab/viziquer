@@ -111,6 +111,18 @@
             "icon": "fa-plus"
           },
           {
+            "id": "11f00a973dc2d587575cf3b9",
+            "name": "Zoom to fit",
+            "procedure": "ZoomingToFit",
+            "icon": "fa-expand"
+          },
+          {
+            "id": "76717625d916006b768d46a1",
+            "name": "Zoom to 1:1",
+            "procedure": "ZoomingTo100",
+            "icon": "fa-search"
+          },
+          {
             "id": "6eaadd8e3e40e6be4fa46bfc",
             "name": "Action history",
             "procedure": "ShowDiagramLog",
@@ -155,6 +167,22 @@
             "name": "Zoom in",
             "procedure": "ZoomingIn",
             "icon": "fa-plus",
+            "isInEditableVersion": false,
+            "isForAdminOnly": false
+          },
+          {
+            "id": "0fc734435ccd28b02e8c5e79",
+            "name": "Zoom to fit",
+            "procedure": "ZoomingToFit",
+            "icon": "fa-expand",
+            "isInEditableVersion": false,
+            "isForAdminOnly": false
+          },
+          {
+            "id": "c5cfc333dee2717cb33224a6",
+            "name": "Zoom to 1:1",
+            "procedure": "ZoomingTo100",
+            "icon": "fa-search",
             "isInEditableVersion": false,
             "isForAdminOnly": false
           },
@@ -5649,6 +5677,18 @@
             "icon": "fa-plus"
           },
           {
+            "id": "642b3d7ecff142e0c8bfed52",
+            "name": "Zoom to fit",
+            "procedure": "ZoomingToFit",
+            "icon": "fa-expand"
+          },
+          {
+            "id": "c596628a776b4dc5ce78cd74",
+            "name": "Zoom to 1:1",
+            "procedure": "ZoomingTo100",
+            "icon": "fa-search"
+          },
+          {
             "id": "db3f566bf6eaa1dc97893f9a",
             "name": "Action history",
             "procedure": "ShowDiagramLog",
@@ -5687,6 +5727,22 @@
             "name": "Zoom in",
             "procedure": "ZoomingIn",
             "icon": "fa-plus",
+            "isInEditableVersion": false,
+            "isForAdminOnly": false
+          },
+          {
+            "id": "4af8b0a3f7f30bf5ce025b76",
+            "name": "Zoom to fit",
+            "procedure": "ZoomingToFit",
+            "icon": "fa-expand",
+            "isInEditableVersion": false,
+            "isForAdminOnly": false
+          },
+          {
+            "id": "9675ce2310ae4bce615609b7",
+            "name": "Zoom to 1:1",
+            "procedure": "ZoomingTo100",
+            "icon": "fa-search",
             "isInEditableVersion": false,
             "isForAdminOnly": false
           },

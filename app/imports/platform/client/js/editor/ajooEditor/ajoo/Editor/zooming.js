@@ -23,6 +23,85 @@ Zoom.prototype = {
     zoom.zooming(-1);
   },
 
+  //zooms so that the whole diagram fits into the visible part of the editor, and scrolls to the
+  //diagram's top left corner. A small diagram is not enlarged above 1:1.
+  zoomToFit: function () {
+    var zoom = this;
+    var editor = zoom.editor;
+    var size = editor.size;
+    var container = size.container;
+
+    var bounds = zoom.getDiagramBounds();
+
+    //the diagram is empty
+    if (!bounds) return;
+
+    //the space around the diagram, in screen pixels
+    var padding = 20;
+
+    var view_width = container.clientWidth - 2 * padding;
+    var view_height = container.clientHeight - 2 * padding;
+
+    //the editor is not displayed
+    if (view_width <= 0 || view_height <= 0) return;
+
+    var diagram_width = Math.max(bounds.x2 - bounds.x1, 1);
+    var diagram_height = Math.max(bounds.y2 - bounds.y1, 1);
+
+    var new_zoom = Math.min(view_width / diagram_width, view_height / diagram_height, 1);
+
+    //rounded down to 2 decimals, and kept in the allowed range (scale ignores values outside it)
+    new_zoom = Math.floor(new_zoom * 100) / 100;
+    new_zoom = Math.min(Math.max(new_zoom, zoom.min), zoom.max);
+
+    zoom.scale(new_zoom, new_zoom);
+
+    //the diagram's top left corner in the scrolled area (see Editor/size.js)
+    var offset = size.getStageOffset();
+    container.scrollLeft = Math.max(Math.round(offset.x + bounds.x1 * new_zoom - padding), 0);
+    container.scrollTop = Math.max(Math.round(offset.y + bounds.y1 * new_zoom - padding), 0);
+
+    //moves the stage at once, without waiting for the scroll event
+    size.updateViewport();
+  },
+
+  //the bounding box {x1, y1, x2, y2} of all elements, in diagram coordinates (without the zoom),
+  //or null if the diagram is empty. The selected elements are in the drag layer.
+  getDiagramBounds: function () {
+    var zoom = this;
+    var editor = zoom.editor;
+
+    //the bounding boxes computed by the culling also include the lines and the compartments
+    //outside the boxes, and they work with the numbers stored as strings in the styles
+    var culling = editor.culling;
+    var identity = new Konva.Transform();
+
+    var bounds = null;
+    _.each(["ShapesLayer", "DragLayer"], function (layer_name) {
+      var layer = editor.getLayer(layer_name);
+      _.each(layer.getChildren(), function (child) {
+        var child_bounds = culling.getBounds(child, identity);
+        if (!child_bounds) return;
+
+        if (!bounds) {
+          bounds = child_bounds;
+        } else {
+          bounds.x1 = Math.min(bounds.x1, child_bounds.x1);
+          bounds.y1 = Math.min(bounds.y1, child_bounds.y1);
+          bounds.x2 = Math.max(bounds.x2, child_bounds.x2);
+          bounds.y2 = Math.max(bounds.y2, child_bounds.y2);
+        }
+      });
+    });
+
+    return bounds;
+  },
+
+  zoomTo100: function () {
+    var zoom = this;
+    zoom.scale(1, 1);
+  },
+
   zooming: function (zoom_direction, step) {
     var zoom = this;
     var editor = zoom.editor;
@@ -73,6 +152,11 @@ Zoom.prototype = {
       drawing_layer.draw();
     }
 
+    //set before recomputeStageBorders, which computes the diagram area with the zoom
+    //(it used the previous zoom, so after zooming in the diagram area could be too small)
+    editor.zoom.x = new_x;
+    editor.zoom.y = new_y;
+
     var size = editor.size;
     size.recomputeStageBorders();
 
@@ -80,9 +164,6 @@ Zoom.prototype = {
       editor.grid.removeGrid();
       editor.grid.showGrid();
     }
-
-    editor.zoom.x = new_x;
-    editor.zoom.y = new_y;
   },
 
   reset: function () {

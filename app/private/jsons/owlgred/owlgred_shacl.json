@@ -106,6 +106,18 @@
             "icon": "fa-plus"
           },
           {
+            "id": "9aba2744747f32e88f06f8b2",
+            "name": "Zoom to fit",
+            "procedure": "ZoomingToFit",
+            "icon": "fa-expand"
+          },
+          {
+            "id": "43b6bd73bcd6c14e66aacc9b",
+            "name": "Zoom to 1:1",
+            "procedure": "ZoomingTo100",
+            "icon": "fa-search"
+          },
+          {
             "id": "50cdfc022fcd1fae76f2dc7f",
             "name": "Action history",
             "procedure": "ShowDiagramLog",
@@ -144,6 +156,22 @@
             "name": "Zoom in",
             "procedure": "ZoomingIn",
             "icon": "fa-plus",
+            "isInEditableVersion": false,
+            "isForAdminOnly": false
+          },
+          {
+            "id": "8d61e04b563aa84dc0419d72",
+            "name": "Zoom to fit",
+            "procedure": "ZoomingToFit",
+            "icon": "fa-expand",
+            "isInEditableVersion": false,
+            "isForAdminOnly": false
+          },
+          {
+            "id": "f0fe456fdb171a05d20662e1",
+            "name": "Zoom to 1:1",
+            "procedure": "ZoomingTo100",
+            "icon": "fa-search",
             "isInEditableVersion": false,
             "isForAdminOnly": false
           },

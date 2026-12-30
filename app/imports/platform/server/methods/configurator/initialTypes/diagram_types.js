@@ -62,6 +62,20 @@ function build_initial_diagram_type(list, editor_type) {
 
     {
       id: generate_id(),
+      name: "Zoom to fit",
+      procedure: "ZoomingToFit",
+      icon: "fa-expand",
+    },
+
+    {
+      id: generate_id(),
+      name: "Zoom to 1:1",
+      procedure: "ZoomingTo100",
+      icon: "fa-search",
+    },
+
+    {
+      id: generate_id(),
       name: "Action history",
       procedure: "ShowDiagramLog",
       icon: "fa-history",
@@ -105,6 +119,20 @@ function build_initial_diagram_type(list, editor_type) {
       icon: "fa-plus",
       isInEditableVersion: false,
       isForAdminOnly: false,
+    },
+
+    {
+      id: generate_id(),
+      name: "Zoom to fit",
+      procedure: "ZoomingToFit",
+      icon: "fa-expand",
+    },
+
+    {
+      id: generate_id(),
+      name: "Zoom to 1:1",
+      procedure: "ZoomingTo100",
+      icon: "fa-search",
     },
 
     {

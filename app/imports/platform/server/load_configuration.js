@@ -162,6 +162,20 @@ function build_ajoo_configurator_diagram_type(user_id, tool_id, version_id) {
 
       {
         id: generate_id(),
+        name: "Zoom to fit",
+        procedure: "ZoomingToFit",
+        icon: "fa-expand",
+      },
+
+      {
+        id: generate_id(),
+        name: "Zoom to 1:1",
+        procedure: "ZoomingTo100",
+        icon: "fa-search",
+      },
+
+      {
+        id: generate_id(),
         name: "Delete",
         procedure: "DeleteDiagram",
         icon: "fa-trash-o",
@@ -194,6 +208,20 @@ function build_ajoo_configurator_diagram_type(user_id, tool_id, version_id) {
         isInEditableVersion: false,
         isForAdminOnly: false,
         icon: "fa-plus",
+      },
+
+      {
+        id: generate_id(),
+        name: "Zoom to fit",
+        procedure: "ZoomingToFit",
+        icon: "fa-expand",
+      },
+
+      {
+        id: generate_id(),
+        name: "Zoom to 1:1",
+        procedure: "ZoomingTo100",
+        icon: "fa-search",
       },
     ],
 
