@@ -8,11 +8,13 @@ import {
 } from "multicardinal-table";
 // rspack: Meteor returned the injected <style> element from a CSS import, Rspack returns
 // nothing, so `rdfToolbagStyle.textContent` below crashed the whole client bundle.
-// The plain import still adds the stylesheet to the page, as Meteor did; the `?raw`
-// import gives its text (rule in rspack.config.js).
+// The `?raw` import gives the stylesheet's text (rule in rspack.config.js).
 // import rdfToolbagStyle from 'multicardinal-table/dist/multicardinal-table.css';
-// @ts-ignore
-import 'multicardinal-table/dist/multicardinal-table.css';
+// The table's stylesheet (Tailwind) is meant only for the table's shadow roots (below). The plain
+// import also added it to the whole page, as Meteor did, and its reset and utility classes broke the
+// Bootstrap theme there: `img { display: block }` moved the sidebar's profile picture to the left,
+// `.collapse { visibility: collapse }` hid the open accordion panels.
+// import 'multicardinal-table/dist/multicardinal-table.css';
 // @ts-ignore
 import rdfToolbagStyle from 'multicardinal-table/dist/multicardinal-table.css?raw';
 import { dataShapes } from '../../../vq/client/js/DataShapes.js'
@@ -65,6 +67,20 @@ const varOverrideStyleSheet = styleSheetFromString(`:host { ${
 
 // const rdfToolbagStyleSheet = styleSheetFromString(rdfToolbagStyle.textContent);
 const rdfToolbagStyleSheet = styleSheetFromString(rdfToolbagStyle);
+
+// Two parts of the table's stylesheet work only in a stylesheet of the document, not in a shadow
+// root, so these alone go to the page:
+// - the `:root` rule, which defines the colour and radius variables (`--border`, `--foreground`, ...)
+//   that the table inherits;
+// - the `@property` rules, with which Tailwind v4 gives its --tw-* variables their initial values.
+//   A browser without @property drops them, and the stylesheet has a fallback for that case.
+const pageRules = [...rdfToolbagStyleSheet.cssRules].filter((rule) =>
+    (rule instanceof CSSStyleRule && rule.selectorText === ":root")
+    || (typeof CSSPropertyRule !== "undefined" && rule instanceof CSSPropertyRule));
+document.adoptedStyleSheets = [
+    ...document.adoptedStyleSheets,
+    styleSheetFromString(pageRules.map((rule) => rule.cssText).join("\n")),
+];
 
 // NOTE: We picked a z-index that's bigger than bootstrap modal's z-index with the assumption that
 // this modal will be above other modals.
