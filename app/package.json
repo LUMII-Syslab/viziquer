@@ -30,6 +30,7 @@
     "react-dom": "^19.2.8",
     "sparql-http-client": "^3.1.0",
     "sparqljs": "^3.7.4",
+    "supports-color": "^11.0.0",
     "xml2js": "^0.6.2"
   },
   "meteor": {
