@@ -36,27 +36,19 @@ Meteor.methods({
 		await Diagrams.find({projectId: projectId}).forEachAsync(async function(diagram) {
 
 			var diagram_type = await DiagramTypes.findOneAsync({_id: diagram.diagramTypeId,});
+			if (!diagram_type) return;
 
 			await Elements.find({diagramId: diagram._id, diagramTypeId: diagram_type._id}).forEachAsync(async function(elem) {
 
 				var elem_type = await ElementTypes.findOneAsync({_id: elem.elementTypeId,});
-				await CompartmentTypes.find({elementTypeId:elem_type._id}).forEachAsync(function(compType){
-					let compartments = Compartments.find({projectId:projectId, elementId:elem._id, compartmentTypeId:compType._id });
-					if (compartments.count() === 1 ){
-					    compartments.forEach(async function(c) {
-							await Compartments.updateAsync({_id: c._id, projectId:projectId,},{$set: { index: compType.index,}});
-						})
-					}
-					if (compartments.count() > 1 ){
-						let comp_ind = compartments.map(function (c) {
-							return {_id:c._id, index:c.index, input:c.input};
-						});
-						comp_ind.sort(function(a, b) { return a.index - b.index; })
-						var i = 0;
-						comp_ind.forEach(async function(c) {
-							await Compartments.updateAsync({_id: c._id, projectId: projectId,},{$set: { index: compType.index+i,}});
-							i = i + 1
-						})
+				if (!elem_type) return;
+				//one compartment gets the type's index, several get consecutive indexes in their order (the
+				//old code called count(), which Meteor 3 refuses on the server, and did not wait for the updates)
+				await CompartmentTypes.find({elementTypeId:elem_type._id}).forEachAsync(async function(compType){
+					const compartments = await Compartments.find({projectId:projectId, elementId:elem._id, compartmentTypeId:compType._id }).fetchAsync();
+					compartments.sort(function(a, b) { return a.index - b.index; });
+					for (const [i, c] of compartments.entries()) {
+						await Compartments.updateAsync({_id: c._id, projectId: projectId,},{$set: { index: compType.index+i,}});
 					}
 				});
 

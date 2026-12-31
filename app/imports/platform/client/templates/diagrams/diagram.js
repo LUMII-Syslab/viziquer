@@ -3,7 +3,6 @@ import { Template } from "meteor/templating";
 import { FlowRouter } from "meteor/ostrio:flow-router-extra";
 
 import { Interpreter } from "../../../../client/lib/interpreter.js";
-import { is_system_admin } from "../../../../libs/platform/user_rights.js";
 import {
   Diagrams,
   Elements,
@@ -270,9 +269,12 @@ Template.diagramTemplate.events({
 });
 
 Template.editingMessage.helpers({
-  editing: async function () {
+  //synchronous: an async helper is not rerun for the reads after its first await, so for an admin
+  //who may not edit, the message did not follow the diagram's lock
+  editing: function () {
     var user_id = Session.get("userSystemId");
-    if (Utilities.isEditable() || (await is_system_admin(user_id))) {
+    var user_doc = user_id && Users.findOne({ systemId: user_id });
+    if (Utilities.isEditable() || (user_doc && user_doc.isSystemAdmin === true)) {
       var diagram = Diagrams.findOne({ _id: Session.get("activeDiagram") });
 
       //diagram is being edited

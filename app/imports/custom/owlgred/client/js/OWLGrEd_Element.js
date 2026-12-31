@@ -103,6 +103,16 @@ async function Create_OWLGrEd_Element(id) {
 }
 
 
+
+//Keeps the links of the given type, or all of them without one. The link functions used
+//_.filter with an async callback, which kept every link (a Promise counts as true); the callers
+//pass no type and need all of them.
+async function links_of_type(linkobjs, linkType) {
+	if (!linkType) return linkobjs;
+	const keep = await Promise.all(linkobjs.map((linkobj) => linkobj.link.isLink(linkType)));
+	return linkobjs.filter((linkobj, i) => keep[i]);
+}
+
 class OWLGrEd_Element{
   constructor(elem) {
 		this.obj = elem;
@@ -236,9 +246,7 @@ class OWLGrEd_Element{
 	  );
 
 
-	  return _.filter(startLinks, async function (linkobj) {
-		return await linkobj.link.isLink(linkType);
-	  });
+	  return await links_of_type(startLinks, linkType);
   }
 
   async getEndLinks(linkType) {
@@ -249,9 +257,7 @@ class OWLGrEd_Element{
 	  );
 
 
-	  return _.filter(endElement, async function (linkobj) {
-		return await linkobj.link.isLink(linkType);
-	  });
+	  return await links_of_type(endElement, linkType);
   }
 
   async getLinks(linkType) {
@@ -270,9 +276,9 @@ class OWLGrEd_Element{
 			})
 		  );
 
-		  return _.filter(_.union(startLinks, endLinks), async function (linkobj) {
-			return await linkobj.link.isLink();
-		  });
+		  //the query already keeps only the links (of the type, if one is given); the old filter called
+		  //isLink() without a type, which would have dropped them all, but kept all as it was async
+		  return _.union(startLinks, endLinks);
 	  } else{
 		  const startLinks = await Promise.all(
 			Elements.find({ startElement: this.obj["_id"]}).map(async (link) => {
@@ -286,14 +292,15 @@ class OWLGrEd_Element{
 			})
 		  );
 
-		  return _.filter(_.union(startLinks, endLinks), async function (linkobj) {
-			return await linkobj.link.isLink();
-		  });
+		  //the query already keeps only the links (of the type, if one is given); the old filter called
+		  //isLink() without a type, which would have dropped them all, but kept all as it was async
+		  return _.union(startLinks, endLinks);
 	  }
   }
 
    async isLink(linkType) {
-		return this.getElementTypeName()==linkType;
+		//getElementTypeName is async: compared without await, the Promise never equalled the type
+		return (await this.getElementTypeName()) === linkType;
 	}
 
   // string, bool -->

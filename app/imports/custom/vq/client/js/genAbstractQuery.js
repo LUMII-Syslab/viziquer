@@ -1223,7 +1223,9 @@ const genAbstractQueryForElementList = async function (element_id_list, virtual_
     var genConditionalLink = async function(link) {
 	 const startElement = await link.link.getStartElement();
 	 const endElement = await link.link.getEndElement();
-	 if (_.any(element_list, async function(li) {return li.isEqualTo(link.link)})) {
+	 //only a link of this query (as for linked classes below); an async callback here made the check
+	 //always true, as a Promise counts as true
+	 if (_.any(element_list, function(li) {return li.isEqualTo(link.link)})) {
        if (link.start) {
           if (visited[startElement._id()]) {
             // if path exists - create link json

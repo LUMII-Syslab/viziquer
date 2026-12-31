@@ -101,10 +101,11 @@ Template.AddAttribute.helpers({
 	existingAttributes: function() {
 		return Template.AddAttribute.existingAttributeList.get();
 	},
-	showLabels: async function() {
-		if(await getExistingAttributes().length > 0) return true;
-		return false;
-	},
+	//not used in any template, and always false: .length was taken of getExistingAttributes()'s Promise
+	// showLabels: async function() {
+	// 	if(await getExistingAttributes().length > 0) return true;
+	// 	return false;
+	// },
 });
 
 
@@ -120,14 +121,16 @@ Template.AddAttribute.events({
 
 
 		  var buttonn = $('button[name=required-attribute-to-add]').closest(".attribute");
-		  buttonn.each(async function () {
+		  //one attribute after another: run together, the attributes read the same existing ones and
+		  //could get the same index
+		  for (const attribute of buttonn.toArray()) {
 
-			if($(this).children('label[name="add-attribute"]').children('button[name="required-attribute-to-add"]')[0].getAttribute("disabled") != "true"){
-				var required = $(this).children('label[name="add-attribute"]').children('button[name="required-attribute-to-add"]').attr("class");
+			if($(attribute).children('label[name="add-attribute"]').children('button[name="required-attribute-to-add"]')[0].getAttribute("disabled") != "true"){
+				var required = $(attribute).children('label[name="add-attribute"]').children('button[name="required-attribute-to-add"]').attr("class");
 				if(required.startsWith("fa fa-plus")) required = true;
 				else if(required.startsWith("fa fa-check")) required = false;
-				else return;
-				var name = $(this).attr("name");
+				else continue;
+				var name = $(attribute).attr("name");
 
 				if(name == "(all properties)") {
 
@@ -156,9 +159,9 @@ Template.AddAttribute.events({
 					await vq_obj.addField(name,null,required,false,false);
 				}
 
-				$(this).children('label[name="add-attribute"]').children('button[name="required-attribute-to-add"]')[0].className = "button button-required";
+				$(attribute).children('label[name="add-attribute"]').children('button[name="required-attribute-to-add"]')[0].className = "button button-required";
 			}
-		  });
+		  }
 		};
 
 		return;
@@ -171,15 +174,17 @@ Template.AddAttribute.events({
 		//Read user's choise
 		  let vq_obj = await createVQ_Element(selected_elem_id);
 		  var buttonn = $('button[name=required-attribute-to-add]').closest(".attribute");
-		  buttonn.each(async function () {
+		  //one attribute after another: run together, the attributes read the same existing ones and
+		  //could get the same index (and the lists below were refreshed before any was added)
+		  for (const attribute of buttonn.toArray()) {
 
-			if($(this).children('label[name="add-attribute"]').children('button[name="required-attribute-to-add"]')[0].getAttribute("disabled") != "true"){
-				var required = $(this).children('label[name="add-attribute"]').children('button[name="required-attribute-to-add"]').attr("class");
+			if($(attribute).children('label[name="add-attribute"]').children('button[name="required-attribute-to-add"]')[0].getAttribute("disabled") != "true"){
+				var required = $(attribute).children('label[name="add-attribute"]').children('button[name="required-attribute-to-add"]').attr("class");
 				if(required.startsWith("fa fa-plus")) required = true;
 				else if(required.startsWith("fa fa-check")) required = false;
-				else return;
+				else continue;
 
-				var name = $(this).attr("name");
+				var name = $(attribute).attr("name");
 				if(name == "(all properties)") {
 					name = "?prop";
 
@@ -208,7 +213,7 @@ Template.AddAttribute.events({
 					await vq_obj.addField(name,null,required,false,false);
 				}
 			}
-		  });
+		  }
 		};
 		let value = $("#mySearch-attribute").val().toLowerCase();
 		let attributes = await getAttributes(value);
@@ -616,7 +621,8 @@ Template.AddNewAttribute.helpers({
 		return Template.AddNewAttribute.attributeConditionSelectionn.get();
 	},
 
-	field_obj: async function() {
+	//synchronous (Minimongo): an async helper is not rerun for the reads after its first await
+	field_obj: function() {
 		var data_in = Template.currentData();
 		if (!data_in) {
 			return;
@@ -629,11 +635,11 @@ Template.AddNewAttribute.helpers({
 		var compart_type_id = data_in["_id"];
 		let compart_id = Session.get("multFieldCompartmentId");
 		if(compart_id === null || typeof compart_id === "undefined") compart_id = Template.AddNewAttribute.attributeidEdit.get();
-		var compart = await Compartments.findOneAsync({_id: compart_id});
+		var compart = Compartments.findOne({_id: compart_id});
 
 		var fields = [];
 
-		var compart_type = await CompartmentTypes.findOneAsync({_id: compart_type_id});
+		var compart_type = CompartmentTypes.findOne({_id: compart_type_id});
 		if (!compart_type) {
 			return {fields: fields};
 		}

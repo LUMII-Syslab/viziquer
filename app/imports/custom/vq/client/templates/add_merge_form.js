@@ -166,16 +166,18 @@ Template.AddMergeValues.helpers({
 		return false;
 	},
 
-	className: async function() {
+	//synchronous (Minimongo): an async helper is not rerun for the reads after its first await, so a
+	//changed class name did not show
+	className: function() {
 		var act_elem = Session.get("activeElement");
-		var act_el = await Elements.findOneAsync({_id: act_elem}); //Check if element ID is valid
+		var act_el = Elements.findOne({_id: act_elem}); //Check if element ID is valid
 		if(typeof act_el !== 'undefined') {
-			var compart_type = await CompartmentTypes.findOneAsync({name: "Name", elementTypeId: act_el["elementTypeId"]});
+			var compart_type = CompartmentTypes.findOne({name: "Name", elementTypeId: act_el["elementTypeId"]});
 			if (!compart_type) {
 				return;
 			}
 
-			var compart = await Compartments.findOneAsync({compartmentTypeId: compart_type["_id"], elementId: act_elem});
+			var compart = Compartments.findOne({compartmentTypeId: compart_type["_id"], elementId: act_elem});
 			if(typeof compart !== 'undefined') return compart["input"];
 		}
 		return "";

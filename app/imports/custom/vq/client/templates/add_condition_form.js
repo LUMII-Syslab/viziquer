@@ -23,7 +23,8 @@ Interpreter.customMethods({
 
 
 Template.AddCondition.helpers({
-	field_obj: async function() {
+	//synchronous (Minimongo): an async helper is not rerun for the reads after its first await
+	field_obj: function() {
 		var data_in = Template.currentData();
 		if (!data_in) {
 			return;
@@ -33,11 +34,11 @@ Template.AddCondition.helpers({
 		//var compart_type_id = Session.get("multiRowCompartmentTypeId");
 
 		var compart_type_id = data_in["compartmentTypeId"];
-		var compart = await Compartments.findOneAsync({_id: Session.get("multFieldCompartmentId")});
+		var compart = Compartments.findOne({_id: Session.get("multFieldCompartmentId")});
 
 		var fields = [];
 
-		var compart_type = await CompartmentTypes.findOneAsync({_id: compart_type_id});
+		var compart_type = CompartmentTypes.findOne({_id: compart_type_id});
 		if (!compart_type) {
 			return {fields: fields};
 		}

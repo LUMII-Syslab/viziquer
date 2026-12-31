@@ -10,12 +10,14 @@ Template.panel.helpers({
     return Session.get("activePanelItem") === "structure";
   },
 
-  panel: async function () {
+  //synchronous: an async helper is not rerun for the reads after its first await (here the
+  //active panel item and the version, read after the admin check)
+  panel: function () {
     var project = Projects.findOne({ _id: Session.get("activeProject") });
     if (project) {
       var tool = Tools.findOne({ _id: project.toolId });
       if (tool) {
-        var is_admin = await is_system_admin(Session.get("userSystemId"));
+        var is_admin = is_system_admin(Session.get("userSystemId"));
         //icon: the classes of the item's Font Awesome icon
         var panel = [
           // {icon: "pencil", id: "feed", route: "project", isVisible: true},
@@ -82,13 +84,13 @@ Template.panel.helpers({
   },
 });
 
-async function no_project_panel() {
+function no_project_panel() {
   var panel = [
     {
       icon: "fa fa-wrench",
       id: "configurator",
       route: "configurator",
-      isVisible: await is_system_admin(Session.get("userSystemId")),
+      isVisible: is_system_admin(Session.get("userSystemId")),
     },
   ];
 
@@ -101,9 +103,9 @@ async function no_project_panel() {
   return panel;
 }
 
-async function is_system_admin(system_id) {
-  var user = await Users.findOneAsync({ systemId: system_id });
-  if (user && user.isSystemAdmin === true) {
-    return true;
-  }
+//the client has the user's Users document (navbar_user)
+function is_system_admin(system_id) {
+  if (!system_id) return false;
+  var user = Users.findOne({ systemId: system_id });
+  return Boolean(user && user.isSystemAdmin === true);
 }

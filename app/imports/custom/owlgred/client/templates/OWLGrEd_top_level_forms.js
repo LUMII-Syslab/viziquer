@@ -38,8 +38,9 @@ Template.OWLGRED_createProjectModal.helpers({
 	toolGroupName: function() {
 		return OWLGrEdToolGroupName;
 	},
-	tools: async function() {
-    var tools = await Tools.find({ isDeprecated: {$ne: true},}, {$sort: {name: 1}}).fetchAsync();
+	//synchronous (Minimongo), so the helper stays reactive
+	tools: function() {
+    var tools = Tools.find({ isDeprecated: {$ne: true},}, {$sort: {name: 1}}).fetch();
 
 		var result = {tools:[]};
 		var tool_id = "";

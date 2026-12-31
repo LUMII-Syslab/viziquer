@@ -59,8 +59,9 @@ Interpreter.customMethods({
 
 
 Template.VQ_DSS_custom_sparql.helpers({
-	language: async function(){
-		 var proj = await Projects.findOneAsync({_id: Session.get("activeProject")});
+	//synchronous (Minimongo), so the helper stays reactive
+	language: function(){
+		 var proj = Projects.findOne({_id: Session.get("activeProject")});
 		 if (proj) {
 			return proj.schemaDiagramDataLanguage;
 		 }

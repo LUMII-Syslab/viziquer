@@ -329,9 +329,11 @@ ImportAjooConfiguration.prototype = {
   //Elina modified, elem_type is list of BoxTypes or LineTypes from json
   //uses self.obj_type_map dictionary jsonIds to DB Ids
   //et.object.superTypeIds in json are replaced with corresponding element Ids in DB
-  importSuperTypes: function (elem_type) {
+  //waits for each update (they were started in _.each and not waited for, so the import could end
+  //before them and their errors were lost)
+  importSuperTypes: async function (elem_type) {
     const self = this;
-    _.each(elem_type, async function (et) {
+    for (const et of elem_type || []) {
       const super_types = _.map(
         et.object.superTypeIds,
         function (super_type_id) {
@@ -347,12 +349,12 @@ ImportAjooConfiguration.prototype = {
           { $set: { superTypeIds: super_types } },
         );
       }
-    });
+    }
   },
   
-  importSubTypes: function (elem_type) {
+  importSubTypes: async function (elem_type) {
     const self = this;
-    _.each(elem_type, async function (et) {
+    for (const et of elem_type || []) {
       const sub_types = _.map(
         et.object.subTypeIds,
         function (sub_type_id) {
@@ -368,7 +370,7 @@ ImportAjooConfiguration.prototype = {
           { $set: { subTypeIds: sub_types } },
         );
       }
-    });
+    }
   },
 
   importDiagrams: async function (diagrams) {
