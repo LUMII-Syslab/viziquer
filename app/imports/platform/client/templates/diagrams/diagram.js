@@ -693,8 +693,12 @@ Template.diagramEditor.onDestroyed(function () {
 
   Session.set("editorType", reset_variable());
 
-  //reseting editor's variable
-  Interpreter.ediotr = reset_variable();
+  //reseting editor's variable (the typo "ediotr" left the destroyed editor in Interpreter.editor
+  //after leaving the diagram page; only this page's own editor is cleared)
+  // Interpreter.ediotr = reset_variable();
+  if (Interpreter.editor === editor) {
+    Interpreter.editor = reset_variable();
+  }
 
   // rspack: Rspack bundles app files as strict-mode ES modules, so assigning an
   // undeclared name throws a ReferenceError. That aborted this onDestroyed
