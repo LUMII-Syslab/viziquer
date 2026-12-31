@@ -4,6 +4,7 @@ import {
   ToolVersions,
   Projects,
 } from "../../db/platform/collections.js";
+import { escape_regex } from "../../libs/platform/helpers.js";
 
 //checks whether user is allowed to access the project
 async function get_user_rights_to_access_project(list, user_system_id) {
@@ -125,7 +126,9 @@ async function is_version_not_published(list) {
 
 function build_user_search_query(text) {
   var search_entered = text.toLowerCase();
-  var search_items = search_entered.split(" ");
+  //the words are matched literally (escaped), not as regular expressions
+  // var search_items = search_entered.split(" ");
+  var search_items = search_entered.split(" ").map(escape_regex);
   var query = {};
   if (search_items.length === 0) return;
   else {
@@ -156,7 +159,12 @@ function build_user_search_query(text) {
           },
         ],
       };
-    } else query = reset_query();
+    }
+    //reset_query exists nowhere on the server (removed in 908d21f0), so a search of three or more
+    //words (or two with a double space) threw; like the client's copy (Utilities.resetQuery),
+    //the query now matches no user
+    // } else query = reset_query();
+    else query = { noQuery: -1 };
   }
 
   return query;

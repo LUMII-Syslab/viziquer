@@ -6,6 +6,7 @@ import {
   ProjectsGroups,
 } from "../../../../db/platform/collections.js";
 import { Utilities, reset_variable } from "../../js/utilities/utils.js";
+import { escape_regex } from "../../../../libs/platform/helpers.js";
 
 import "./users.html";
 import { joined_date } from "../../js/utilities/time_utilities.js";
@@ -381,7 +382,10 @@ function set_role(ev, role) {
 function build_user_search_query(search_entered) {
   if (!search_entered) return {};
 
-  var search_items = search_entered.split(" ");
+  //the words are matched literally (escaped): Minimongo builds a RegExp from them, so a "("
+  //typed in the filter threw
+  // var search_items = search_entered.split(" ");
+  var search_items = search_entered.split(" ").map(escape_regex);
   var query = {};
   if (search_items.length === 0) query = {};
   else {

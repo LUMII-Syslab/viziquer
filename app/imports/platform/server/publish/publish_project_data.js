@@ -21,7 +21,10 @@ import {
   ForumPostTags,
   DiagramLogs,
 } from "../../../db/platform/collections.js";
-import { get_configurator_tool_id } from "../../../libs/platform/helpers.js";
+import {
+  get_configurator_tool_id,
+  escape_regex,
+} from "../../../libs/platform/helpers.js";
 import {
   is_project_version_reader,
   is_project_member,
@@ -782,7 +785,9 @@ Meteor.publish("Searches", async function (list) {
   if (await is_project_member(this.userId, list)) {
     if (list.text && list.text !== "") {
       var query = {
-        phrase: { $regex: "^" + list.text.toLowerCase() },
+        //the typed text is matched literally (escaped), not as a regular expression
+        // phrase: { $regex: "^" + list.text.toLowerCase() },
+        phrase: { $regex: "^" + escape_regex(list.text.toLowerCase()) },
         type: list.type,
       };
       query["projects." + list.projectId] = { $exists: true };
@@ -795,7 +800,8 @@ Meteor.publish("Searches", async function (list) {
   } else if (this.userId) {
     if (list.text && list.text !== "") {
       query = {
-        phrase: { $regex: "^" + list.text.toLowerCase() },
+        // phrase: { $regex: "^" + list.text.toLowerCase() },
+        phrase: { $regex: "^" + escape_regex(list.text.toLowerCase()) },
         type: list.type,
         // lint fix: same as above.
         // userSystemId: system_id,
@@ -819,7 +825,9 @@ Meteor.publish("UserSearches", function (list) {
     if (list.text && list.text !== "") {
       var query = {};
       query["users." + system_id] = { $exists: true };
-      query.phrase = { $regex: "^" + list.text.toLowerCase() };
+      //the typed text is matched literally (escaped), not as a regular expression
+      // query.phrase = { $regex: "^" + list.text.toLowerCase() };
+      query.phrase = { $regex: "^" + escape_regex(list.text.toLowerCase()) };
       query.type = list.type;
 
       var user_count = {};
@@ -859,8 +867,10 @@ function limit_element_fields() {
   };
 }
 
+//the typed text is matched literally (escaped), not as a regular expression
 function make_regex_subsring(text) {
-  if (text) return ".*" + text.toLowerCase() + ".*";
+  // if (text) return ".*" + text.toLowerCase() + ".*";
+  if (text) return ".*" + escape_regex(text.toLowerCase()) + ".*";
 }
 
 function build_forum_project_users_query(list) {

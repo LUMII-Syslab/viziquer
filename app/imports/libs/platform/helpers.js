@@ -208,6 +208,10 @@ async function get_configurator_tool_id() {
   }
 }
 
+//escapes text typed by a user for use in a regular expression ($regex, RegExp), so that it is
+//matched literally: otherwise a "(" made the query fail, and a crafted pattern could make it slow
+const escape_regex = (text) => String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 function convert_assoc_array_to_array(assoc_array) {
   var array = [];
   for (var key in assoc_array) {
@@ -223,4 +227,5 @@ export {
   get_diagram_edit_state,
   get_configurator_tool_id,
   convert_assoc_array_to_array,
+  escape_regex,
 };

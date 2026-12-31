@@ -15,6 +15,7 @@ import {
   Users,
 } from "../../db/platform/collections.js";
 import { get_unknown_public_user_name } from "./_helpers.js";
+import { escape_regex } from "../../libs/platform/helpers.js";
 
 //Deleting a project, a version or a project's diagram removes what belongs to it in a few bulk
 //deletes, called from their before.remove hooks. Going through the hooks instead deleted each
@@ -25,8 +26,6 @@ import { get_unknown_public_user_name } from "./_helpers.js";
 //it is still there and can be deleted again (MongoDB without a replica set has no transactions).
 //The element hooks' changes to element and diagram types concern only the configurator's diagrams,
 //which belong to no project and still go through the hooks.
-
-const escape_regex = (text) => String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 async function ids(collection, selector) {
   const docs = await collection.find(selector, { fields: { _id: 1 } }).fetchAsync();
