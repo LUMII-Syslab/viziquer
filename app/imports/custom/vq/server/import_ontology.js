@@ -1,5 +1,6 @@
 import { DiagramTypes, ElementTypes, CompartmentTypes, Projects, Diagrams, Elements, Compartments } from '../../../db/platform/collections.js'
 import { is_project_version_admin } from '../../../libs/platform/user_rights.js'
+import { is_public_diagram } from '../../../platform/server/_helpers.js'
 
 
 
@@ -361,12 +362,27 @@ Meteor.methods({
 		*/
 	},
 	addClassCompartments: async function (list, item) {
+		await check_element_rights(list);
 		await add_class_compartments(list, item);
 	},
 	addOneCompartmentFromList: async function (list, compartmentName, value_list, pref, cut_info) {
+		await check_element_rights(list);
 		await add_one_compartment_from_list(list, compartmentName, value_list, pref, cut_info);
 	},
 });
+
+//the same rights as insertElement, and the element must be in the given diagram and project
+//(these two methods had no check, so anyone could add compartments to any element)
+async function check_element_rights(list) {
+	const ids = {projectId: list?.projectId, versionId: list?.versionId, diagramId: list?.diagram_id};
+	const has_rights = await is_project_version_admin(Meteor.userId(), ids) || await is_public_diagram(ids);
+	const element = has_rights && typeof list.element_id === "string" && await Elements.findOneAsync(
+		{_id: list.element_id, diagramId: ids.diagramId, projectId: ids.projectId, versionId: ids.versionId},
+		{fields: {_id: 1}});
+	if (!element) {
+		throw new Meteor.Error('access-denied', 'No rights to change this element');
+	}
+}
 
 async function add_class_compartments(list, item) {
 	let compartments = item.compartments;
