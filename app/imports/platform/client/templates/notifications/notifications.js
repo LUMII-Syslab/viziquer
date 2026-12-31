@@ -1,4 +1,5 @@
 import { Template } from "meteor/templating";
+import { FlowRouter } from "meteor/ostrio:flow-router-extra";
 
 import { Utilities } from "../../js/utilities/utils.js";
 import {
@@ -122,8 +123,10 @@ function accept_invitation(e) {
         userSystemId: Session.get("userSystemId"),
       });
 
+      //Router is Iron Router's, which the app no longer has (a ReferenceError after accepting)
       if (proj_user)
-        Router.go("diagrams", {
+        // Router.go("diagrams", {
+        FlowRouter.go("diagrams", {
           projectId: proj_id,
           versionId: proj_user.versionId,
         });

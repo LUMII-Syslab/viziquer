@@ -788,6 +788,10 @@ function update_compartment_from_sub_fields(parent, elem_id) {
   var input = res;
   var value = input;
 
+  //no style change: 09bd587e ("Fixed compartments update bug") removed this declaration, so
+  //leaving a sub-field threw "compart_style is not defined"
+  var compart_style, elem_style;
+
   Dialog.updateCompartmentValue(
     compart_type,
     elem_id,

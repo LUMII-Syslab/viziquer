@@ -479,6 +479,11 @@ APentagon.prototype.compartmentArea = function () {
   var box = this;
   var shape = box.shapes[0];
 
+  //width and height were not declared (a ReferenceError): the box size, as in the triangle
+  var size = box.getSize();
+  var width = size.width;
+  var height = size.height;
+
   var radius = shape.radius();
   var sides = shape.sides();
 
@@ -496,7 +501,9 @@ APentagon.prototype.compartmentArea = function () {
   return { x1: x1, x2: x2, y1: y1, y2: y2 };
 };
 
-APentagon.prototype.side = function (radisu) {
+//the parameter was misspelt "radisu", so radius was undeclared (a ReferenceError)
+// APentagon.prototype.side = function (radisu) {
+APentagon.prototype.side = function (radius) {
   return (
     (radius * Math.sin((72 * Math.PI) / 180)) / Math.sin((54 * Math.PI) / 180)
   );
@@ -554,6 +561,9 @@ AHexagon.prototype.toSVG = function (x, y, width, height) {
 AHexagon.prototype.compartmentArea = function () {
   var box = this;
   var shape = box.shapes[0];
+
+  //height was not declared (a ReferenceError): the box height, as in the triangle
+  var height = box.getSize().height;
 
   var radius = shape.radius();
 

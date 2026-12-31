@@ -267,7 +267,7 @@
 	"password_button_msg_PasswordChanged": "Password changed.",
 
 	"delete_confirm_msg_ConfirmDeleteDiagram": "Are you sure you want to delete the diagram?",
-	"delete_confirm_msg_ConfirmDeleteDiagramType": "Are you sure you want to delete the tool and all its projects?",
+	"delete_confirm_msg_ConfirmDeleteToolType": "Are you sure you want to delete the tool and all its projects?",
 	"delete_confirm_msg_ConfirmDeleteDocument": "Are you sure you want to delete the document?",
 
 	"structure": "Projects",
