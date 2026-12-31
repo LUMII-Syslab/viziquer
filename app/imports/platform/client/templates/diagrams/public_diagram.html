@@ -27,7 +27,9 @@
 
     {{> publicDiagramRibbon}}
 
-    {{> ontologySettings}}
+    {{!-- ontologySettings was removed in b086823a ("Cleanup"), so this page failed to render and
+          showed only "Loading"; VQontologySettings is the dialog the other pages use --}}
+    {{> VQontologySettings}}
 
     <div style="display:{{plain.showPlain}}">{{> noDiagramTemplate}}</div>
 

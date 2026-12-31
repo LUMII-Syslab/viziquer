@@ -46,8 +46,11 @@ Template.publicDiagramTemplate.onRendered(function () {
 });
 
 Template.publicDiagramTemplate.helpers({
+  //the template subscribes itself (onCreated): FlowRouter.subsReady knows only the subscriptions
+  //a route registers, so the page stayed on "Loading" (the diagram page had this change already)
   isReady: function () {
-    return FlowRouter.subsReady("Diagram_Palette_ElementType");
+    // return FlowRouter.subsReady("Diagram_Palette_ElementType");
+    return Template.instance().subscriptionsReady();
   },
 
   plain: function () {
@@ -127,7 +130,9 @@ Template.publicDiagramTemplate.events({
   },
 
   "click #settings": function (e, templ) {
-    $("#ontology-settings-form").modal("show");
+    //the dialog of VQontologySettings (ontologySettings and its #ontology-settings-form are gone)
+    // $("#ontology-settings-form").modal("show");
+    $("#VQontology-settings-form").modal("show");
   },
 
   "click #download-project": function (e) {

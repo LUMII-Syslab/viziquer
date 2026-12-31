@@ -7,8 +7,11 @@ var Size = function (editor) {
   size.state = { width: stage.width(), height: stage.height() };
 
   //the size of the whole diagram area in stage pixels (zoom included). The scene container
-  //scrolls over it. Like the stage size before (see initViewport), it only grows.
+  //scrolls over it, and the exports draw it. It grows while elements are moved or resized, and
+  //recomputeStageBorders sets it to what the diagram needs (see fitExtent).
   size.extent = { width: stage.width(), height: stage.height() };
+  //it is never smaller than the editor at the start
+  size.minExtent = { width: size.extent.width, height: size.extent.height };
 
   size.initViewport();
 };
@@ -70,6 +73,16 @@ Size.prototype = {
     return { x: stage.x() + size.scrollX, y: stage.y() + size.scrollY };
   },
 
+  //sets that offset (zooming out uses it to keep the diagram where it is, see zoomTo in
+  //zooming.js); the scroll position stays
+  setStageOffset: function (x, y) {
+    var size = this;
+    var stage = size.editor.getStage();
+    size.editor.culling.viewportChange(function () {
+      stage.position({ x: x - size.scrollX, y: y - size.scrollY });
+    });
+  },
+
   updateViewport: function () {
     var size = this;
     var stage = size.editor.getStage();
@@ -110,21 +123,28 @@ Size.prototype = {
   },
 
   //Konva draws the nodes again for an export, so the whole diagram can be exported from the
-  //small stage: fn(stage, width, height) is called with the stage placed where the old full-size
-  //stage was, and the size of the whole diagram area. Pass the width and height to the export.
+  //small stage: fn(stage, width, height) is called with the stage placed at the diagram's origin,
+  //and the size of the whole diagram area. Pass the width and height to the export.
   withFullStage: function (fn) {
     var size = this;
     var stage = size.editor.getStage();
 
     var culling = size.editor.culling;
 
+    //from the diagram's origin, without the stage offset that zooming out (or panning) leaves:
+    //it would be an empty margin in the image
+    var offset = size.getStageOffset();
     var position = stage.position();
     culling.viewportChange(function () {
-      stage.position(size.getStageOffset());
+      stage.position({ x: 0, y: 0 });
     });
 
     try {
-      return fn(stage, size.extent.width, size.extent.height);
+      return fn(
+        stage,
+        Math.max(size.extent.width - Math.round(offset.x), 1),
+        Math.max(size.extent.height - Math.round(offset.y), 1),
+      );
     } finally {
       culling.viewportChange(function () {
         stage.position(position);
@@ -151,11 +171,45 @@ Size.prototype = {
     //size.resizeStage((max_point.x + max_point.minX) * zoom.x, (max_point.y + max_point.minY) * zoom.y);
     //size.resizeStage((max_point.x) * zoom.x, (max_point.y) * zoom.y);
 
-    var stage_offset = size.getStageOffset();
-    size.resizeStage(
-      Math.round(max_point.x * zoom.x + stage_offset.x),
-      Math.round(max_point.y * zoom.y + stage_offset.y),
+    //what the diagram needs: its elements and the margin that resizeStage adds when it grows
+    //(fitExtent adds the stage offset, which zooming changes)
+    size.contentExtent = {
+      width: Math.round(max_point.x * zoom.x) + 200,
+      height: Math.round(max_point.y * zoom.y) + 200,
+    };
+    size.fitExtent();
+  },
+
+  //Sets the diagram area to what the diagram needs, so that it also shrinks (before, it only grew:
+  //after zooming in and out, the scroll bars and the exports kept the empty space). Never smaller
+  //than the editor at the start, nor than the part scrolled to, so that the view does not jump.
+  fitExtent: function () {
+    var size = this;
+    var editor = size.editor;
+    var container = size.container;
+    var content = size.contentExtent;
+    if (!content) return;
+    var offset = size.getStageOffset();
+
+    var width = Math.max(
+      content.width + Math.round(offset.x),
+      size.minExtent.width,
+      container.scrollLeft + container.clientWidth,
     );
+    var height = Math.max(
+      content.height + Math.round(offset.y),
+      size.minExtent.height,
+      container.scrollTop + container.clientHeight,
+    );
+    if (width === size.extent.width && height === size.extent.height) return;
+
+    size.extent = { width: width, height: height };
+    size.updateSpacer();
+
+    if (editor.grid && editor.grid.isGridEnabled) {
+      editor.removeGrid();
+      editor.showGrid();
+    }
   },
 
   computeActualSize: function (elements) {
@@ -238,6 +292,8 @@ Size.prototype = {
     editor.stage.position({ x: -size.scrollX, y: -size.scrollY });
 
     size.extent = { width: editor.width, height: editor.height };
+    size.minExtent = { width: editor.width, height: editor.height };
+    size.contentExtent = undefined;
     size.updateSpacer();
   },
 };

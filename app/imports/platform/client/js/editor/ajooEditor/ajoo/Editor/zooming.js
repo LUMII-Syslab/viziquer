@@ -18,11 +18,18 @@ var Zoom = function (editor) {
   zoom.y = 1;
   zoom.step = 0.1;
 
+  //Zooming out goes to 0.3, and further for a diagram that does not fit into the editor there:
+  //to half the zoom that fits it, but not below 0.02 (see getMin). Zooming in goes to 4: the
+  //stage covers only the visible part (Editor/size.js), so a larger zoom costs no memory.
+  //(The limits were 0.3 and 2.5.)
   zoom.min = 0.3;
-  zoom.max = 2.5;
+  zoom.lowest = 0.02;
+  zoom.max = 4;
 };
 
 Zoom.prototype = {
+  //one step in or out, around the middle of the visible part (it zoomed around the diagram's top
+  //left corner, so zooming out moved the content there)
   zoomIn: function () {
     var zoom = this;
     zoom.zooming(1);
@@ -31,6 +38,31 @@ Zoom.prototype = {
   zoomOut: function () {
     var zoom = this;
     zoom.zooming(-1);
+  },
+
+  //the smallest zoom: zoom.min, or half the zoom at which the whole diagram fits, if smaller
+  getMin: function () {
+    var zoom = this;
+    var container = zoom.editor.size.container;
+
+    var bounds = zoom.getDiagramBounds();
+    if (!bounds || !container.clientWidth || !container.clientHeight) return zoom.min;
+
+    var fit = Math.min(
+      container.clientWidth / Math.max(bounds.x2 - bounds.x1, 1),
+      container.clientHeight / Math.max(bounds.y2 - bounds.y1, 1),
+    );
+    return Math.max(Math.min(zoom.min, Math.floor((fit / 2) * 100) / 100), zoom.lowest);
+  },
+
+  //the middle of the visible part, in client coordinates (as in a mouse event)
+  getViewCenter: function () {
+    var container = this.editor.size.container;
+    var rect = container.getBoundingClientRect();
+    return {
+      x: rect.left + container.clientLeft + container.clientWidth / 2,
+      y: rect.top + container.clientTop + container.clientHeight / 2,
+    };
   },
 
   //zooms so that the whole diagram fits into the visible part of the editor, and scrolls to the
@@ -62,14 +94,18 @@ Zoom.prototype = {
 
     //rounded down to 2 decimals, and kept in the allowed range (scale ignores values outside it)
     new_zoom = Math.floor(new_zoom * 100) / 100;
-    new_zoom = Math.min(Math.max(new_zoom, zoom.min), zoom.max);
+    new_zoom = Math.min(Math.max(new_zoom, zoom.getMin()), zoom.max);
 
     zoom.scale(new_zoom, new_zoom);
 
-    //the diagram's top left corner in the scrolled area (see Editor/size.js)
-    var offset = size.getStageOffset();
-    container.scrollLeft = Math.max(Math.round(offset.x + bounds.x1 * new_zoom - padding), 0);
-    container.scrollTop = Math.max(Math.round(offset.y + bounds.y1 * new_zoom - padding), 0);
+    //the diagram's top left corner in the scrolled area (see Editor/size.js), with no stage offset
+    //(a zoom out can have left one, see zoomTo)
+    size.setStageOffset(0, 0);
+    container.scrollLeft = Math.max(Math.round(bounds.x1 * new_zoom - padding), 0);
+    container.scrollTop = Math.max(Math.round(bounds.y1 * new_zoom - padding), 0);
+
+    //scale kept the area for the old scroll position: now only what the new one needs
+    size.fitExtent();
 
     //moves the stage at once, without waiting for the scroll event
     size.updateViewport();
@@ -107,22 +143,29 @@ Zoom.prototype = {
     return bounds;
   },
 
+  //1:1, around the middle of the visible part
   zoomTo100: function () {
     var zoom = this;
-    zoom.scale(1, 1);
+    var center = zoom.getViewCenter();
+    zoom.zoomTo(1, center.x, center.y);
   },
 
-  //multiplies the zoom by the factor (kept in the allowed range) and scrolls so that the diagram
-  //point at the mouse position (client_x, client_y), as in a mouse event, stays under the mouse.
-  //Near the diagram's left or top edge the point can move, as the scene does not scroll beyond it.
+  //multiplies the zoom by the factor (the mouse wheel), see zoomTo
   zoomAt: function (factor, client_x, client_y) {
+    var zoom = this;
+    zoom.zoomTo(zoom.x * factor, client_x, client_y);
+  },
+
+  //sets the zoom (kept in the allowed range) so that the diagram point at the position
+  //(client_x, client_y), as in a mouse event, stays where it is
+  zoomTo: function (new_zoom, client_x, client_y) {
     var zoom = this;
     var editor = zoom.editor;
     var size = editor.size;
     var container = size.container;
 
     var old_zoom = zoom.x;
-    var new_zoom = Math.min(Math.max(old_zoom * factor, zoom.min), zoom.max);
+    new_zoom = Math.min(Math.max(new_zoom, zoom.getMin()), zoom.max);
     if (new_zoom === old_zoom) return;
 
     //the mouse position in the visible part of the scene
@@ -159,18 +202,29 @@ Zoom.prototype = {
       zoom.scale(new_zoom, new_zoom);
     });
 
-    var scroll_x = offset.x + point_x * new_zoom - mouse_x;
-    var scroll_y = offset.y + point_y * new_zoom - mouse_y;
+    //where the diagram's origin has to be in the visible part to keep the point in place. The
+    //scroll position can't go below 0: when the origin has to be inside the visible part (zoomed
+    //out further than the part of the diagram left of or above the point), the stage offset puts
+    //it there. Before, the scroll position stopped at 0 and the content slid to the top left.
+    var origin_x = mouse_x - point_x * new_zoom;
+    var origin_y = mouse_y - point_y * new_zoom;
+    var scroll_x = Math.max(-origin_x, 0);
+    var scroll_y = Math.max(-origin_y, 0);
 
     //the diagram area grows if it is too small to scroll there (and redraws the grid then)
     size.resizeStage(scroll_x + container.clientWidth, scroll_y + container.clientHeight);
 
-    container.scrollLeft = Math.max(Math.round(scroll_x), 0);
-    container.scrollTop = Math.max(Math.round(scroll_y), 0);
+    size.setStageOffset(Math.round(Math.max(origin_x, 0)), Math.round(Math.max(origin_y, 0)));
+    container.scrollLeft = Math.round(scroll_x);
+    container.scrollTop = Math.round(scroll_y);
+
+    //scale kept the area for the old scroll position: now only what the new one needs
+    size.fitExtent();
 
     //moves the stage at once, without waiting for the scroll event
     size.updateViewport();
 
+    var new_offset = size.getStageOffset();
     zoom.lastWheelPoint = {
       x: point_x,
       y: point_y,
@@ -178,8 +232,8 @@ Zoom.prototype = {
       mouseY: mouse_y,
       scrollX: size.scrollX,
       scrollY: size.scrollY,
-      offsetX: offset.x,
-      offsetY: offset.y,
+      offsetX: new_offset.x,
+      offsetY: new_offset.y,
       zoom: zoom.x,
     };
   },
@@ -246,18 +300,19 @@ Zoom.prototype = {
 
   zooming: function (zoom_direction, step) {
     var zoom = this;
-    var editor = zoom.editor;
 
     var zoom_x = zoom.x;
-    var zoom_y = zoom.y;
 
     var zoom_step = zoom.step;
     if (step) zoom_step = step;
 
-    var new_x = zoom_x + zoom_step * zoom_direction;
-    var new_y = zoom_y + zoom_step * zoom_direction;
+    //rounded to 2 decimals: adding 0.1 drifts (fifteen steps from 1 give 2.5000000000000013),
+    //so scale refused the last step and zoom-in stopped below the limit. zoomTo keeps it in the
+    //allowed range, so that a zoom between the steps (after the mouse wheel) reaches the limit.
+    var new_x = Math.round((zoom_x + zoom_step * zoom_direction) * 100) / 100;
 
-    zoom.scale(new_x, new_y);
+    var center = zoom.getViewCenter();
+    zoom.zoomTo(new_x, center.x, center.y);
   },
 
   scale: function (new_x, new_y, is_refresh_not_needed) {
@@ -268,9 +323,10 @@ Zoom.prototype = {
 
     if (!new_y) new_y = zoom.y;
 
+    var min = zoom.getMin();
     if (new_x > zoom.max || new_y > zoom.max) {
       return;
-    } else if (new_x < zoom.min || new_y < zoom.min) {
+    } else if (new_x < min || new_y < min) {
       return;
     }
 

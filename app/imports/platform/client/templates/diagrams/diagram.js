@@ -560,10 +560,12 @@ Template.diagramEditor.onCreated(function () {
 Template.diagramEditor.onRendered(function () {
   Session.set("editingDialog", reset_variable());
 
-  //a hack to register keydowns for the editor
-  $("body").on("keydown", function (e) {
+  //a hack to register keydowns for the editor (onDestroyed removes this handler only: it removed
+  //every keydown handler of the body, also the one of a diagram opened right after this one)
+  this.keydownHandler = function (e) {
     Interpreter.processKeyDown(e);
-  });
+  };
+  $("body").on("keydown", this.keydownHandler);
 
   $(".padding-md").on("mousemove", function (e) {
     if (is_mouse_down) {
@@ -582,6 +584,8 @@ Template.diagramEditor.onRendered(function () {
     console.error("Error: no editor");
     return;
   }
+  //onDestroyed frees this editor: Interpreter.editor can be the next diagram's by then
+  this.editor = editor;
 
   var editor_type = Interpreter.getEditorType();
 
@@ -619,7 +623,7 @@ Template.diagramEditor.onDestroyed(function () {
   //false when the route went straight to another diagram, which has set the session already
   var is_leaving_diagram = Session.get("activeDiagram") === this.diagramId;
 
-  var editor = Interpreter.editor;
+  var editor = this.editor || Interpreter.editor;
 
   if (this.editMode) {
     var edit_mode = this.editMode.get();
@@ -648,7 +652,7 @@ Template.diagramEditor.onDestroyed(function () {
 
     //if the diagram was in edit mode, then refreshing the diagram image
     if (Session.get("edited")) {
-      canvas_to_image(list);
+      canvas_to_image(list, undefined, editor);
     }
 
     //if the diagram can be edited by the user
@@ -661,7 +665,7 @@ Template.diagramEditor.onDestroyed(function () {
       }
     }
 
-    editor.stage.destroy();
+    editor.destroy();
   } else if (is_zoom_chart_editor(editor_type)) {
     elem_handle = this.elementHandle.get();
     elem_handle.stop();
@@ -680,8 +684,8 @@ Template.diagramEditor.onDestroyed(function () {
 
   update_seen_count(list);
 
-  //unbinds keydown of body
-  $("body").unbind("keydown");
+  //unbinds this editor's keydown of the body
+  $("body").off("keydown", this.keydownHandler);
 
   if (!is_leaving_diagram) {
     return;
@@ -858,8 +862,8 @@ function remove_sections_sortable() {
   $("#sections").sortable("destroy");
 }
 
-function canvas_to_image(list_in, quality) {
-  var editor = Interpreter.editor;
+function canvas_to_image(list_in, quality, editor_in) {
+  var editor = editor_in || Interpreter.editor;
   var stage = editor.stage;
   if (!stage) {
     return;

@@ -175,6 +175,15 @@ var AjooEditor = function (settings) {
 };
 
 AjooEditor.prototype = {
+  //frees the editor when its page goes: both stages (each Konva stage stays in Konva.stages, with
+  //all its shapes, until it is destroyed; only the scene's stage was) and the size observer
+  destroy: function () {
+    var editor = this;
+    if (editor.size && editor.size.resizeObserver) editor.size.resizeObserver.disconnect();
+    if (editor.paletteStage) editor.paletteStage.destroy();
+    if (editor.stage) editor.stage.destroy();
+  },
+
   //helpers
   getStage: function () {
     var editor = this;
