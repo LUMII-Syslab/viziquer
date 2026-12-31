@@ -117,8 +117,19 @@ Versions.after.insert(async function (user_id, doc) {
     if (!user_settings.documentsSelectedGroup)
       user_settings.documentsSelectedGroup = "none";
 
-    var new_user_diagram_id =
-      await UserVersionSettings.insertAsync(user_settings);
+    //one settings doc per user: the creator already has one in the new version (the membership
+    //hook made it when they were moved there), which the copy replaces
+    for (const key of Object.keys(user_settings)) {
+      if (user_settings[key] === undefined) delete user_settings[key];
+    }
+    await UserVersionSettings.upsertAsync(
+      {
+        projectId: project_id,
+        versionId: new_version_id,
+        userSystemId: user_settings.userSystemId,
+      },
+      { $set: user_settings },
+    );
   }
 
   var element_list = {};
@@ -224,7 +235,8 @@ Versions.after.remove(async function (user_id, doc) {
       { $set: { versionId: last_version_id } },
       { multi: true },
     );
-    //and whoever had it as the active version (the membership hook moves only the one deleting)
+    //the membership hook moves the members' active version too; this catches anyone else who
+    //still has the removed version as their active version
     await Users.updateAsync(
       { activeProject: project_id, activeVersion: new_version_id },
       { $set: { activeVersion: last_version_id } },

@@ -91,21 +91,20 @@ ProjectsUsers.hookOptions.after.insert = { fetchPrevious: false };
 
 ProjectsUsers.after.update(
   async function (user_id, doc, fieldNames, modifier, options) {
-    //if not changing the role, then no notifications are sent
     if (!doc || !modifier.$set) return false;
 
     var proj_id = doc.projectId;
     var version_id = doc.versionId;
     var target_user = doc.userSystemId;
 
-    if (modifier.$set.role) {
+    //only a role that really changes changes the rights and is notified (setting the same role
+    //returned here and skipped a version change made with it)
+    var prev_role = this.previous ? this.previous.role : undefined;
+    var role_changed =
+      Boolean(modifier.$set.role) && modifier.$set.role !== prev_role;
+
+    if (role_changed) {
       var role = modifier.$set.role;
-
-      var old_doc = this.previous;
-      var prev_role;
-      if (old_doc) prev_role = old_doc.role;
-
-      if (prev_role === role) return;
 
       var proj_versions = Versions.find({ projectId: proj_id });
 
@@ -160,16 +159,18 @@ ProjectsUsers.after.update(
       await Roles.addUsersToRolesAsync(target_user, roles);
     }
 
+    //the member gets settings in the version, and it becomes their active version if this is their
+    //active project (both went to whoever made the change, e.g. the admin moving members)
     if (modifier.$set.versionId) {
       version_id = modifier.$set.versionId;
       var settings_id = await UserVersionSettings.findOneAsync({
-        userSystemId: user_id,
+        userSystemId: target_user,
         projectId: proj_id,
         versionId: version_id,
       });
       if (!settings_id) {
         settings_id = await UserVersionSettings.insertAsync({
-          userSystemId: user_id,
+          userSystemId: target_user,
           versionId: version_id,
           projectId: proj_id,
           view: "Default",
@@ -183,13 +184,14 @@ ProjectsUsers.after.update(
       }
 
       await Users.updateAsync(
-        { systemId: user_id, activeProject: proj_id },
+        { systemId: target_user, activeProject: proj_id },
         { $set: { activeVersion: version_id } },
       );
     }
 
-    //prevent sending notifications to the user himself
-    if (doc && doc.userSystemId === user_id) return false;
+    //only a role change is notified (a version change sent "role changed" too), and not to the
+    //user who made it
+    if (!role_changed || target_user === user_id) return false;
 
     role = doc.role;
     var date = new Date();

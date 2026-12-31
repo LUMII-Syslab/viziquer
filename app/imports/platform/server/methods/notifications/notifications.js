@@ -8,7 +8,6 @@ import {
   Notifications,
   ProjectsUsers,
   Users,
-  UserVersionSettings,
   Versions,
 } from "../../../../db/platform/collections.js";
 import { user_not_logged_in } from "../../_helpers.js";
@@ -86,19 +85,8 @@ Notifications.after.update(
           { $set: { activeProject: proj_id, activeVersion: active_version } },
         );
 
-        //adding the doc that stores some user stuff
-        await UserVersionSettings.insertAsync({
-          userSystemId: user_id,
-          versionId: active_version,
-          projectId: proj_id,
-          view: "Default",
-          consistencyCheck: false,
-          collapsedDiagrams: [],
-          diagramsSortBy: "alphabetTopDown",
-          diagramsSelectedGroup: "none",
-          documentsSortBy: "alphabetTopDown",
-          documentsSelectedGroup: "none",
-        });
+        //the user's settings in the version come from the membership hook, which makes them when
+        //the version is set (adding them here too gave every new member two)
       }
 
       //setting the active project without active version (there is no version for this user yet)
