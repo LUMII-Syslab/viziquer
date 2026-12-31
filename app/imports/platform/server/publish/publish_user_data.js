@@ -18,10 +18,11 @@ import {
   build_user_search_query,
 } from "../_global_functions.js";
 
-//This is for roles package
-Meteor.publish(null, function () {
-  return Meteor.roles.find({});
-});
+//No roles are published. The rights checks run on the server; the client uses neither the roles
+//nor the role assignments (its is_system_admin reads the Users document). This used to publish
+//every role to every visitor (thousands on a teaching server, one set per project and version,
+//their names holding the project and version ids), and the server kept a copy of them for each
+//connection. If client code ever needs roles, publish only the current user's role assignments.
 
 Meteor.publish("LoginUser", function (list) {
   var user_id = this.userId;
