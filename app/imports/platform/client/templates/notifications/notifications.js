@@ -167,14 +167,25 @@ function process_notifications(notifications_cursor) {
 
     var sender = Users.findOne({ systemId: notification.createdBy });
     if (sender) {
-      notification.sendedBy = sender.name + " " + sender.surname;
+      notification.sendedBy = escape_html(sender.name + " " + sender.surname);
     }
 
     var project = Projects.findOne({ _id: notification.projectId });
     if (project) {
-      notification.projectName = project.name;
+      notification.projectName = escape_html(project.name);
     }
 
     return notification;
   });
+}
+
+//the notification texts are HTML rendered with {{{ }}}, and universe:i18n inserts the parameters
+//as they are, so names typed by users must be escaped (otherwise they can inject script)
+function escape_html(text) {
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
