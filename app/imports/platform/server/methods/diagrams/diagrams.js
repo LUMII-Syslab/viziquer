@@ -18,10 +18,21 @@ import {
   Compartments,
 } from "../../../../db/platform/collections.js";
 import { generate_id } from "../../../../libs/platform/lib.js";
+import { remove_diagram_contents } from "../../remove_data.js";
 import { fetch, Headers } from "meteor/fetch";
 
-Diagrams.after.remove(async function (user_id, doc) {
+//A project diagram's contents go first, in bulk (see remove_data.js): if that fails, the diagram
+//is still there and can be deleted again
+Diagrams.before.remove(async function (user_id, doc) {
   if (!doc) return false;
+  if (doc.projectId) await remove_diagram_contents(doc._id);
+});
+Diagrams.hookOptions.before.remove = { fetchPrevious: false };
+
+//A configurator diagram's elements go one by one through their hooks, which also change the tool's
+//element types, and the diagram types it defines go too
+Diagrams.after.remove(async function (user_id, doc) {
+  if (!doc || doc.projectId) return false;
 
   await Elements.removeAsync({ diagramId: doc._id });
   await DiagramTypes.removeAsync({ diagramId: doc._id });

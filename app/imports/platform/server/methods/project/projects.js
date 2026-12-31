@@ -20,14 +20,11 @@ import {
   Diagrams,
   Elements,
   Compartments,
-  ElementsSections,
-  DiagramFiles,
-  ProjectsGroups,
-  Notifications,
   // Posts, ForumPosts,
 } from "../../../../db/platform/collections";
 // import { Schema } from '../../../../db/custom/vq/collections'
 import { get_unknown_public_user_name } from "../../_helpers.js";
+import { remove_project_data } from "../../remove_data.js";
 
 //creating a new project version and adds the project creator to the project
 Projects.after.insert(async function (user_id, doc) {
@@ -94,72 +91,13 @@ Projects.after.insert(async function (user_id, doc) {
 });
 Projects.hookOptions.after.insert = { fetchPrevious: false };
 
-//Deleting a project deletes everything in it first: if that fails midway, the project is still
-//there and can be deleted again (MongoDB without a replica set has no transactions).
+//Deleting a project deletes everything in it first, in bulk (see remove_data.js)
 Projects.before.remove(async function (user_id, doc) {
   if (!doc) return false;
 
   await remove_project_data(doc._id, user_id || get_unknown_public_user_name());
 });
 Projects.hookOptions.before.remove = { fetchPrevious: false };
-
-//The project's data goes in a few bulk deletes. Removing the versions through their hooks deleted
-//each version's diagrams, each diagram's elements and each element's compartments and lines one
-//document at a time, a few queries per element, so a large project took long and an error or a
-//restart midway left the rest behind. `.direct` skips those per-document hooks; Meteor's observers
-//still see the deletes. The hooks' other work is done here for the whole project: removing its
-//roles (the reader roles used to stay), its notifications and the members' active project, and
-//telling the other members. The hooks' changes to element and diagram types concern only the
-//configurator's diagrams, which belong to no project.
-async function remove_project_data(proj_id, user_id) {
-  const by_project = { projectId: proj_id };
-  const diagram_ids = (
-    await Diagrams.find(by_project, { fields: { _id: 1 } }).fetchAsync()
-  ).map((diagram) => diagram._id);
-  const members = await ProjectsUsers.find(by_project, {
-    fields: { userSystemId: 1 },
-  }).fetchAsync();
-
-  //contents first, so that whatever a failure leaves still belongs to something
-  await Compartments.direct.removeAsync({
-    $or: [by_project, { diagramId: { $in: diagram_ids } }],
-  });
-  await Elements.direct.removeAsync({ diagramId: { $in: diagram_ids } });
-  await ElementsSections.direct.removeAsync(by_project);
-  await DiagramFiles.direct.removeAsync(by_project);
-  await Diagrams.direct.removeAsync(by_project);
-  await UserVersionSettings.direct.removeAsync(by_project);
-  await ProjectsGroups.direct.removeAsync(by_project);
-  await Versions.direct.removeAsync(by_project);
-  await ProjectsUsers.direct.removeAsync(by_project);
-
-  //p_<project>, p_admin_<project> and p_<role>_<project>_<version>, with their assignments
-  const id = proj_id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const roles = await Meteor.roles
-    .find({ _id: { $regex: `^p_([A-Za-z]+_)?${id}(_|$)` } }, { fields: { _id: 1 } })
-    .fetchAsync();
-  for (const role of roles) await Roles.deleteRoleAsync(role._id);
-
-  await Notifications.removeAsync({ projectId: proj_id, status: { $ne: "rejected" } });
-  await Users.updateAsync(
-    { activeProject: proj_id },
-    { $set: { activeProject: "no-project" } },
-    { multi: true },
-  );
-  for (const member of members) {
-    const receiver = member.userSystemId;
-    if (receiver === user_id || receiver === get_unknown_public_user_name()) continue;
-    await Notifications.insertAsync({
-      createdBy: user_id,
-      receiver,
-      createdAt: new Date(),
-      type: "Removed",
-      status: "new",
-      projectId: proj_id,
-      data: {},
-    });
-  }
-}
 
 Meteor.methods({
   insertProject: async function (list) {

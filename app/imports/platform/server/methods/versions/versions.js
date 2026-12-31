@@ -19,6 +19,7 @@ import {
   Notifications,
 } from "../../../../db/platform/collections.js";
 import { send_email } from "../../../../libs/platform/lib.js";
+import { remove_version_data } from "../../remove_data.js";
 import { Users } from "../../../../db/platform/collections.js";
 
 Versions.before.insert(async function (user_id, doc) {
@@ -184,6 +185,16 @@ Versions.hookOptions.after.insert = { fetchPrevious: false };
 // });
 // Versions.hookOptions.after.update = {fetchPrevious: false};
 
+//A version's diagrams, settings and roles go first, in bulk (see remove_data.js): if that fails,
+//the version is still there and can be deleted again
+Versions.before.remove(async function (user_id, doc) {
+  if (!doc) return false;
+  if (doc.projectId) await remove_version_data(doc.projectId, doc._id);
+});
+Versions.hookOptions.before.remove = { fetchPrevious: false };
+
+//After the version is gone, its members move to the last published version. This must come after
+//the removal: a published version that is being removed (with its tool version) is no candidate.
 Versions.after.remove(async function (user_id, doc) {
   var new_version_id = doc._id;
   var project_id = doc.projectId;
@@ -206,27 +217,22 @@ Versions.after.remove(async function (user_id, doc) {
   if (last_version) last_version_id = last_version._id;
 
   //a transaction needed
-  if (last_version_id)
+  if (last_version_id) {
+    //all the members (without multi, only the first one moved)
     await ProjectsUsers.updateAsync(
       { projectId: project_id, versionId: new_version_id },
       { $set: { versionId: last_version_id } },
+      { multi: true },
     );
+    //and whoever had it as the active version (the membership hook moves only the one deleting)
+    await Users.updateAsync(
+      { activeProject: project_id, activeVersion: new_version_id },
+      { $set: { activeVersion: last_version_id } },
+      { multi: true },
+    );
+  }
 
   await send_notifications(user_id, notification);
-
-  //deleting diagrams, elements, compartments, ...
-  await Diagrams.removeAsync({
-    projectId: project_id,
-    versionId: new_version_id,
-  });
-
-  await UserVersionSettings.removeAsync({
-    projectId: project_id,
-    versionId: new_version_id,
-  });
-
-  //removing roles
-  await remove_from_admin_role(project_id, new_version_id, true);
 });
 Versions.hookOptions.after.remove = { fetchPrevious: false };
 
