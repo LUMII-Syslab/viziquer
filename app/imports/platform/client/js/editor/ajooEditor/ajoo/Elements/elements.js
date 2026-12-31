@@ -48,6 +48,9 @@ import {
   RectangleAndThreeFilledTriangles,
 } from "./Boxes/DrawingShapes/shapes3.js";
 
+//the swimlane shape (below) was used without this import, so a swimlane box threw a ReferenceError
+import { Swimlane } from "./Swimlane/render.js";
+
 import { Interpreter } from "../../../../../../../client/lib/interpreter.js";
 
 var AElements = function (editor, parent) {

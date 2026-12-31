@@ -32,7 +32,9 @@ SegmInfo.prototype.forward = function (boxId) {
   return rc;
 };
 SegmInfo.prototype.direction = function () {
-  var rc = (this.owner.dir + ind) & 1;
+  //ind was not declared: the segment's index, as this.ind in forward above (not called anywhere)
+  // var rc = (this.owner.dir + ind) & 1;
+  var rc = (this.owner.dir + this.ind) & 1;
   return rc;
 };
 SegmInfo.prototype.level = function () {

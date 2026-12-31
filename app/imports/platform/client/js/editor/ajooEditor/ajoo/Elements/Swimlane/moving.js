@@ -176,7 +176,9 @@ MovingSwimlane.prototype = {
     var shape_group = swimlane.presentation;
 
     //adjusting lines length
-    var lines_group = find_child(shape_group, line_group_name);
+    //find_child and set_cursor_style became editor methods (findChild, setCursorStyle) in 2023
+    // var lines_group = find_child(shape_group, line_group_name);
+    var lines_group = swimlane.editor.findChild(shape_group, line_group_name);
     _.each(lines_group.getChildren(), function (line) {
       var points = line.points();
       points[index] = new_points[index];

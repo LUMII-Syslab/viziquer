@@ -593,7 +593,10 @@ ANewLine.prototype = {
     var active_indicator, indicators;
 
     //selecting indicators
-    var indicator_group = find_child(start_element, "Indicators");
+    //find_child became an editor method (findChild) in 2023. is_point_in_area below is defined
+    //nowhere (it was commented out by 2023); this method is not called anywhere.
+    // var indicator_group = find_child(start_element, "Indicators");
+    var indicator_group = start_element_in.editor.findChild(start_element, "Indicators");
     if (indicator_group) {
       indicators = indicator_group.children;
 

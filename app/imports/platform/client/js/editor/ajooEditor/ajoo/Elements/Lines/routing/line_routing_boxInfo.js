@@ -340,7 +340,9 @@ BoxInfo.prototype.processPaths = function (paths) {
   var disconnected = {};
 
   for (var i = 0; i < paths.length; i++) {
-    disconnected[path[i]] = true;
+    //path was not declared (a typo for the parameter; processPaths is not called anywhere)
+    // disconnected[path[i]] = true;
+    disconnected[paths[i]] = true;
   }
 
   printText("\t\t\t\tprocessPaths end ");
@@ -444,14 +446,19 @@ BoxInfo.prototype.processDisconnectedPathsNew = function (pathList) {
   var isDisconnectedPath = {};
   for (let j = 0; j < pathList.length; j++) {
     let path = pathList[j];
-    let side = path.side(boxId);
+    //boxId was not declared: this box's id, as path.side(self.id) elsewhere (this method is not
+    //called anywhere)
+    // let side = path.side(boxId);
+    let side = path.side(this.id);
     isDisconnectedPath[path] = true;
     if (boxPathSide[side] === undefined) boxPathSide[side] = [[path], []];
     else boxPathSide[side][0].push(path);
   }
   for (let i = 0; i < this.paths.length; i++) {
     let path = this.paths[i];
-    let side = path.side(this, id);
+    //a comma for the dot ("this, id")
+    // let side = path.side(this, id);
+    let side = path.side(this.id);
     if (isDisconnectedPath[path] !== true && boxPathSide[side] !== undefined)
       boxPathSide[side][1].push(path);
   }

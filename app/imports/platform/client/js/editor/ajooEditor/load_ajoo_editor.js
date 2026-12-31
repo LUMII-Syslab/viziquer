@@ -400,10 +400,13 @@ function get_event_functions() {
 
       var swimlane_presentation = swimlane.presentation;
 
-      var h_lines_group = find_child(swimlane_presentation, "HorizontalLines");
+      //find_child and set_cursor_style became editor methods (findChild, setCursorStyle) in 2023
+      // var h_lines_group = find_child(swimlane_presentation, "HorizontalLines");
+      var h_lines_group = editor.findChild(swimlane_presentation, "HorizontalLines");
       var h_lines = swimlane.select_lines_position(h_lines_group);
 
-      var v_lines_group = find_child(swimlane_presentation, "VerticalLines");
+      // var v_lines_group = find_child(swimlane_presentation, "VerticalLines");
+      var v_lines_group = editor.findChild(swimlane_presentation, "VerticalLines");
       var v_lines = swimlane.select_lines_position(v_lines_group);
 
       var size = swimlane.getSize();

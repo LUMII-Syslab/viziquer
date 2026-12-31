@@ -110,10 +110,13 @@ Swimlane.prototype.addHandlers = function () {
   var swimlane = this;
   var shape_group = swimlane.presentation;
 
-  var h_lines_group = find_child(shape_group, "HorizontalLines");
+  //find_child and set_cursor_style became editor methods (findChild, setCursorStyle) in 2023
+  // var h_lines_group = find_child(shape_group, "HorizontalLines");
+  var h_lines_group = swimlane.editor.findChild(shape_group, "HorizontalLines");
   swimlane.addHandlersToLine(h_lines_group.getChildren());
 
-  var v_lines_group = find_child(shape_group, "VerticalLines");
+  // var v_lines_group = find_child(shape_group, "VerticalLines");
+  var v_lines_group = swimlane.editor.findChild(shape_group, "VerticalLines");
   swimlane.addHandlersToLine(v_lines_group.getChildren());
 };
 
@@ -162,12 +165,15 @@ Swimlane.prototype.addHandlersToLine = function (lines) {
     });
 
     line.on("mouseover", function (ev) {
-      if (line.name === "horizontal") set_cursor_style("n-resize");
-      else if (line.name === "vertical") set_cursor_style("w-resize");
+      // if (line.name === "horizontal") set_cursor_style("n-resize");
+      if (line.name === "horizontal") swimlane.editor.setCursorStyle("n-resize");
+      // else if (line.name === "vertical") set_cursor_style("w-resize");
+      else if (line.name === "vertical") swimlane.editor.setCursorStyle("w-resize");
     });
 
     line.on("mouseleave", function (ev) {
-      set_cursor_style("default");
+      // set_cursor_style("default");
+      swimlane.editor.setCursorStyle("default");
     });
   });
 };
@@ -233,7 +239,8 @@ Swimlane.prototype.add_swimlane_row_or_column = function (
 
   //reposition horizontal lines
   var shape_group = swimlane.presentation;
-  var vertical_lines_group = find_child(shape_group, lines_group1);
+  // var vertical_lines_group = find_child(shape_group, lines_group1);
+  var vertical_lines_group = swimlane.editor.findChild(shape_group, lines_group1);
   _.each(vertical_lines_group.getChildren(), function (line, i) {
     var points = line.points();
 
@@ -287,7 +294,8 @@ Swimlane.prototype.replacing_swimlane = function (
   ];
 
   var shape_group = swimlane.presentation;
-  var lines_group = find_child(shape_group, lines_group_name);
+  // var lines_group = find_child(shape_group, lines_group_name);
+  var lines_group = swimlane.editor.findChild(shape_group, lines_group_name);
 
   var data;
 
@@ -383,7 +391,8 @@ Swimlane.prototype.remove_swimlane_row_or_column = function (
   var shape_group = swimlane.presentation;
 
   //selecting lines
-  var lines_group = find_child(shape_group, lines_group1);
+  // var lines_group = find_child(shape_group, lines_group1);
+  var lines_group = swimlane.editor.findChild(shape_group, lines_group1);
   var lines = lines_group.getChildren();
 
   //there should be atleast 2 lines
@@ -530,10 +539,12 @@ Swimlane.prototype.getSize = function () {
   var swimlane = this;
   var swimlane_presentation = swimlane.presentation;
 
-  var h_lines_group = find_child(swimlane_presentation, "HorizontalLines");
+  // var h_lines_group = find_child(swimlane_presentation, "HorizontalLines");
+  var h_lines_group = swimlane.editor.findChild(swimlane_presentation, "HorizontalLines");
   var h_lines = h_lines_group.children;
 
-  var v_lines_group = find_child(swimlane_presentation, "VerticalLines");
+  // var v_lines_group = find_child(swimlane_presentation, "VerticalLines");
+  var v_lines_group = swimlane.editor.findChild(swimlane_presentation, "VerticalLines");
   var v_lines = v_lines_group.children;
 
   var x = swimlane_presentation.x();

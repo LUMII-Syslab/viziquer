@@ -98,11 +98,14 @@ SwimlaneCompartments.prototype = {
     var swimlane = compartments.element;
     var shape_group = swimlane.presentation;
 
-    var h_lines_group = find_child(shape_group, "HorizontalLines");
+    //find_child and set_cursor_style became editor methods (findChild, setCursorStyle) in 2023
+    // var h_lines_group = find_child(shape_group, "HorizontalLines");
+    var h_lines_group = swimlane.editor.findChild(shape_group, "HorizontalLines");
     var h_lines = h_lines_group.children;
     var h_length = h_lines.length;
 
-    var v_lines_group = find_child(shape_group, "VerticalLines");
+    // var v_lines_group = find_child(shape_group, "VerticalLines");
+    var v_lines_group = swimlane.editor.findChild(shape_group, "VerticalLines");
     var v_lines = v_lines_group.children;
     var v_length = v_lines.length;
 

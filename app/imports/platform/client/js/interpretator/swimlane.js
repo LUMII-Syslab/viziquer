@@ -50,43 +50,52 @@ Interpreter.methods({
   //adding
   AddSwimlaneRowBelow: function () {
     var index = get_index();
-    AddSwimlaneRow(index);
+    //these are procedures of this object, not functions: called through the Interpreter
+    // AddSwimlaneRow(index);
+    Interpreter.execute("AddSwimlaneRow", [index]);
   },
 
   AddSwimlaneRowAbove: function () {
     var index = get_index();
-    AddSwimlaneRow(index - 1);
+    // AddSwimlaneRow(index - 1);
+    Interpreter.execute("AddSwimlaneRow", [index - 1]);
   },
 
   AddSwimlaneColumnLeft: function () {
     var index = get_index();
-    AddSwimlaneColumn(index - 1);
+    // AddSwimlaneColumn(index - 1);
+    Interpreter.execute("AddSwimlaneColumn", [index - 1]);
   },
 
   AddSwimlaneColumnRight: function () {
     var index = get_index();
-    AddSwimlaneColumn(index);
+    // AddSwimlaneColumn(index);
+    Interpreter.execute("AddSwimlaneColumn", [index]);
   },
 
   //removing
   RemoveSwimlaneRowBelow: function () {
     var index = get_index();
-    RemoveSwimlaneRow(index);
+    // RemoveSwimlaneRow(index);
+    Interpreter.execute("RemoveSwimlaneRow", [index]);
   },
 
   RemoveSwimlaneRowAbove: function () {
     var index = get_index();
-    RemoveSwimlaneRow(index - 1);
+    // RemoveSwimlaneRow(index - 1);
+    Interpreter.execute("RemoveSwimlaneRow", [index - 1]);
   },
 
   RemoveSwimlaneColumnLeft: function () {
     var index = get_index();
-    RemoveSwimlaneColumn(index - 1);
+    // RemoveSwimlaneColumn(index - 1);
+    Interpreter.execute("RemoveSwimlaneColumn", [index - 1]);
   },
 
   RemoveSwimlaneColumnRight: function () {
     var index = get_index();
-    RemoveSwimlaneColumn(index);
+    // RemoveSwimlaneColumn(index);
+    Interpreter.execute("RemoveSwimlaneColumn", [index]);
   },
 
   AddSwimlaneColumn: function (line_index) {
@@ -205,8 +214,11 @@ function add_remove_swimlane_row_or_column(
 
   //swimlane = editor.getSwimlane();
   var swimlane_presentation = swimlane.presentation;
-  var h_lines_group = find_child(swimlane_presentation, "HorizontalLines");
-  var v_lines_group = find_child(swimlane_presentation, "VerticalLines");
+  //find_child and set_cursor_style became editor methods (findChild, setCursorStyle) in 2023
+  // var h_lines_group = find_child(swimlane_presentation, "HorizontalLines");
+  var h_lines_group = swimlane.editor.findChild(swimlane_presentation, "HorizontalLines");
+  // var v_lines_group = find_child(swimlane_presentation, "VerticalLines");
+  var v_lines_group = swimlane.editor.findChild(swimlane_presentation, "VerticalLines");
 
   list.horizontalLines = swimlane.select_lines_position(h_lines_group);
   list.verticalLines = swimlane.select_lines_position(v_lines_group);

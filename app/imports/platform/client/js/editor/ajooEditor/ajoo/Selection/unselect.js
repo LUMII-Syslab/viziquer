@@ -62,7 +62,9 @@ var UnSelection = function (selection) {
   };
 
   unselection.unselectDragLayerLines = function (line) {
-    var _id = elem_in.objId;
+    //elem_in was not declared (a typo for the parameter; not called anywhere)
+    // var _id = elem_in.objId;
+    var _id = line.objId;
     var element_list = selection.editor.getElements();
     var element = element_list[_id];
 

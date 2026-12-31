@@ -30,7 +30,10 @@ Template.projectsT.events({
   //opens new project dialog (modal)
   "click #createProject": function (e, templ) {
     e.preventDefault();
-    Template.createProjectModal.loading.set(false);
+    //the dialog's template was renamed to VQcreateProjectModal (no #createProject button
+    //renders this handler now)
+    // Template.createProjectModal.loading.set(false);
+    Template.VQcreateProjectModal.loading.set(false);
     $("#add-project").modal("show");
 
     return false;
