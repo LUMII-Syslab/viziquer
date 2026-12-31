@@ -54,7 +54,8 @@ console.log("Meteor.publish(Diagrams)+Tools");
     userSystemId: user_id,
   });
   if (!proj_user) {
-    return;
+    //nothing to publish, but ready (a publication that returns nothing without ready() never becomes ready)
+    return this.ready();
   }
 
   var role = proj_user.role;
@@ -122,7 +123,10 @@ Meteor.publish("FoundDiagrams", async function (list) {
     projectId: proj_id,
     userSystemId: user_id,
   });
-  if (!proj_user) return;
+  if (!proj_user) {
+    //nothing to publish, but ready (a publication that returns nothing without ready() never becomes ready)
+    return this.ready();
+  }
 
   var role = proj_user.role;
   if (await is_project_version_reader(user_id, list, role)) {
@@ -196,6 +200,9 @@ Meteor.publish("FoundDiagrams", async function (list) {
       self.onStop(function () {
         handle.stop();
       });
+    } else {
+      //no search phrase: nothing to publish, but ready
+      return this.ready();
     }
   } else {
     error_msg();
@@ -378,6 +385,9 @@ Meteor.publish("Diagram_Palette_ElementType", async function (list) {
           Projects.find({ _id: list.projectId }),
         ];
       }
+    } else {
+      //no such version: nothing to publish, but ready
+      return this.ready();
     }
   } else {
     error_msg();
@@ -533,6 +543,9 @@ Meteor.publish("Diagram_Types", async function (list) {
 
         //PaletteButtons.find(type_query, palette_button_type_limit),
       ];
+    } else {
+      //no such version: nothing to publish, but ready
+      return this.ready();
     }
   } else {
     error_msg();
@@ -587,6 +600,9 @@ Meteor.publish("Diagram_Locker", async function (list) {
         handle.stop();
       });
     }
+  } else {
+    //no rights: nothing to publish, but ready
+    return this.ready();
   }
 });
 
@@ -657,7 +673,10 @@ Meteor.publish("elementsCount", async function (list) {
       versionId: list.versionId,
       diagramId: list.diagramId,
     };
-  } else return;
+  } else {
+    //no rights: nothing to publish, but ready
+    return this.ready();
+  }
 
   //Meteor 3: on the server observe/observeChanges return a Promise; without await, handle.stop
   //was undefined in onStop and the observer was never stopped

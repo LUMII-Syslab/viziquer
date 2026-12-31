@@ -20,9 +20,7 @@ Template.newNotificationsCountT.helpers({
   },
 });
 
-Template.notificationsDropDownT.onCreated(function () {
-  Meteor.subscribe("Notifications", { limit: 6 });
-});
+//Notifications is subscribed in Meteor.startup (client/templates/main.js)
 
 //sets new and seen notification count
 Template.notificationsDropDownT.helpers({

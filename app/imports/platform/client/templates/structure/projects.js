@@ -16,20 +16,15 @@ Template.activeProject.helpers({
   activeProject: function () {
     var user = Users.findOne({ systemId: Session.get("userSystemId") });
     if (user) {
-      var proj = Projects.findOne({ _id: user.activeProject });
+      //the project of this page (from the URL on project pages), not only the user's active one
+      var proj = Projects.findOne({ _id: Session.get("activeProject") });
       if (proj) return proj.name;
       else return "No Projects";
     }
   },
 });
 
-Template.projectsT.onCreated(function () {
-  Meteor.subscribe("navbar_projects", {
-    projectId: Session.get("activeProject"),
-  });
-  Meteor.subscribe("Tools", {});
-  console.log('Notiek pierakstīšanās uz Tools')
-});
+//navbar_projects and Tools are subscribed in Meteor.startup (client/templates/main.js)
 
 Template.projectsT.events({
   //opens new project dialog (modal)

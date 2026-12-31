@@ -215,10 +215,27 @@ Template.VQcreateProjectModal.events({
 });
 
 
+//Resolves when the Services documents have arrived. One subscription for the whole session, made
+//outside any computation: setServices runs in the VQtools helper, whose reruns would stop a
+//subscription made there. (setServices used to subscribe on every call and read at once, so the
+//documents were sometimes not there yet.)
+let services_ready;
+function wait_for_services() {
+	if (!services_ready) {
+		services_ready = new Promise((resolve) => {
+			Tracker.nonreactive(() => Meteor.subscribe("Services", {}, {
+				onReady: resolve,
+				onStop: () => { services_ready = undefined; resolve(); },
+			}));
+		});
+	}
+	return services_ready;
+}
+
 async function setServices (tool_id) {
 	let result = {};
 
-	Meteor.subscribe("Services", {}); // TODO bez šī man reizēm neizdevās tikt klāt
+	await wait_for_services();
 
 	if ( tool_id !== 'undefined')
 	{

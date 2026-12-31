@@ -143,6 +143,8 @@ FlowRouter.route("/project/:projectId/version/:versionId/diagrams/:phrase?", {
     Session.set("activePanelItem", "diagrams");
     //Session.set("toolGroup", "fn(proj_id)");
     Session.set("sortBy", { name: 1 });
+    //the project and version of the URL (also kept so by the autorun in client/templates/main.js)
+    Session.set("activeProject", proj_id);
     Session.set("versionId", version_id);
     var diagrams_query = build_diagrams_query(params);
     Session.set("diagrams", diagrams_query);
@@ -245,7 +247,8 @@ FlowRouter.route(
       Session.set("diagramType", type_id);
       Session.set("activeElement", reset_variable());
 
-      //sets version id
+      //the project and version of the URL (also kept so by the autorun in client/templates/main.js)
+      Session.set("activeProject", proj_id);
       Session.set("versionId", version_id);
 
       this.render("mainLayout", {
@@ -374,6 +377,8 @@ FlowRouter.route("/project/:projectId/users", {
 
   action(params) {
     const proj_id = params.projectId;
+    //the project of the URL; the version is set by the autorun in client/templates/main.js
+    Session.set("activeProject", proj_id);
     Session.set("activePanelItem", "users");
     //Session.set("toolGroup", "fn(proj_id)");
     this.render("mainLayout", { main: "usersTemplate", ribbon: "usersRibbon" });

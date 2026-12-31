@@ -2,7 +2,7 @@ import { Template } from 'meteor/templating';
 import { FlowRouter } from 'meteor/ostrio:flow-router-extra'
 import { ClientStorage } from 'ClientStorage';
 
-import { Users } from '../../imports/db/platform/collections.js'
+import { Users, ProjectsUsers } from '../../imports/db/platform/collections.js'
 import { i18n } from 'meteor/universe:i18n';
 
 import "./main.html";
@@ -67,8 +67,7 @@ Template.userT.onCreated(function() {
   if (!_.isEmpty(user)) {
       Session.set("userSystemId", user["systemId"]);
   }
-
-  Meteor.subscribe('navbar_user', {});
+  //navbar_user is subscribed in Meteor.startup below
 });
 
 
@@ -78,9 +77,7 @@ Template.userT.helpers({
   profile: function() {
     var user = Users.findOne({systemId: Session.get("userSystemId")});
     if (user) {
-        Session.set("activeProject", user["activeProject"]);
-        Session.set("versionId", user["activeVersion"]);
-
+        //activeProject and versionId are set in Meteor.startup below
         return {name: user["name"],
                 surname: user["surname"],
                 profileImage: user["profileImage"]};
@@ -118,5 +115,51 @@ Meteor.startup(() => {
   Tracker.autorun(() => {
     const toolGroup = Session.get("toolGroup");
     document.title = `${toolGroup || ""} App`;
+  });
+
+  //The navbar's data, while a user is logged in. The navbar templates are built again on every
+  //route change, so subscribing in their onCreated added another copy of each subscription every
+  //time. An autorun subscribes once and stops the subscriptions on logout.
+  Tracker.autorun(() => {
+    if (!Meteor.userId()) return;
+    Meteor.subscribe("navbar_user", {});
+    Meteor.subscribe("navbar_projects", {});
+    Meteor.subscribe("Tools", {});
+    Meteor.subscribe("Notifications", { limit: 6 });
+  });
+
+  //The project and version the page works with. A page whose URL names them uses the URL (the
+  //route actions set them too, before rendering); other pages use the user's active project.
+  //(The navbar used to copy the user's active project into Session on every render, so a link to
+  //another project, or a project opened in another tab, mixed up the two.)
+  Tracker.autorun(() => {
+    const project_id = FlowRouter.getParam("projectId");
+    const version_id = FlowRouter.getParam("versionId");
+    if (project_id && version_id) {
+      Session.set("activeProject", project_id);
+      Session.set("versionId", version_id);
+      return;
+    }
+
+    const user = Users.findOne(
+      { systemId: Meteor.userId() },
+      { fields: { activeProject: 1, activeVersion: 1 } },
+    );
+    if (!project_id) {
+      if (user) {
+        Session.set("activeProject", user.activeProject);
+        Session.set("versionId", user.activeVersion);
+      }
+      return;
+    }
+
+    //a project page without a version (project users): the user's version of that project
+    Session.set("activeProject", project_id);
+    if (user && user.activeProject === project_id) {
+      Session.set("versionId", user.activeVersion);
+    } else {
+      const proj_user = ProjectsUsers.findOne({ projectId: project_id, userSystemId: Meteor.userId() });
+      if (proj_user) Session.set("versionId", proj_user.versionId);
+    }
   });
 });
