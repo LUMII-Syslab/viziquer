@@ -14,19 +14,21 @@ Template.profileInfo.helpers({
   },
 });
 
-Template.profileInfo.events({
-  //changes user image
-  "click .user-image": function (e, templ) {
-    e.preventDefault();
-
-    var settings = { mimetype: "image/*" };
-
-    Dialog.pickFile(settings, function (InkBlobs) {
-      var pic_name = InkBlobs[0].url;
-      Utilities.editUserProfile({ profileImage: pic_name });
-    });
-  },
-});
+//Clicking the picture opened filepicker.io (now Filestack), whose script is no longer loaded, so
+//it only threw "filepicker is not defined". Choosing a picture needs another way to upload it.
+// Template.profileInfo.events({
+//   //changes user image
+//   "click .user-image": function (e, templ) {
+//     e.preventDefault();
+//
+//     var settings = { mimetype: "image/*" };
+//
+//     Dialog.pickFile(settings, function (InkBlobs) {
+//       var pic_name = InkBlobs[0].url;
+//       Utilities.editUserProfile({ profileImage: pic_name });
+//     });
+//   },
+// });
 
 Template.basicInfoPanel.rendered = function () {
   var user = Users.findOne({ systemId: Session.get("userSystemId") });

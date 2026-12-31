@@ -586,9 +586,11 @@ const Dialog = {
       }
     }
 
-    //loading file picker
-    filepicker.setKey("A00tvF7rHTgmD7EosBpZTz");
-    filepicker.pickAndStore(settings, { location: "S3" }, callback);
+    //filepicker.io's script is no longer loaded (see client/templates/main.html), so these lines
+    //only threw; the account's key went to every browser. Nothing calls pickFile now.
+    // filepicker.setKey("A00tvF7rHTgmD7EosBpZTz");
+    // filepicker.pickAndStore(settings, { location: "S3" }, callback);
+    console.error("pickFile: no file picker is available");
   },
 
   addColorPicker: function () {

@@ -13,8 +13,8 @@ import dns from "dns";
 import net from "net";
 
 //Internal hosts that may still be requested: comma-separated host names, IP addresses or CIDR
-//ranges, for example "virtuoso,10.0.5.0/24". Empty by default. (Not VQ_*: getEnvVariable would
-//give those to every client.)
+//ranges, for example "virtuoso,10.0.5.0/24". Empty by default. (Not VQ_*, the prefix of the
+//variables that getEnvVariable gives to clients.)
 const ALLOWED_HOSTS_VARIABLE = "ENDPOINT_ALLOWED_INTERNAL_HOSTS";
 
 const blocked = new net.BlockList();

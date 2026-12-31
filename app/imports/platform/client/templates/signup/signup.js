@@ -1,7 +1,7 @@
 import { Template } from "meteor/templating";
 import { FlowRouter } from "meteor/ostrio:flow-router-extra";
 
-import { Utilities, reset_variable } from "../../js/utilities/utils.js";
+import { reset_variable } from "../../js/utilities/utils.js";
 // import { Session } from 'meteor/session';
 
 import "./signup.html";
@@ -89,6 +89,14 @@ Template.signup.events({
         if (err) {
           console.log("Error in makeUser callback");
           console.log(err);
+          //403: the address has an account (the server does not say so, to keep it ambiguous)
+          Session.set(
+            "mail_error",
+            err.error === 403
+              ? "This email address may already be registered: log in, or reset the password."
+              : err.reason || err.message,
+          );
+          check_fields_values();
         } else {
           FlowRouter.go("goToEmail");
         }
@@ -161,22 +169,11 @@ function process_email_field(e) {
   var field = $(e.target);
   var email = field.val();
 
-  //if there is an email
+  //whether the address is taken shows when signing up: a check while typing told anyone which
+  //addresses have an account
   if (email) {
-    var list = { email: email };
-    Utilities.callMeteorMethod("isRegisteredUser", list, function (res) {
-      //if user already registered
-      if (res) {
-        Session.set("mail_error", "User already registered.");
-      }
-
-      //removing error
-      else {
-        Session.set("mail_error", reset_variable());
-      }
-
-      check_fields_values();
-    });
+    Session.set("mail_error", reset_variable());
+    check_fields_values();
   } else {
     Session.set("mail_error", "Email address is required.");
     check_fields_values();

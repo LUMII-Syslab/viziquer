@@ -1,5 +1,6 @@
 // import { Roles } from 'meteor/alanning:roles'
 import { Roles } from "meteor/roles";
+import { DDPRateLimiter } from "meteor/ddp-rate-limiter";
 
 import { get_current_time } from "./_helpers.js";
 import {
@@ -256,13 +257,6 @@ Meteor.methods({
     }
   },
 
-  isRegisteredUser: async function (list) {
-    var user = await Users.findOneAsync({ email: list.email });
-
-    //checking if there is a user with a given email
-    if (user) return true;
-  },
-
   passwordChanged: async function (list) {
     var user_id = Meteor.userId();
     if (user_id) {
@@ -388,6 +382,15 @@ Meteor.methods({
     }
   },
 });
+
+//Signing up creates an account (the first one also builds the tools): as few calls per connection
+//as Meteor allows for its own createUser. Per connection, not per address: a class signs up from
+//one address.
+DDPRateLimiter.addRule(
+  { type: "method", name: "makeUser", connectionId: () => true },
+  5,
+  10000,
+);
 
 Accounts.validateLoginAttempt(function (obj) {
   if (!obj) {

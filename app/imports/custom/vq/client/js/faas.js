@@ -5,7 +5,7 @@ import { dataShapes } from './DataShapes.js'
 let _faasServerUrl = null;
 let _faasEnabled = undefined;
 const getFaasServerUrl = async () => new Promise((resolve, reject) => {
-    Meteor.call('getEnvVariable', 'FAAS_SERVER_URL', (error, result) => {
+    Meteor.call('getEnvVariable', 'VQ_FAAS_SERVER_URL', (error, result) => {
         if (error) {
             return reject(error);
         }
