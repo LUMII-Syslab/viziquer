@@ -3,6 +3,11 @@
 // a replica set, Meteor polls every published query again every 10 seconds, so these queries run
 // all the time.
 //
+// It also makes two logs expire (TTL indexes): MongoDB deletes entries of DiagramLogs and
+// DiagramNotifications six months after their createdAt. The app writes an entry for each edit and
+// never reads them. When the expiry is first set, MongoDB deletes all older entries within the next
+// minutes (the script reports how many first): back these collections up first if they should be kept.
+//
 // Safe to run again, and on a database with indexes made by hand. A wanted index is left out when
 // an existing index (under any name) has the same fields, has them in another order, or starts with
 // them. Nothing is ever dropped: indexes made redundant by a new one are only named in the report.
@@ -23,7 +28,9 @@
 // Building an index on a large collection takes a while and some disk I/O, but the collection stays
 // usable meanwhile. scripts/list-indexes.js lists the indexes afterwards, with how often each is used.
 
-//[collection, keys, the queries it serves]
+const SIX_MONTHS = 183 * 24 * 60 * 60; //in seconds
+
+//[collection, keys, the queries it serves, index options]
 const INDEXES = [
   //user content: the largest collections
   ["Elements", { diagramId: 1 }, "the diagram editor's elements"],
@@ -50,6 +57,10 @@ const INDEXES = [
   ["CompartmentTypes", { elementTypeId: 1 }, "the compartment types of an element type"],
   ["DialogTabs", { diagramTypeId: 1 }, "the dialog tabs of a diagram type"],
   ["PaletteButtons", { diagramTypeId: 1 }, "the palette of a diagram type"],
+
+  //logs that the app writes on each edit and never reads: entries expire six months after createdAt
+  ["DiagramLogs", { createdAt: 1 }, "deletes entries older than six months", { expireAfterSeconds: SIX_MONTHS }],
+  ["DiagramNotifications", { createdAt: 1 }, "deletes entries older than six months", { expireAfterSeconds: SIX_MONTHS }],
 ];
 
 const dryRun = Boolean(process.env.DRY_RUN);
@@ -82,25 +93,60 @@ if (!collections.includes("Projects") && !force) {
   quit(1);
 }
 
+//expiring entries: how many of a collection's entries are older than the expiry
+const days = (seconds) => `${Math.round(seconds / 86400)} days`;
+function expiryReport(name, seconds) {
+  if (!collections.includes(name)) return "";
+  const coll = db.getCollection(name);
+  const old = coll.countDocuments({ createdAt: { $lt: new Date(Date.now() - seconds * 1000) } });
+  return `; ${old} of ${coll.estimatedDocumentCount()} entries are older than ${days(seconds)}`;
+}
+
 let created = 0;
+let changed = 0;
 let present = 0;
 let failed = 0;
 const notes = [];
 const known = new Set(); //existing indexes this script relates to its own list
 
-for (const [name, keys, purpose] of INDEXES) {
+for (const [name, keys, purpose, options = {}] of INDEXES) {
   const existing = collections.includes(name) ? db.getCollection(name).getIndexes() : [];
   const label = `${name} ${show(keys)}`.padEnd(62);
+  const ttl = options.expireAfterSeconds;
 
   let match = null;
   for (const index of existing) {
     const r = relation(index.key, keys);
-    if (r === "redundant") {
+    if (ttl !== undefined) {
+      //an expiring index must be on this one field alone
+      if (r === "same" && !match) match = { index, r };
+    } else if (r === "redundant") {
       known.add(`${name}/${index.name}`);
       notes.push(`${name} ${show(index.key)} (${index.name}) is not needed once ${show(keys)} exists: it can be dropped`);
     } else if (r && !match) {
       match = { index, r };
     }
+  }
+
+  //the field has an index, but without this expiry: change the expiry of that index
+  if (match && ttl !== undefined && match.index.expireAfterSeconds !== ttl) {
+    known.add(`${name}/${match.index.name}`);
+    const from = match.index.expireAfterSeconds === undefined ? "no expiry" : days(match.index.expireAfterSeconds);
+    const what = `${match.index.name} from ${from} to ${days(ttl)}${expiryReport(name, ttl)}`;
+    if (dryRun) {
+      print(`${label} would change ${what}`);
+      changed++;
+      continue;
+    }
+    try {
+      db.runCommand({ collMod: name, index: { keyPattern: match.index.key, expireAfterSeconds: ttl } });
+      print(`${label} changed ${what}`);
+      changed++;
+    } catch (e) {
+      print(`${label} FAILED to change ${match.index.name}: ${e.message}`);
+      failed++;
+    }
+    continue;
   }
 
   if (match) {
@@ -111,14 +157,15 @@ for (const [name, keys, purpose] of INDEXES) {
     continue;
   }
 
+  const expiry = ttl === undefined ? "" : expiryReport(name, ttl);
   if (dryRun) {
-    print(`${label} would be created  (${purpose})`);
+    print(`${label} would be created  (${purpose}${expiry})`);
     created++;
     continue;
   }
   try {
-    const indexName = db.getCollection(name).createIndex(keys);
-    print(`${label} created: ${indexName}`);
+    const indexName = db.getCollection(name).createIndex(keys, options);
+    print(`${label} created: ${indexName}${expiry}`);
     created++;
   } catch (e) {
     print(`${label} FAILED: ${e.message}`);
@@ -136,7 +183,8 @@ const others = [];
 for (const name of new Set(INDEXES.map(([n]) => n))) {
   if (!collections.includes(name)) continue;
   for (const index of db.getCollection(name).getIndexes()) {
-    if (index.name !== "_id_" && !known.has(`${name}/${index.name}`) && !INDEXES.some(([n, k]) => n === name && relation(index.key, k))) {
+    const related = INDEXES.some(([n, k, , o]) => n === name && (o?.expireAfterSeconds !== undefined ? relation(index.key, k) === "same" : relation(index.key, k)));
+    if (index.name !== "_id_" && !known.has(`${name}/${index.name}`) && !related) {
       others.push(`${name} ${show(index.key)} (${index.name})`);
     }
   }
@@ -146,5 +194,9 @@ if (others.length) {
   for (const other of others) print(`  ${other}`);
 }
 
-print(`\n${dryRun ? "would create" : "created"} ${created}, already there ${present}${failed ? `, FAILED ${failed}` : ""}`);
+print(
+  `\n${dryRun ? "would create" : "created"} ${created}` +
+    (changed ? `, ${dryRun ? "would change" : "changed"} ${changed}` : "") +
+    `, already there ${present}${failed ? `, FAILED ${failed}` : ""}`,
+);
 if (failed) quit(1);
