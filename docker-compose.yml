@@ -13,6 +13,8 @@ services:
       ROOT_URL: ${APP_ROOT_URL:-http://localhost}
       MAIL_URL: ${MAIL_URL:-}
       MAIL_FROM: ${MAIL_FROM:-}
+      # internal hosts that SPARQL endpoints may use, e.g. "virtuoso,10.0.5.0/24" (default: none)
+      ENDPOINT_ALLOWED_INTERNAL_HOSTS: ${ENDPOINT_ALLOWED_INTERNAL_HOSTS:-}
       MONGO_URL: mongodb://mongo:27017/meteor
       PORT: 3000
 

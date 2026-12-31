@@ -2,6 +2,7 @@ import { Tools, DiagramTypes, ElementTypes, CompartmentTypes, Projects, Diagrams
 import { is_project_member, is_project_version_admin } from '../../../libs/platform/user_rights.js'
 import { is_public_diagram } from '../../../platform/server/_helpers.js'
 import { fetch, Headers } from 'meteor/fetch';
+import { endpointAgent } from '../../../platform/server/endpoint_agent.js'
 
 Meteor.methods({
 
@@ -89,7 +90,8 @@ Meteor.methods({
 		// console.log("result", result.data)
 		// list.data = result.data;
     	try {
-    		const resp = await fetch(list.url);
+    		//the URL comes from the user: refuse internal addresses
+    		const resp = await fetch(list.url, { agent: endpointAgent });
     		list.data = await resp.json();
 
   			await uploadProject(list);

@@ -3,6 +3,7 @@ import { fetch, Headers, Request, Response } from 'meteor/fetch';
 
 import { is_project_member } from '../../../libs/platform/user_rights.js'
 import { is_public_diagram } from '../../../platform/server/_helpers.js'
+import { endpointAgent } from '../../../platform/server/endpoint_agent.js'
 
 import { VQ_sparql_logs } from '../../../db/custom/vq/collections.js'
 import { buildCountQuery, buildPageQuery, parseQuery } from './sparql_paging.js'
@@ -274,6 +275,8 @@ function buildOptionsBase(httpOptions, method, timeout = 0) {
     // ...httpOptions,
     method,
     headers: new Headers(COMMON_HEADERS),
+    //endpoints come from users: refuse internal addresses
+    agent: endpointAgent,
   }
 
   // NOTE: projects without credentials can have empty strings here
