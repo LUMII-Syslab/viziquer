@@ -20,6 +20,7 @@ import '/imports/custom/vq/client/templates/VQ_top_level_forms.js'
 import '/imports/custom/vq/client/templates/generate_complex_table_query_form.js'
 
 import '/imports/custom/vq/client/templates/import_diagram_dialogs.html'
+import '/imports/custom/vq/client/templates/VQ_diagram_page.js'
 
 // import '/imports/custom/vq/client/templates/add_subquery_form.html'
 import '/imports/custom/vq/client/templates/ajoo_bkus.html'

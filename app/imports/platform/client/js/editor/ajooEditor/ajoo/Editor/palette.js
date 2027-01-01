@@ -142,6 +142,14 @@ Palette.prototype = {
     palette.editor.getPaletteContainer().css("display", "inline");
   },
 
+  //the palette stage was created with the editor's first height; in a lower pane the palette scrolls
+  //(see #ajoo_palette in your_style.css), as far as its buttons reach
+  fitToHeight: function (height) {
+    var palette = this;
+    var buttons = palette.paletteLayer.getClientRect();
+    palette.editor.paletteStage.height(Math.max(height, Math.ceil(buttons.y + buttons.height)));
+  },
+
   isPressed: function () {
     var palette = this;
     var state = palette.state;

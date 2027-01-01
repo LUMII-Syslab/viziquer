@@ -284,6 +284,11 @@
 
 	"permissions": "Permissions",
 
+	"download_png": "Download as PNG",
+	"hide_attributes": "Hide the attributes",
+	"show_attributes": "Show the attributes",
+	"hide_bottom_pane": "Hide the pane below the diagram",
+	"show_bottom_pane": "Show the pane below the diagram",
 	"toolbar_name": "{$name}",
 	"toolbar_name_Permissions": "Permissions",
 

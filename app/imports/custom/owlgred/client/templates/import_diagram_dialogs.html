@@ -1,3 +1,11 @@
+<!-- The diagram page of OWLGrEd (used by diagramTemplate): the diagram, and a pane under it only if the
+     diagram type has a footer -->
+<template name="OWLGRED_diagram_page">
+  {{> diagramWithAttributes}}
+  {{> bottomPane}}
+  {{> OWLGRED_diagram_dialogs}}
+</template>
+
 <template name="OWLGRED_diagram_dialogs">
   {{> loadOntologyOWLGrEd}}
   {{> ManageIndividuals}}

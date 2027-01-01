@@ -21,6 +21,15 @@
 
 <template name="diagram_toolbar">
     <span class="ribbon-button-alignment pull-right">
+        {{!-- in the template, not in the tool configurations: so every stored configuration has it --}}
+        <button
+            id="download-diagram-image"
+            class="btn btn-ribbon toolbar-button"
+            data-title='{{_ "download_png"}}'
+            procedure="DownloadDiagramImage"
+        >
+            <i class="fa fa-file-image"></i>
+        </button>
         {{#each toolbar_buttons}}
         <button
             id="{{id}}"

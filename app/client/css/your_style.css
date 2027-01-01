@@ -689,6 +689,99 @@ chat-body li.message img.online {
   /*height: 800px;*/
 }
 
+/* Diagram page: the canvas and the attributes side by side, with borders to drag */
+.diagram-with-attributes {
+  display: flex;
+  margin-left: -15px;
+}
+
+/* the context menu is positioned in it */
+#diagram {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding-left: 2px;
+}
+
+/* as high as the canvas: the content is out of the flow and scrolls */
+.compartment-dialog {
+  position: relative;
+  flex: none;
+}
+
+.compartment-dialog-content {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: auto;
+  padding: 0 1px 0 4px;
+}
+
+/* in a low pane (see fitToHeight in the editor's palette.js) */
+#ajoo_palette {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.pane-border {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  user-select: none;
+}
+
+#vertical-line {
+  width: 12px;
+  cursor: ew-resize;
+}
+
+#horizontal-line {
+  height: 12px;
+  margin-left: -13px;
+  cursor: ns-resize;
+}
+
+.pane-border:hover {
+  background-color: #e4e8ee;
+}
+
+/* the pane behind it is hidden: nothing to drag */
+#vertical-line.pane-border-fixed,
+#horizontal-line.pane-border-fixed {
+  cursor: default;
+  background-color: transparent;
+}
+
+.pane-toggle {
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background-color: #777;
+  color: #fff;
+  font-size: 10px;
+  line-height: 1;
+}
+
+.pane-toggle:hover {
+  background-color: #428bca;
+  color: #fff;
+}
+
+#vertical-line .pane-toggle {
+  width: 12px;
+  height: 40px;
+}
+
+#horizontal-line .pane-toggle {
+  width: 40px;
+  height: 12px;
+}
+
 /* Archive style */
 .version-button-panel {
   background: rgb(249, 249, 249) !important;

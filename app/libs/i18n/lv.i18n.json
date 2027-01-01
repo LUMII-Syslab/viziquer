@@ -284,6 +284,11 @@
 
   "permissions": "Tiesības",
 
+	"download_png": "Lejupielādēt kā PNG",
+	"hide_attributes": "Paslēpt atribūtus",
+	"show_attributes": "Rādīt atribūtus",
+	"hide_bottom_pane": "Paslēpt paneli zem diagrammas",
+	"show_bottom_pane": "Rādīt paneli zem diagrammas",
 	"toolbar_name": "__name__",
 	"toolbar_name_Permissions": "Tiesības",
 

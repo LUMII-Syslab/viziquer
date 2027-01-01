@@ -3,6 +3,7 @@ import { FlowRouter } from 'meteor/ostrio:flow-router-extra'
 import { ClientStorage } from 'ClientStorage';
 
 import { Users, ProjectsUsers, Projects, Tools } from '../../imports/db/platform/collections.js'
+import { project_tool_group } from '../../imports/platform/client/js/utilities/utils.js'
 import { i18n } from 'meteor/universe:i18n';
 
 import "./main.html";
@@ -132,10 +133,9 @@ Meteor.startup(() => {
   //the name was empty.)
   Tracker.autorun(() => {
     if (!FlowRouter.getParam("projectId")) return;
-    const project = Projects.findOne({ _id: Session.get("activeProject") }, { fields: { toolId: 1 } });
-    const tool = project && Tools.findOne({ _id: project.toolId }, { fields: { toolGroup: 1 } });
-    if (!tool) return;
-    Session.set("toolGroup", !tool.toolGroup || tool.toolGroup === "VQ" ? "ViziQuer" : tool.toolGroup);
+    const tool_group = project_tool_group(Session.get("activeProject"));
+    if (!tool_group) return;
+    Session.set("toolGroup", tool_group === "VQ" ? "ViziQuer" : tool_group);
   });
 
   //The navbar's data, while a user is logged in. The navbar templates are built again on every

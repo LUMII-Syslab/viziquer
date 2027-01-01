@@ -13,7 +13,7 @@ import {
   Documents,
   Users,
 } from "../../../../db/platform/collections.js";
-import { Utilities, reset_variable } from "../../js/utilities/utils.js";
+import { Utilities, reset_variable, project_tool_group } from "../../js/utilities/utils.js";
 
 import "./diagram.html";
 
@@ -22,9 +22,20 @@ import {
   is_zoom_chart_editor,
 } from "../../../../libs/platform/lib.js";
 
-//The sessionStorage key that tells that the dialog pane is hidden in this diagram, in this browser
-//tab. Hiding it only changed the page's HTML, so a page reload showed the pane again.
+//The diagram page of each tool group, chosen by diagramTemplate
+const TOOL_PAGES = { VQ: "VQ_diagram_page", OWLGrEd: "OWLGRED_diagram_page" };
+
+//The sessionStorage keys that tell that a pane is hidden in this diagram, in this browser tab
 const hidden_dialog_pane_key = (diagram_id) => "hiddenDialogPane:" + diagram_id;
+const hidden_bottom_pane_key = (diagram_id) => "hiddenBottomPane:" + diagram_id;
+
+//The localStorage keys of the sizes set by dragging the borders, for all diagrams of a type
+const dialog_width_key = (diagram_type_id) => "dialogPaneWidth:" + diagram_type_id;
+const diagram_height_key = (diagram_type_id) => "diagramHeight:" + diagram_type_id;
+
+const MIN_CANVAS_WIDTH = 300;
+const MIN_CANVAS_HEIGHT = 150;
+const MIN_DIALOG_WIDTH = 180;
 
 Interpreter.methods({
   UpdateDiagram: function (obj_id, list) {
@@ -63,12 +74,6 @@ _.extend(Interpreter, {
   },
 });
 
-Template.noDiagramTemplate.helpers({
-  diagram_type: function () {
-    return { diagram_size: 10, dialog_size: 2, is_ajoo_editor: false };
-  },
-});
-
 //Start of sections template
 
 Template.diagramTemplate.onCreated(function () {
@@ -78,6 +83,10 @@ Template.diagramTemplate.onCreated(function () {
   const versionId = FlowRouter.getParam('versionId')
 
   const personality = FlowRouter.getParam('personality')
+
+  //the project of this page: when the route goes to another project's diagram, this page must not
+  //change to the other tool's page before it is destroyed
+  this.projectId = projectId;
 
   this.subscribe('Diagram_Types', { id, projectId, versionId, diagramTypeId })
   this.subscribe('Diagram_Palette_ElementType', { id, projectId, versionId, diagramTypeId })
@@ -119,43 +128,14 @@ Template.diagramTemplate.onRendered(function () {
 });
 
 Template.diagramTemplate.helpers({
-  isReady: function () {
+  //undefined (the page shows "Loading") until the diagram's data and the project's tool are there
+  toolPage: function () {
     // return FlowRouter.subsReady("Diagram_Palette_ElementType");
-    return Template.instance().subscriptionsReady();
-  },
-
-  plain: function () {
-    return Session.get("plain");
-  },
-
-  diagram_type: function () {
-    var diagram_type = DiagramTypes.findOne({
-      _id: Session.get("diagramType"),
-    });
-    if (!diagram_type) {
-      return;
-    }
-
-    var header = diagram_type.header;
-    var footer = diagram_type.footer;
-
-    if (diagram_type.size) {
-      return {
-        diagram_size: diagram_type.size.diagramSize,
-        dialog_size: diagram_type.size.dialogSize,
-        is_ajoo_editor: true,
-        header: header,
-        footer: footer,
-      };
-    } else {
-      return {
-        diagram_size: 10,
-        dialog_size: 2,
-        is_ajoo_editor: true,
-        header: header,
-        footer: footer,
-      };
-    }
+    const template = Template.instance();
+    if (!template.subscriptionsReady()) return;
+    const tool_group = project_tool_group(template.projectId);
+    //a configuration outside the vq and owlgred folders can have another group ("Unknown Tool")
+    return tool_group && (TOOL_PAGES[tool_group] || TOOL_PAGES.VQ);
   },
 
   templates: function () {
@@ -203,82 +183,113 @@ Template.diagramTemplate.helpers({
   },
 });
 
-Template.diagramTemplate.events({
-  "click #download-diagram-image": function (e, template) {
-    e.preventDefault();
+//the canvas and the attributes
+Template.diagramWithAttributes.onCreated(function () {
+  this.hiddenKey = hidden_dialog_pane_key(Session.get("activeDiagram"));
+  this.widthKey = dialog_width_key(Session.get("diagramType"));
+  this.isHidden = new ReactiveVar(sessionStorage.getItem(this.hiddenKey) !== null);
+  //the width of the attributes in percent, if it was set by dragging the border
+  this.width = new ReactiveVar(Number(localStorage.getItem(this.widthKey)) || undefined);
+});
 
-    const diagram = Diagrams.findOne({ _id: Session.get("activeDiagram") });
-
-    // const dataURL = Konva.stages[1].toDataURL({ pixelRatio: 3 });
-    // const dataURL = Interpreter.editor.stage.toDataURL({ pixelRatio: 3 });
-    // the stage covers only the visible part of the diagram: export the whole diagram area
-    const dataURL = Interpreter.editor.size.withFullStage(function (stage, width, height) {
-      return stage.toDataURL({ pixelRatio: 3, width: width, height: height });
-    });
-    downloadURI(dataURL, `${diagram.name}.png`);
+Template.diagramWithAttributes.helpers({
+  diagram_type: function () {
+    return DiagramTypes.findOne({ _id: Session.get("diagramType") });
   },
 
-  "click #toggle-dialoge-bar": function (e, template) {
-    e.preventDefault();
-
-    const diagram_type = Template.instance()
-      .view.template.__helpers.get("diagram_type")
-      .call();
-
-    // let dialog_obj = $(".compartment-dialog");
-    let diagram_obj = $("#diagram_and_sparql");
-    // let diagram_default_width = "col-lg-" + diagram_type.diagram_size;
-    let diagram_max_width = "col-lg-12";
-
-    // set back to default state
-    if (diagram_obj.hasClass(diagram_max_width)) {
-      // (the class changes moved to show_dialog_pane)
-      show_dialog_pane(true, diagram_type.diagram_size);
-      sessionStorage.removeItem(hidden_dialog_pane_key(Session.get("activeDiagram")));
-    }
-    // expanding diagram
-    else {
-      show_dialog_pane(false, diagram_type.diagram_size);
-      sessionStorage.setItem(hidden_dialog_pane_key(Session.get("activeDiagram")), "true");
-    }
-
-    update_editor_size($("#diagram").width(), $("#diagram").height());
+  isHidden: function () {
+    return Template.instance().isHidden.get();
   },
 
-  "click #toggle-footer": function (e, template) {
-    e.preventDefault();
+  //the configurator sets the default as a number of Bootstrap's 12 columns
+  width: function () {
+    return Template.instance().width.get() ?? ((this.size?.dialogSize ?? 2) / 12) * 100;
+  },
 
-    let footer = $(".footer");
+  isPublicPage: function () {
+    return FlowRouter.getRouteName() === "public-diagram";
+  },
+});
 
-    let hidden_class = "hidden";
-    let current_height = $("#ajoo_scene").height();
-    // let new_height = screen.height * 0.7;
-    let new_height;
+Template.diagramWithAttributes.events({
+  "click #vertical-line .pane-toggle": function (e, template) {
+    toggle_pane(template);
+  },
 
-    // show footer
-    if (footer.hasClass(hidden_class)) {
-      footer.removeClass("hidden").show();
-      //back to the height before the footer was hidden (it became 28% of the screen height)
-      // new_height = new_height * 0.4;
-      new_height = template.heightWithFooter || current_height;
+  "pointerdown #vertical-line": function (e, template) {
+    if (template.isHidden.get()) return;
+    const row_width = template.$(".diagram-with-attributes").width();
+    const start_width = template.$(".compartment-dialog").outerWidth();
+    drag_border(
+      e,
+      (dx) => {
+        const width = Math.max(
+          Math.min(start_width - dx, row_width - MIN_CANVAS_WIDTH),
+          MIN_DIALOG_WIDTH,
+        );
+        template.width.set((width / row_width) * 100);
+      },
+      () => {
+        //undefined after a click without moving
+        const width = template.width.get();
+        if (width) localStorage.setItem(template.widthKey, width);
+      },
+    );
+  },
+});
+
+//the border under the diagram and the pane under it
+Template.bottomPane.onCreated(function () {
+  this.hiddenKey = hidden_bottom_pane_key(Session.get("activeDiagram"));
+  this.heightKey = diagram_height_key(Session.get("diagramType"));
+  this.isHidden = new ReactiveVar(sessionStorage.getItem(this.hiddenKey) !== null);
+});
+
+//runs after the editor is created (diagramEditor is rendered before this template)
+Template.bottomPane.onRendered(function () {
+  const height = Number(localStorage.getItem(this.heightKey));
+  if (height) set_diagram_height(height);
+  if (this.isHidden.get()) fill_window(this);
+});
+
+Template.bottomPane.helpers({
+  contentTemplate: function () {
+    return (
+      Template.currentData()?.content ||
+      DiagramTypes.findOne({ _id: Session.get("diagramType") })?.footer
+    );
+  },
+
+  isHidden: function () {
+    return Template.instance().isHidden.get();
+  },
+});
+
+Template.bottomPane.events({
+  "click #horizontal-line .pane-toggle": function (e, template) {
+    toggle_pane(template);
+    if (template.isHidden.get()) {
+      fill_window(template);
+    } else {
+      set_diagram_height(template.heightWithPane);
     }
+  },
 
-    // hide footer
-    else {
-      footer.addClass("hidden").hide();
-      template.heightWithFooter = current_height;
-      //never lower than before: on a low screen hiding the footer made the editor smaller
-      new_height = Math.max(screen.height * 0.7, current_height);
-    }
-
-    update_editor_size(Interpreter.editor.size.state.width, new_height);
-    //the diagram area only grows with the editor: with the footer shown again, it kept the height it
-    //had without the footer, and a scroll bar for the empty space. The stage is fitted first: still
-    //wider than the editor (the page got its scroll bar back), it would itself cause scroll bars.
-    if (!footer.hasClass(hidden_class)) {
-      Interpreter.editor.size.fitStageToContainer();
-      Interpreter.editor.size.recomputeStageBorders();
-    }
+  "pointerdown #horizontal-line": function (e, template) {
+    if (template.isHidden.get()) return;
+    const start_height = $("#ajoo_scene").height();
+    let height;
+    drag_border(
+      e,
+      (dx, dy) => {
+        height = Math.max(start_height + dy, MIN_CANVAS_HEIGHT);
+        set_diagram_height(height);
+      },
+      () => {
+        //undefined after a click without moving
+        if (height) localStorage.setItem(template.heightKey, height);
+      },
+    );
   },
 });
 
@@ -546,26 +557,6 @@ Template.addSectionsForm.events({
 // 	},
 // });
 
-var is_mouse_down = false;
-
-Template.diagramEditor.events({
-  "mouseover #horizontal-line": function (e) {
-    let $obj = $(e.target);
-    $obj.css("cursor", "ns-resize");
-  },
-
-  "mouseout #horizontal-line": function (e) {
-    if (!is_mouse_down) {
-      let $obj = $(e.target);
-      $obj.css("cursor", "initial");
-    }
-  },
-
-  "mousedown #horizontal-line": function (e) {
-    is_mouse_down = true;
-  },
-});
-
 Template.diagramEditor.onCreated(function () {
   //the diagram of this editor (onDestroyed runs after the next route has set its own diagram)
   this.diagramId = Session.get("activeDiagram");
@@ -580,26 +571,6 @@ Template.diagramEditor.onRendered(function () {
     Interpreter.processKeyDown(e);
   };
   $("body").on("keydown", this.keydownHandler);
-
-  $(".padding-md").on("mousemove", function (e) {
-    if (is_mouse_down) {
-      var new_height = e.pageY - Math.round($("#ajoo_scene").offset().top);
-      update_editor_size(editor.size.state.width, new_height);
-    }
-  });
-
-  $(".padding-md").on("mouseup", function (e) {
-    is_mouse_down = false;
-  });
-
-  //the dialog pane was hidden in this diagram before the page was reloaded or opened again. Done
-  //before the editor is created, which takes the width it finds. Only on the page with the button
-  //that shows the pane again: public diagrams and the configurator use this template too.
-  if ($("#toggle-dialoge-bar").length && sessionStorage.getItem(hidden_dialog_pane_key(this.diagramId))) {
-    const diagram_type = DiagramTypes.findOne({ _id: Session.get("diagramType") });
-    //10 is the default of the diagram_type helper above
-    show_dialog_pane(false, diagram_type?.size?.diagramSize ?? 10);
-  }
 
   //adding the graphical editor
   var editor = Interpreter.createEditor();
@@ -990,29 +961,49 @@ function set_locked_diagram() {
   }
 }
 
-//Toggle Dialog: hides the dialog pane and widens the diagram, or sets both back
-function show_dialog_pane(is_shown, diagram_size) {
-  const diagram_width = "col-lg-" + diagram_size;
-  $("#diagram_and_sparql")
-    .toggleClass(diagram_width, is_shown)
-    .toggleClass("col-lg-12", !is_shown || diagram_width === "col-lg-12");
-  $(".compartment-dialog").toggle(is_shown);
+//Hides or shows the pane of a template with isHidden and hiddenKey
+function toggle_pane(template) {
+  const is_hidden = !template.isHidden.get();
+  template.isHidden.set(is_hidden);
+  if (is_hidden) sessionStorage.setItem(template.hiddenKey, "true");
+  else sessionStorage.removeItem(template.hiddenKey);
 }
 
-function update_editor_size(new_width, new_height) {
-  $("#ajoo_scene").height(new_height);
-  $("#ajoo_palette").height(new_height);
+//Dragging a border between two panes: on_move gets the distance from the start, on_end runs after it
+function drag_border(e, on_move, on_end) {
+  const { button, pointerId, clientX, clientY } = e.originalEvent;
+  if (button !== 0 || $(e.target).closest(".pane-toggle").length) return;
+  e.preventDefault();
 
-  let editor = Interpreter.editor;
-  editor.size.setSize(new_width, new_height);
+  //the border gets all events of the pointer until its button is released, wherever it goes
+  const border = e.currentTarget;
+  const move = (ev) => on_move(ev.clientX - clientX, ev.clientY - clientY);
+  border.addEventListener("pointermove", move);
+  border.addEventListener(
+    "lostpointercapture",
+    () => {
+      border.removeEventListener("pointermove", move);
+      on_end();
+    },
+    { once: true },
+  );
+  border.setPointerCapture(pointerId);
 }
 
-// function from https://stackoverflow.com/a/15832662/512042
-function downloadURI(uri, name) {
-  var link = document.createElement("a");
-  link.download = name;
-  link.href = uri;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+//The attributes get the same height (they are stretched to the canvas), and the editor fits itself to
+//its new size (the ResizeObserver in the editor's size.js)
+function set_diagram_height(height) {
+  $("#ajoo_scene, #ajoo_palette").height(height);
+}
+
+//With the bottom pane hidden, the diagram reaches the bottom of the window (never lower than before)
+function fill_window(template) {
+  const scene = $("#ajoo_scene");
+  template.heightWithPane = scene.height();
+  //the SPARQL only view hides the diagram
+  if (!scene.is(":visible")) return;
+  const margin = 40;
+  set_diagram_height(
+    Math.max($(window).height() - scene.offset().top - margin, template.heightWithPane),
+  );
 }

@@ -74,6 +74,20 @@ Interpreter.methods({
     FlowRouter.go("diagram", path);
   },
 
+  DownloadDiagramImage: function () {
+    const diagram = Diagrams.findOne({ _id: Session.get("activeDiagram") });
+
+    // the stage covers only the visible part of the diagram: export the whole diagram area
+    const link = document.createElement("a");
+    link.href = Interpreter.editor.size.withFullStage(function (stage, width, height) {
+      return stage.toDataURL({ pixelRatio: 3, width: width, height: height });
+    });
+    link.download = `${diagram.name}.png`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  },
+
   ShowFileDownloadForm: function () {
     $("#download-file-form").modal("show");
   },

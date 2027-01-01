@@ -53,25 +53,6 @@ Template.publicDiagramTemplate.helpers({
     return Template.instance().subscriptionsReady();
   },
 
-  plain: function () {
-    return Session.get("plain");
-  },
-
-  diagram_type: function () {
-    var diagram_type = DiagramTypes.findOne({
-      _id: Session.get("diagramType"),
-    });
-    if (diagram_type && diagram_type.size) {
-      return {
-        diagram_size: diagram_type.size.diagramSize,
-        dialog_size: diagram_type.size.dialogSize,
-        is_ajoo_editor: true,
-      };
-    } else {
-      return { diagram_size: 10, dialog_size: 2, is_ajoo_editor: true };
-    }
-  },
-
   templates: function () {
     var templates = [];
 

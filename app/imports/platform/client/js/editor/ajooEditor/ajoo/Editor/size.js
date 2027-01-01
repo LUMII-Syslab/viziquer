@@ -57,7 +57,13 @@ Size.prototype = {
           size.resizeObserver.disconnect();
           return;
         }
-        size.fitStageToContainer();
+        //scroll bars that come and go change only the inner size. They do so while elements are
+        //dragged, when the diagram area must not shrink.
+        if (container.offsetWidth !== size.paneWidth || container.offsetHeight !== size.paneHeight) {
+          size.fitToPane();
+        } else {
+          size.fitStageToContainer();
+        }
       });
       size.resizeObserver.observe(container);
     }
@@ -282,6 +288,37 @@ Size.prototype = {
     size.extent.width = Math.max(size.extent.width, Math.round(new_width));
     size.extent.height = Math.max(size.extent.height, Math.round(new_height));
     size.updateSpacer();
+  },
+
+  //The editor's pane was resized (the window, a border of the pane, another pane hidden or shown):
+  //makes the diagram area as large as the diagram needs, and at least as large as the pane is now.
+  //Without it a smaller pane kept scroll bars for the empty space of its earlier size.
+  fitToPane: function () {
+    var size = this;
+    var container = size.container;
+
+    size.paneWidth = container.offsetWidth;
+    size.paneHeight = container.offsetHeight;
+    //the pane is not displayed
+    if (!size.paneWidth || !size.paneHeight) return;
+
+    size.editor.palette.fitToHeight($(container).height());
+    size.fitStageToContainer();
+
+    size.minExtent = { width: 0, height: 0 };
+    size.recomputeStageBorders();
+    size.minExtent = { width: container.clientWidth, height: container.clientHeight };
+
+    //scroll bars that are not needed any more go only after this, and leave their place in the pane
+    requestAnimationFrame(function () {
+      var stage = size.editor.getStage();
+      if (
+        container.isConnected &&
+        (container.clientWidth !== stage.width() || container.clientHeight !== stage.height())
+      ) {
+        size.fitToPane();
+      }
+    });
   },
 
   reset: function () {

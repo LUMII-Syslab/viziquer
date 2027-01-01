@@ -1,111 +1,78 @@
-<template name="noDiagramTemplate">
-    <div class="row">
-        {{#with diagram_type}}
-        <div
-            id="just_sparql"
-            class="col-sm-12 col-md-12 col-lg-12 col-xl-12"
-            style="padding-left: 2px"
-        >
-            <div class="row">{{> sparqlForm_see_results}}</div>
-            <div
-                id="compartment-forms"
-                class="row"
-                style="margin-left: 5px; padding-right: 2px; margin-top: 5px"
-            >
-                {{> errorMessages}}
-            </div>
-        </div>
-
-        {{/with}}
-    </div>
-</template>
-
 <!-- Start of diagram template -->
+<!-- The switchboard of the diagram page: shows the page of the project's tool (VQ_diagram_page,
+     OWLGRED_diagram_page). A tool's page = the diagram (diagramWithAttributes) + the pane under it
+     (bottomPane) + the tool's own dialogs. -->
 <template name="diagramTemplate">
-    <!--     <script src='//cdn.jsdelivr.net/yasr/2.4/yasr.bundled.min.js'></script>
-    <script src='//cdn.jsdelivr.net/yasqe/2.2/yasqe.bundled.min.js'></script>
-
-    <link href='//cdn.jsdelivr.net/g/yasqe@2.2(yasqe.min.css),yasr@2.4(yasr.min.css)' rel='stylesheet' type='text/css'/> -->
-
-    {{#if isReady}}
-    <div style="display:{{plain.showPlain}}">{{> noDiagramTemplate}}</div>
-
-    <div class="row" style="display:{{plain.showDiagram}}">
-      <div class="row">
-        <div class="col-lg-12 text-right">
-            <button
-                id="download-diagram-image"
-                type="button"
-                class="btn btn-primary btn-sm"
-            >
-                Download .png
-            </button>
-            {{#if diagram_type.footer}}
-            <button
-                id="toggle-footer"
-                type="button"
-                class="btn btn-primary btn-sm"
-            >
-                Toggle Footer
-            </button>
-            {{/if}}
-            <button
-                id="toggle-dialoge-bar"
-                type="button"
-                class="btn btn-primary btn-sm"
-            >
-                Toggle Dialog
-            </button>
-        </div>
-    </div>
-        {{#with diagram_type}}
-        <!-- <div id="diagram_and_sparql" class="col-sm-10 col-md-10 col-lg-{{diagram_size}} col-xl-10" style="padding-left:2px;padding-right:2px;"> -->
-        <div
-            id="diagram_and_sparql"
-            class="col-lg-{{diagram_size}}"
-            style="padding-left: 2px; padding-right: 2px"
-        >
-            <div class="row">
-                <div
-                    id="diagram"
-                    class="col-sm-12 col-md-12 col-lg-12 col-xl-12"
-                    style="padding-left: 2px"
-                >
-                    <!-- <div id="diagram" class="col-sm-12 col-md-12 col-lg-12 col-xl-12" style="padding-left:2px;"> -->
-                    {{> diagramEditor}}
-                </div>
-            </div>
-            {{#if diagram_type.footer}}
-            <div class="row footer">
-                {{> Template.dynamic template=diagram_type.footer }}
-                <!-- {{> sparqlForm}} -->
-            </div>
-            {{/if}}
-        </div>
-
-        <div
-            id="compartment-forms"
-            class="col-lg-{{dialog_size}} compartment-dialog"
-            style="padding-left: 8px; padding-right: 1px"
-        >
-            {{> editingMessage editing=editing}}
-            {{> errorMessages}}
-
-            <div class="panel-group" id="dialog">{{> dialog}}</div>
-        </div>
-        {{/with}}
-    </div>
+    {{#if toolPage}}
+    {{> Template.dynamic template=toolPage}}
 
     {{#each templates}}
       {{> Template.dynamic template=templateId}}
     {{/each}}
 
-    <!-- FIXME-TOOLGROUPS Start -->
-    {{> VQ_diagram_dialogs}}
-    {{> OWLGRED_diagram_dialogs}}
-    <!-- FIXME-TOOLGROUPS End -->
-
     {{else}} Loading {{/if}}
+</template>
+
+<!-- The diagram: the canvas and the attributes, with a border to drag between them -->
+<template name="diagramWithAttributes">
+    {{#with diagram_type}}
+    <div class="diagram-with-attributes">
+        <div id="diagram">{{> diagramEditor}}</div>
+
+        <div
+            id="vertical-line"
+            class="pane-border {{#if isHidden}}pane-border-fixed{{/if}}"
+        >
+            <button
+                type="button"
+                class="pane-toggle"
+                title='{{#if isHidden}}{{_ "show_attributes"}}{{else}}{{_ "hide_attributes"}}{{/if}}'
+            >
+                <i class="fa fa-chevron-{{#if isHidden}}left{{else}}right{{/if}}"></i>
+            </button>
+        </div>
+
+        <div
+            id="compartment-forms"
+            class="compartment-dialog {{#if isHidden}}hidden{{/if}}"
+            style="width: {{width}}%"
+        >
+            <div class="compartment-dialog-content">
+                {{#unless isPublicPage}}
+                  {{> editingMessage editing=editing}}
+                {{/unless}}
+                {{> errorMessages}}
+
+                <div class="panel-group" id="dialog">{{> dialog}}</div>
+            </div>
+        </div>
+    </div>
+    {{/with}}
+</template>
+
+<!-- The border under the diagram (dragging it changes the diagram's height) and the pane under it, if
+     there is one: the template named in "content" or as the diagram type's footer -->
+<template name="bottomPane">
+    <div
+        id="horizontal-line"
+        class="pane-border {{#if isHidden}}pane-border-fixed{{/if}}"
+    >
+        {{#if contentTemplate}}
+        <button
+            type="button"
+            class="pane-toggle"
+            title='{{#if isHidden}}{{_ "show_bottom_pane"}}{{else}}{{_ "hide_bottom_pane"}}{{/if}}'
+        >
+            <i class="fa fa-chevron-{{#if isHidden}}up{{else}}down{{/if}}"></i>
+        </button>
+        {{/if}}
+    </div>
+
+    {{#if contentTemplate}}
+    <div class="row footer {{#if isHidden}}hidden{{/if}}">
+        {{> Template.dynamic template=contentTemplate}}
+    </div>
+    {{/if}}
 </template>
 <!-- End of diagram template -->
 
@@ -114,8 +81,6 @@
     <div elements="{{elements}}"></div>
 
     <div id="Diagram_Editor" oncontextmenu="return false"></div>
-
-    <div id="horizontal-line" style="height: 7px"></div>
 
     <div id="contextMenuContainer">{{> contextMenuTemplate}}</div>
     <!--     {{> gritters}} -->

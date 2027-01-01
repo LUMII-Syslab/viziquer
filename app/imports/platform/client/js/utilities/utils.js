@@ -181,4 +181,12 @@ const reset_variable = function () {
   return undefined;
 };
 
-export { reset_variable, Utilities };
+//The tool group of a project ("VQ", "OWLGrEd"), or undefined until the project and its tool are
+//loaded. A tool without toolGroup is an old ViziQuer configuration.
+function project_tool_group(project_id) {
+  const project = Projects.findOne({ _id: project_id }, { fields: { toolId: 1 } });
+  const tool = project && Tools.findOne({ _id: project.toolId }, { fields: { toolGroup: 1 } });
+  return tool && (tool.toolGroup || "VQ");
+}
+
+export { reset_variable, project_tool_group, Utilities };
