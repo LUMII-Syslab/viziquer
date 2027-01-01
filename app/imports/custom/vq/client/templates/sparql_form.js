@@ -951,14 +951,28 @@ const postProcessPropertyHints = (_yasqe, hints) => {
 				if (typeof completion == "string") return completion;
 				else return completion.text;
 			}
-			cm.replaceRange(getText(hint ?? ""), hint?.from ?? data?.from ?? cursor,
-				hint?.to ?? data?.to ?? cursor, "complete");
+			let from = hint?.from ?? data?.from ?? cursor;
+			let to = hint?.to ?? data?.to ?? cursor;
+			// with a space after the prefix ("ore: "), Yasqe's end has no line, and inserting failed
+			if (to.line === undefined) to = cursor;
+			let after = "";
+			// If no part of the name is typed yet, Yasqe's range is wrong after "a", ";" and "/" (punctuation for it)
+			// and before "?y": it lost the space, the "/" or the "?". The name belongs at the cursor then
+			if (!/[\p{L}\p{N}_:<]/u.test(cm.getRange(from, cursor))) {
+				from = to = cursor;
+				if (/[?$<:\w]/.test(cm.getRange(cursor, { line: cursor.line, ch: cursor.ch + 1 }))) after = " ";
+			}
+			// cm.replaceRange(getText(hint ?? ""), hint?.from ?? data?.from ?? cursor,
+			// 	hint?.to ?? data?.to ?? cursor, "complete");
+			cm.replaceRange(getText(hint ?? "") + after, from, to, "complete");
 			if (!hint) {
 				return;
 			}
 			const prefixes = _yasqe.getPrefixesFromQuery();
 			// If the completion's prefix isn't in query prefixes, add it
-			const prefix = Object.entries(prefixes).find(([prefix,]) => hint.text.startsWith(prefix));
+			// (with the ":", as an empty prefix starts every name, and "dc" also starts "dcterms:title")
+			// const prefix = Object.entries(prefixes).find(([prefix,]) => hint.text.startsWith(prefix));
+			const prefix = Object.entries(prefixes).find(([prefix,]) => hint.text.startsWith(`${prefix}:`));
 			if (!prefix) {
 				const dssPrefixes = autocompletionData.namespaceData?.map(ns => ([ns.name, ns.value])) ?? [];
 				const matchingDssPrefix = dssPrefixes.find(([prefix,]) => hint.text.startsWith(`${prefix}:`));
