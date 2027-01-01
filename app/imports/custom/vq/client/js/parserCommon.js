@@ -73,7 +73,7 @@ function checkIfIsSimpleVariableForNameDef(expressionTable, isSimpleVariableForN
 // level - level name
 function findINExpressionTable(expressionTable, level){
 	// var v = [];
-  let v;
+	let v;
 	if(typeof expressionTable !== "undefined"){
 		for(let key in expressionTable){
 			if (key == level) {
@@ -81,7 +81,11 @@ function findINExpressionTable(expressionTable, level){
 				return v;
 			}else{
 				if(typeof expressionTable[key] == 'object'){
-					v = findINExpressionTable(expressionTable[key], level);
+					// v = findINExpressionTable(expressionTable[key], level);
+					//a part without the level must not clear what an earlier part had (v was an undeclared
+					//global before, which kept it)
+					const found = findINExpressionTable(expressionTable[key], level);
+					if(typeof found !== "undefined") v = found;
 				}
 			}
 		}

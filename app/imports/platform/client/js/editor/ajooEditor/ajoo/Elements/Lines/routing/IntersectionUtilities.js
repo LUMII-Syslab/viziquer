@@ -161,7 +161,7 @@ var roots = [];
 // fix: add these array helpers as non-enumerable properties, like the built-in
 // array methods. Assigned directly (`Array.prototype.foreach = ...`), they were
 // enumerable, so every `for (k in someArray)` also visited foreach, grep, min and
-// max. The colResizable plugin bundled in YASR (client/templates/main.html) loops
+// max. The colResizable plugin bundled in YASR (a script of every page then) looped
 // over an array that way on every window resize, and threw
 // "e.removeClass is not a function". The functions themselves are unchanged.
 function defineArrayMethod(name, fn) {

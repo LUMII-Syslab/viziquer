@@ -2933,8 +2933,9 @@ function generateExpression(expressionTable, SPARQLstring, className, classSchem
 
 				if(typeof expressionTable[key]["Relation"]!== 'undefined') {
 
-					let VarL = findINExpressionTable(expressionTable[key]["NumericExpressionL"], "PrimaryExpression");
-					let VarR = findINExpressionTable(expressionTable[key]["NumericExpressionR"], "PrimaryExpression");
+					//{}: one side can be without a PrimaryExpression, e.g. the list of IN
+					let VarL = findINExpressionTable(expressionTable[key]["NumericExpressionL"], "PrimaryExpression") ?? {};
+					let VarR = findINExpressionTable(expressionTable[key]["NumericExpressionR"], "PrimaryExpression") ?? {};
 
 					if((typeof VarL["NumericLiteral"] !== 'undefined' && typeof VarR["var"] !== 'undefined' && VarR["var"]['kind'] == "CLASS_NAME")
 						|| (typeof VarR["NumericLiteral"] !== 'undefined' && typeof VarL["var"] !== 'undefined' && VarL["var"]['kind'] == "CLASS_NAME")){
@@ -3888,8 +3889,8 @@ function generateExpression(expressionTable, SPARQLstring, className, classSchem
 						}
 					}
 
-					let left = findINExpressionTable(expressionTable[key]["NumericExpressionL"], "PrimaryExpression");
-					let right = findINExpressionTable(expressionTable[key]["NumericExpressionR"], "PrimaryExpression");
+					let left = findINExpressionTable(expressionTable[key]["NumericExpressionL"], "PrimaryExpression") ?? {};
+					let right = findINExpressionTable(expressionTable[key]["NumericExpressionR"], "PrimaryExpression") ?? {};
 
 					//property = 5
 					//propety = "string"
@@ -4062,8 +4063,8 @@ function generateExpression(expressionTable, SPARQLstring, className, classSchem
 
 					if(visited != 1){
 
-						let left = findINExpressionTable(expressionTable[key]["NumericExpressionL"], "PrimaryExpression");
-						let right = findINExpressionTable(expressionTable[key]["NumericExpressionR"], "PrimaryExpression");
+						let left = findINExpressionTable(expressionTable[key]["NumericExpressionL"], "PrimaryExpression") ?? {};
+						let right = findINExpressionTable(expressionTable[key]["NumericExpressionR"], "PrimaryExpression") ?? {};
 						if(typeof expressionTable[key]["NumericExpressionL"] !== "undefined") SPARQLstring = SPARQLstring + generateExpression(expressionTable[key]["NumericExpressionL"], "", className, classSchemaName, alias, generateTriples, isSimpleVariable, isUnderInRelation);
 						else if (typeof expressionTable[key]["classExpr"] !== 'undefined') {
 								if(alias!=null)SPARQLstring =  "?" +alias;
@@ -4077,7 +4078,7 @@ function generateExpression(expressionTable, SPARQLstring, className, classSchem
 							else SPARQLstring = SPARQLstring  + " " + expressionTable[key]["Relation"] + " ";
 
 							if (expressionTable[key]["Relation"] == "IN" || expressionTable[key]["Relation"] == "NOTIN") {
-								var Var = findINExpressionTable(expressionTable[key]["NumericExpressionL"], "var");
+								var Var = findINExpressionTable(expressionTable[key]["NumericExpressionL"], "var") ?? {};
 
 								if(typeof Var["type"] !== 'undefined' && Var["type"] != null && typeof Var["type"]["data_type"] !== 'undefined' && (Var["type"]["data_type"] == "XSD_STRING" || Var["type"]["data_type"] == "xsd:string")){
 									SPARQLstring = SPARQLstring + "(" + generateExpression(expressionTable[key]["ExpressionList"], "", className, classSchemaName, alias, generateTriples, isSimpleVariable, true) + ")";

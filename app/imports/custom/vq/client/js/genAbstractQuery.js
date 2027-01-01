@@ -1097,9 +1097,9 @@ async function resolveTypesAndBuildSymbolTable(query) {
 				obj_class.instanceIsVariable = true;
 				count++;
 			}else{
-				var rel = findINExpressionTable(c["parsed_exp"], "RelationalExpression");
-				var left = findINExpressionTable(rel["NumericExpressionL"], "PrimaryExpression");
-				var right = findINExpressionTable(rel["NumericExpressionR"], "PrimaryExpression");
+				var rel = findINExpressionTable(c["parsed_exp"], "RelationalExpression") ?? {};
+				var left = findINExpressionTable(rel["NumericExpressionL"], "PrimaryExpression") ?? {};
+				var right = findINExpressionTable(rel["NumericExpressionR"], "PrimaryExpression") ?? {};
 				var temp = checkIfIsSimpleVariable(c["parsed_exp"], true, null, true, false, false, false);
 				let isSimpleFilter = temp["isSimpleFilter"];
 

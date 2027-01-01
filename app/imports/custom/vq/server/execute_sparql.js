@@ -146,6 +146,19 @@ function peekResponseType(response) {
   return 'unk';
 }
 
+//The reason of a failure, for the user: what the endpoint answered and where it sent the request (an
+//endpoint that has moved redirects, often to a web page; a redirected POST arrives as a GET without the
+//query). Of the body only plain text is of use, e.g. Virtuoso's syntax errors; a web page is not
+function describeBadResponse(response, endpoint, body = '') {
+  const reasons = [`the endpoint answered ${response.status} ${response.statusText}`.trim()];
+  if (response.ok) reasons.push(`with ${response.headers.get('content-type')} instead of SPARQL results`);
+  if (response.redirected) reasons.push(`(${endpoint} redirects to ${response.url.split('?')[0]}: has its address changed?)`);
+
+  const text = body.trim();
+  if (text && !text.startsWith('<')) reasons.push(`- ${text.length > 514 ? `${text.slice(0, 514)}...` : text}`);
+  return reasons.join(' ');
+}
+
 const TIMEOUT_TEST = 5_000;
 const TIMEOUT_EXECUTE = 75_000;
 
@@ -812,16 +825,14 @@ Meteor.methods({
           return({ status: 200, result });
         } else {
           console.error(`unsupported response type ${respType}`)
-          return { status: 400 }
+          return { status: 400, error: describeBadResponse(resp2, options.endpoint) }
         }
 
       } else {
         let badText = await resp2.text();
         return({
           status: 505,
-          error: badText.length > 514
-            ? badText.slice(0, 514) + '...'
-            : badText,
+          error: describeBadResponse(resp2, options.endpoint, badText),
           limit_set: false,
           number_of_rows: 0,
         });

@@ -19,7 +19,30 @@ import { createElement } from 'react';
 /** @import { DSSRequestProvider, DSSParams, ClassData, DSSPropertyData } from 'dss-client' */
 
 /** @type {typeof import('@triply/yasqe').Yasqe} */
-const Yasqe = window.Yasqe;
+// const Yasqe = window.Yasqe;
+let Yasqe;
+
+//The SPARQL editor is loaded with the first page that shows it (it was a script from a CDN on every page)
+async function loadYasqe() {
+	if (Yasqe) return;
+	const [module] = await Promise.all([
+		import('@triply/yasqe'),
+		import('@triply/yasqe/build/yasqe.min.css'),
+	]);
+	Yasqe = module.default;
+}
+
+//Both SPARQL editors of a diagram show the same text. It is kept in the browser tab for each diagram, so
+//reloading the page doesn't lose it; "Reset" removes it
+function keepText(editor, diagram_id) {
+	const key = "sparqlText:" + diagram_id;
+	editor.setValue(sessionStorage.getItem(key) ?? "");
+	editor.on("change", function () {
+		const text = editor.getValue();
+		if (text) sessionStorage.setItem(key, text);
+		else sessionStorage.removeItem(key);
+	});
+}
 
 /** 
  * @typedef {Object} CompleterConfig
@@ -231,23 +254,23 @@ Template.sparqlForm.onRendered(async function () {
 	//console.log('--sparqlForm.onRendered--')
 	var project_id = Session.get("activeProject");
 	var project = Projects.findOne({ _id: project_id });
+	const diagram_id = Session.get("activeDiagram");
 
-	if (project_id) {
-		await dataShapes.changeActiveProject(project_id, 'Template.sparqlForm.onRendered');
-	}
+	await loadYasqe();
+	//the page can be left meanwhile: there is no place for the editor then, or it is the next page's
+	if (this.view.isDestroyed) return;
 
-	const [propertyCompleter, classCompleter] = dssClientCompleter();
-
-	Yasqe.registerAutocompleter(propertyCompleter);
-	Yasqe.registerAutocompleter(classCompleter);
-	Yasqe.defaults.autocompleters = ['customClassCompleter', "customPropertyCompleter", "variables"];
-
+	//the editor doesn't wait for the schema (the schema server can need many seconds): it starts with the
+	//completion of variables only, the names of classes and properties are added below
+	const default_completers = Yasqe.defaults.autocompleters;
+	Yasqe.defaults.autocompleters = ["variables"];
 
 	let yasqe3 = new Yasqe(document.getElementById("generated-sparql3"), {
 		showQueryButton: false,
 		resizeable: false,
 		//autoRefresh: true,
 	});
+	Yasqe.defaults.autocompleters = default_completers;
 
 	Template.sparqlForm.yasqe3 = new ReactiveVar(yasqe3);
 
@@ -263,8 +286,28 @@ Template.sparqlForm.onRendered(async function () {
 		yasqe.setValue(val);
 		// yasqe.refresh();
 	});
-	Session.set("generatedSparql", undefined);
-	yasqe3.setValue("");
+	// Session.set("generatedSparql", undefined);
+	// yasqe3.setValue("");
+	keepText(yasqe3, diagram_id);
+	//a new public diagram comes with a query; drawing it has to wait for the schema (below)
+	const public_query = project?.newPublicProject && Diagrams.findOne({ _id: diagram_id })?.query;
+	if (public_query) yasqe3.setValue(public_query);
+	Session.set("generatedSparql", yasqe3.getValue() || undefined);
+
+	if (project_id) {
+		await dataShapes.changeActiveProject(project_id, 'Template.sparqlForm.onRendered');
+		if (this.view.isDestroyed) return;
+	}
+
+	const [propertyCompleter, classCompleter] = dssClientCompleter();
+
+	Yasqe.registerAutocompleter(propertyCompleter);
+	Yasqe.registerAutocompleter(classCompleter);
+	Yasqe.defaults.autocompleters = ['customClassCompleter', "customPropertyCompleter", "variables"];
+	yasqe3.disableCompleter("variables");
+	for (const name of Yasqe.defaults.autocompleters) {
+		yasqe3.enableCompleter(name).catch(console.warn);
+	}
 
 	//console.log(project)
 
@@ -273,7 +316,7 @@ Template.sparqlForm.onRendered(async function () {
 		var diagram = Diagrams.findOne({ _id: Session.get("activeDiagram") });
 		//console.log(diagram)
 		if (diagram.query !== undefined && diagram.query.length > 0) {
-			yasqe3.setValue(diagram.query);
+			// yasqe3.setValue(diagram.query);
 			if (project.isVisualizationNeeded) {
 				console.log("sparql_form.js, onRendered(), diagram.query =", diagram.query, [diagram.query])
 				Interpreter.customExtensionPoints.visualizeSPARQL([diagram.query]);
@@ -314,7 +357,12 @@ Template.sparqlForm_see_results.onDestroyed(function () {
 	Session.set("isYasqeActive", reset_variable())
 });
 
-Template.sparqlForm_see_results.onRendered(function () {
+Template.sparqlForm_see_results.onRendered(async function () {
+	const diagram_id = Session.get("activeDiagram");
+
+	await loadYasqe();
+	//the page can be left meanwhile (see above)
+	if (this.view.isDestroyed) return;
 
 	var yasqe_config = {
 		sparql: {
@@ -346,7 +394,7 @@ Template.sparqlForm_see_results.onRendered(function () {
 		//yasqe3.refresh();
 	});
 	//yasqe.setValue("A");
-
+	keepText(yasqe, diagram_id);
 
 	Template.sparqlForm_see_results.yasqe = new ReactiveVar(yasqe);
 });

@@ -1113,6 +1113,14 @@ async function GenerateSPARQL_for_ids(list_of_ids, root_elements_ids) {
   }
 }
 
+//After a failed execution: shows the message and the query again instead of the empty "Results" tab
+function showExecutionError(text) {
+  Session.set("executedSparql", {limit_set:false, number_of_rows:0});
+  Interpreter.showErrorMsg(text, -3);
+  //Bootstrap needs 150 ms to finish showing "Results"; another tab shown before that leaves both active
+  setTimeout(() => $('#vq-tab a[href="#sparql"]').tab('show'), 200);
+}
+
 // string, {limit: , offset:, total_rows:} -->
 // Executes the given Sparql end shows result in the GUI
 async function executeSparqlString(sparql, paging_info) {
@@ -1134,7 +1142,7 @@ async function executeSparqlString(sparql, paging_info) {
     if (proj.uri) {graph_iri = proj.uri;}
     endpoint = proj.endpoint;
   } else {
-    Interpreter.showErrorMsg("Project endpoint not properly configured", -3);
+    showExecutionError("Project endpoint not properly configured");
     return;
   };
 
@@ -1212,27 +1220,27 @@ async function executeSparqlString(sparql, paging_info) {
 
 
 		} else {
-		  Session.set("executedSparql", {limit_set:false, number_of_rows:0});
 		  // console.error(res);
 		  if (res.status==503) {
-			  Interpreter.showErrorMsg("SPARQL execution failed: most probably the endpoint is not reachable.",-3)
+			  showExecutionError("SPARQL execution failed: most probably the endpoint is not reachable.")
 		  } else if (res.status==504) {
 			  var errorMessage = "";
 			  if(typeof errorMessage === "string") errorMessage =  res.error;
-			  Interpreter.showErrorMsg("SPARQL execution results unreadable. " + errorMessage,-3)
+			  showExecutionError("SPARQL execution results unreadable. " + errorMessage)
 		  } else {
 			  var msg = ".";
-			  if (res.error && res.error.response) {
-				 msg = ": "+res.error.response.content;
+			  if (res.error) {
+				 //the server sends the reason as a text; it was not shown
+				 msg = ": " + (res.error.response ? res.error.response.content : res.error);
 			  };
 
-			  Interpreter.showErrorMsg("SPARQL execution failed" + msg.substring(0, 1000),-3);
+			  showExecutionError("SPARQL execution failed" + msg.substring(0, 1000));
 		  };
 
 		}
 	} catch (err) {
 		console.error("Error during SPARQL execution", err);
-		Interpreter.showErrorMsg("Unexpected error during SPARQL execution.", -3);
+		showExecutionError("Unexpected error during SPARQL execution.");
 	}
 
 }
