@@ -46,7 +46,9 @@
 
     <!-- OWLGrEd start -->
     <script src='/lib/owlgred/rdflib.min.js'></script>
-    <script src="https://unpkg.com/n3/browser/n3.min.js"></script>
+    <!-- not needed: the code imports the npm package n3 and nothing uses the global N3; this address
+         has no version either, so every page load took the newest release -->
+    <!-- <script src="https://unpkg.com/n3/browser/n3.min.js"></script> -->
     <!-- OWLGrEd end -->
 
     <!-- Font Awesome 7 comes from the npm package @fortawesome/fontawesome-free (imported in client/main.js) -->
