@@ -199,7 +199,9 @@ Zoom.prototype = {
 
     //the culling's cached bounding boxes are in layer coordinates, without the zoom: they stay valid
     editor.culling.viewportChange(function () {
-      zoom.scale(new_zoom, new_zoom);
+      //not drawn yet: the position is still the old one
+      // zoom.scale(new_zoom, new_zoom);
+      zoom.scale(new_zoom, new_zoom, true);
     });
 
     //where the diagram's origin has to be in the visible part to keep the point in place. The
@@ -223,6 +225,13 @@ Zoom.prototype = {
 
     //moves the stage at once, without waiting for the scroll event
     size.updateViewport();
+
+    //draws the new zoom and position together, and at once: the wheel zooms in an animation frame, and
+    //updateViewport (batchDraw) draws only in the next one. Until then the diagram was seen with the new
+    //zoom at the old position, as a ghost beside the real one.
+    editor.culling.viewportChange(function () {
+      editor.getStage().draw();
+    });
 
     var new_offset = size.getStageOffset();
     zoom.lastWheelPoint = {
