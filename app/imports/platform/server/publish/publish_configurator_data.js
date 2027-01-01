@@ -55,8 +55,11 @@ console.log('Meteor.publish("Tools',list)
       analytics: 0,
       training: 0,
       tasks: 0,
-      toolGroup: 0,
-      extensionPoints: 0,
+      //toolGroup and extensionPoints are sent too: the client takes a tool without toolGroup for an
+      //old ViziQuer configuration, so leaving them out was safe only while navbar_projects, which
+      //sends whole tools, was subscribed first
+      // toolGroup: 0,
+      // extensionPoints: 0,
     };
     //Par šo īsti neesmu pārliecināta
     return [

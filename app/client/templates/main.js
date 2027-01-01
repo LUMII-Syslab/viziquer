@@ -2,7 +2,7 @@ import { Template } from 'meteor/templating';
 import { FlowRouter } from 'meteor/ostrio:flow-router-extra'
 import { ClientStorage } from 'ClientStorage';
 
-import { Users, ProjectsUsers } from '../../imports/db/platform/collections.js'
+import { Users, ProjectsUsers, Projects, Tools } from '../../imports/db/platform/collections.js'
 import { i18n } from 'meteor/universe:i18n';
 
 import "./main.html";
@@ -115,6 +115,18 @@ Meteor.startup(() => {
   Tracker.autorun(() => {
     const toolGroup = Session.get("toolGroup");
     document.title = `${toolGroup || ""} App`;
+  });
+
+  //The tool name in the navbar and the page title. On a project page it is the tool of the page's
+  //project; the other routes set it in their actions. (It was set only by a click on a project, so
+  //a diagram of another tool opened by its URL kept the previous tool's name, and after a reload
+  //the name was empty.)
+  Tracker.autorun(() => {
+    if (!FlowRouter.getParam("projectId")) return;
+    const project = Projects.findOne({ _id: Session.get("activeProject") }, { fields: { toolId: 1 } });
+    const tool = project && Tools.findOne({ _id: project.toolId }, { fields: { toolGroup: 1 } });
+    if (!tool) return;
+    Session.set("toolGroup", !tool.toolGroup || tool.toolGroup === "VQ" ? "ViziQuer" : tool.toolGroup);
   });
 
   //The navbar's data, while a user is logged in. The navbar templates are built again on every
