@@ -112,6 +112,8 @@ Template.structureTemplate.events({
   },
 
   "click .project-path": async function (e) {
+    //a click for a new tab or window: the browser opens the card's link
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
 
     var src = $(e.target).closest(".project-path");
@@ -123,6 +125,8 @@ Template.structureTemplate.events({
   },
 
   "click .project-dropdown-container": function (e) {
+    //the menu is inside the card's link: without this a click beside a menu item would open the project
+    e.preventDefault();
     e.stopPropagation();
     $(e.target)
       .closest(".container")

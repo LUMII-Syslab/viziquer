@@ -11,7 +11,11 @@
     <div class="row">
       {{#each projects}}
         <div class="col-sm-6 col-md-3 container">
-            <a id="{{projectId}}" class="project-path" href="#">
+            <a
+              id="{{projectId}}"
+              class="project-path"
+              href="{{pathFor 'diagrams' projectId=projectId versionId=versionId}}"
+            >
               <div class="panel-stat3 {{styleClass}} project-container">
                   <h4>{{name}}</h4>
 
