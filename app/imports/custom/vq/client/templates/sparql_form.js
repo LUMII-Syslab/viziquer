@@ -964,7 +964,15 @@ const postProcessPropertyHints = (_yasqe, hints) => {
 			}
 			// cm.replaceRange(getText(hint ?? ""), hint?.from ?? data?.from ?? cursor,
 			// 	hint?.to ?? data?.to ?? cursor, "complete");
-			cm.replaceRange(getText(hint ?? "") + after, from, to, "complete");
+			// The query can use the same prefix for another address (e.g. "PREFIX : <http://example.org/>"): the name
+			// would mean something else then, so it is inserted with its full address
+			let text = getText(hint ?? "");
+			const namespace = autocompletionData.namespaceData?.find(ns => text.startsWith(`${ns.name}:`));
+			const declaredAddress = namespace && _yasqe.getPrefixesFromQuery()[namespace.name];
+			if (declaredAddress !== undefined && declaredAddress !== namespace.value) {
+				text = `<${namespace.value}${text.slice(namespace.name.length + 1)}>`;
+			}
+			cm.replaceRange(text + after, from, to, "complete");
 			if (!hint) {
 				return;
 			}
