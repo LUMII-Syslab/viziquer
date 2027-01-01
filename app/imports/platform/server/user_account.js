@@ -111,9 +111,9 @@ Meteor.methods({
             }
             if (!toolName) {
               // FIXME-TOOLGROUPS
-              if (configurationFile.toLowerCase.includes('owl')) {
+              if (configurationFile.toLowerCase().includes('owl')) {
                 toolName = "Perhaps OWLGrEd";
-              } else if (configurationFile.toLowerCase.includes('viziquer') || configurationFile.toLowerCase.includes('vq')) {
+              } else if (configurationFile.toLowerCase().includes('viziquer') || configurationFile.toLowerCase().includes('vq')) {
                 toolName = "Perhaps ViziQuer";
               } else {
                 toolName = "Unknown Tool";
