@@ -33,7 +33,17 @@ Size.prototype = {
     size.scrollX = container.scrollLeft;
     size.scrollY = container.scrollTop;
 
-    $(stage.content).css({ position: "sticky", left: 0, top: 0 });
+    //The pane's size can have a fraction of a pixel (its width is a percentage, and on a zoomed page
+    //its height too), which clientWidth and clientHeight round up: the limits keep the stage from
+    //reaching out of the pane by that fraction, as this brought up the scroll bars
+    $(stage.content).css({
+      position: "sticky",
+      left: 0,
+      top: 0,
+      "max-width": "100%",
+      "max-height": "100%",
+      overflow: "hidden",
+    });
 
     size.spacer = $("<div class='ajoo-scene-extent'></div>")
       .css({
@@ -123,9 +133,19 @@ Size.prototype = {
     size.updateViewport();
   },
 
+  //The area is at least as large as the pane, and a scroll bar takes some of the pane: in a direction
+  //in which the area is not larger than the whole pane there is nothing to scroll to. With a spacer
+  //there, the scroll bar of one direction also brought up that of the other, at 99%.
   updateSpacer: function () {
     var size = this;
-    $(size.spacer).css({ width: size.extent.width, height: size.extent.height });
+    var container = size.container;
+    var is_wider = size.extent.width > container.offsetWidth || container.scrollLeft > 0;
+    var is_higher = size.extent.height > container.offsetHeight || container.scrollTop > 0;
+    //1 and not 0: an element without an area does not make the container scroll in the other direction
+    $(size.spacer).css({
+      width: is_wider ? size.extent.width : 1,
+      height: is_higher ? size.extent.height : 1,
+    });
   },
 
   //Konva draws the nodes again for an export, so the whole diagram can be exported from the
@@ -197,20 +217,29 @@ Size.prototype = {
     if (!content) return;
     var offset = size.getStageOffset();
 
+    //the elements need more than the pane only if less than half of their margin (200) is left in it,
+    //as in resizeStage: the whole margin gave scroll bars to diagrams that are completely visible
+    var content_width = content.width + Math.round(offset.x);
+    var content_height = content.height + Math.round(offset.y);
+    if (content_width - 100 <= container.offsetWidth) content_width = 0;
+    if (content_height - 100 <= container.offsetHeight) content_height = 0;
+
     var width = Math.max(
-      content.width + Math.round(offset.x),
+      content_width,
       size.minExtent.width,
       container.scrollLeft + container.clientWidth,
     );
     var height = Math.max(
-      content.height + Math.round(offset.y),
+      content_height,
       size.minExtent.height,
       container.scrollTop + container.clientHeight,
     );
-    if (width === size.extent.width && height === size.extent.height) return;
+    var has_changed = width !== size.extent.width || height !== size.extent.height;
 
     size.extent = { width: width, height: height };
+    //also when the area is the same: the pane can have another size
     size.updateSpacer();
+    if (!has_changed) return;
 
     if (editor.grid && editor.grid.isGridEnabled) {
       editor.removeGrid();

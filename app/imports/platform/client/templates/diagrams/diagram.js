@@ -1017,7 +1017,9 @@ function drag_border(e, on_move, on_end) {
 //The attributes get the same height (they are stretched to the canvas), and the editor fits itself to
 //its new size (the ResizeObserver in the editor's size.js)
 function set_diagram_height(height) {
-  $("#ajoo_scene, #ajoo_palette").height(height);
+  //whole pixels: on a zoomed page the mouse gives fractions, and the palette, whose stage has whole
+  //pixels, got a scroll bar for the rest (heights saved earlier can have them too)
+  $("#ajoo_scene, #ajoo_palette").height(Math.round(height));
 }
 
 //With the bottom pane hidden, the diagram reaches the bottom of the window (never lower than before)
