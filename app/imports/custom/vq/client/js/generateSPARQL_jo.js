@@ -22,45 +22,7 @@ Interpreter.customMethods({
     // Get an array of ajoo Elements within the active diagram
     const elems_in_diagram_ids = Elements.find({ diagramId: diagramId }).map(e => e["_id"]);
 
-    const queries = await genAbstractQueryForElementList(elems_in_diagram_ids);
-
-    // ErrorHandling - just one query at a moment allowed
-    if (queries.length === 0) {
-      Interpreter.showErrorMsg("1 The query has to contain a main query class (orange box).", -3);
-      return;
-    } else if (queries.length > 1) {
-      Interpreter.showErrorMsg("The query has to contain exactly one main query class (orange box). Mark all other classes as condition classes (cf. the Extra tab in property sheet).", -3);
-      return;
-    }
-
-    for (let q of queries) {
-      if (typeof q.messages !== "undefined") {
-        Interpreter.showErrorMsg(q.messages.join(" // "), -3);
-      } else {
-        if (typeof q.warnings !== "undefined") {
-          Interpreter.showErrorMsg(q.warnings.join(" // "), -3);
-        }
-
-        const abstractQueryTable = await resolveTypesAndBuildSymbolTable(q);
-        const rootClass = abstractQueryTable["root"];
-        const result = generateSPARQLtext(abstractQueryTable);
-        // console.log(result["SPARQL_text"]);
-
-        if (result["blocking"] !== true) {
-          Session.set("generatedSparql", result["SPARQL_text"]);
-          setText_In_SPARQL_Editor(result["SPARQL_text"], result);
-          await executeSparqlString(result["SPARQL_text"]);
-        } else {
-          if (result["showSPARQL"] === true) {
-            Session.set("generatedSparql", result["SPARQL_text"]);
-            setText_In_SPARQL_Editor(result["SPARQL_text"], result);
-          } else {
-            Session.set("generatedSparql", "");
-            setText_In_SPARQL_Editor("", result);
-          }
-        }
-      }
-    }
+    await ExecuteSPARQL_for_ids(elems_in_diagram_ids, undefined, 1);
   },
 
 
@@ -69,47 +31,7 @@ Interpreter.customMethods({
     const elem_ids = Object.keys(editor.getSelectedElements());
 
     // allow single node query for every element
-    const queries = (elem_ids.length === 1)
-      ? await genAbstractQueryForElementList(elem_ids, elem_ids)
-      : await genAbstractQueryForElementList(elem_ids);
-
-    // ErrorHandling - just one query at a moment allowed
-    if (queries.length === 0) {
-      Interpreter.showErrorMsg("2 The query has to contain a main query class (orange box).", -3);
-      return;
-    } else if (queries.length > 1) {
-      Interpreter.showErrorMsg("The query has to contain exactly one main query class (orange box). Mark all other classes as condition classes (cf. the Extra tab in property sheet).", -3);
-      return;
-    }
-
-    for (let q of queries) {
-      if (typeof q.messages !== "undefined") {
-        Interpreter.showErrorMsg(q.messages.join(" // "), -3);
-      } else {
-        if (typeof q.warnings !== "undefined") {
-          Interpreter.showErrorMsg(q.warnings.join(" // "), -3);
-        }
-
-        const abstractQueryTable = await resolveTypesAndBuildSymbolTable(q);
-        const rootClass = abstractQueryTable["root"];
-        const result = generateSPARQLtext(abstractQueryTable);
-        // console.log(result["SPARQL_text"], result);
-
-        if (result["blocking"] !== true) {
-          Session.set("generatedSparql", result["SPARQL_text"]);
-          setText_In_SPARQL_Editor(result["SPARQL_text"], result);
-          await executeSparqlString(result["SPARQL_text"]);
-        } else {
-          if (result["showSPARQL"] === true) {
-            Session.set("generatedSparql", result["SPARQL_text"]);
-            setText_In_SPARQL_Editor(result["SPARQL_text"], result);
-          } else {
-            Session.set("generatedSparql", "");
-            setText_In_SPARQL_Editor("", result);
-          }
-        }
-      }
-    }
+    await ExecuteSPARQL_for_ids(elem_ids, elem_ids.length === 1 ? elem_ids : undefined, 2);
   },
 
   ExecuteSPARQL_from_component: async function () {
@@ -143,48 +65,7 @@ Interpreter.customMethods({
       await GetComponentIds(selected_elem);
 
       const elem_ids = Object.keys(visited_elems);
-      const queries = await genAbstractQueryForElementList(elem_ids);
-
-      // ErrorHandling - just one query at a moment allowed
-      if (queries.length === 0) {
-        Interpreter.showErrorMsg("3 The query has to contain a main query class (orange box).", -3);
-        return;
-      } else if (queries.length > 1) {
-        Interpreter.showErrorMsg(
-          "The query has to contain exactly one main query class (orange box). Mark all other classes as condition classes (cf. the Extra tab in property sheet).",
-          -3
-        );
-        return;
-      }
-
-      for (const q of queries) {
-        if (typeof q.messages !== "undefined") {
-          Interpreter.showErrorMsg(q.messages.join(" // "), -3);
-        } else {
-          if (typeof q.warnings !== "undefined") {
-            Interpreter.showErrorMsg(q.warnings.join(" // "), -3);
-          }
-
-          const abstractQueryTable = await resolveTypesAndBuildSymbolTable(q);
-          const rootClass = abstractQueryTable["root"];
-          const result = generateSPARQLtext(abstractQueryTable);
-          // console.log(result["SPARQL_text"]);
-
-          if (result["blocking"] !== true) {
-            Session.set("generatedSparql", result["SPARQL_text"]);
-            setText_In_SPARQL_Editor(result["SPARQL_text"], result);
-            await executeSparqlString(result["SPARQL_text"]);
-          } else {
-            if (result["showSPARQL"] === true) {
-              Session.set("generatedSparql", result["SPARQL_text"]);
-              setText_In_SPARQL_Editor(result["SPARQL_text"], result);
-            } else {
-              Session.set("generatedSparql", "");
-              setText_In_SPARQL_Editor("", result);
-            }
-          }
-        }
-      }
+      await ExecuteSPARQL_for_ids(elem_ids, undefined, 3);
     } else {
       // nothing selected
     }
@@ -238,47 +119,7 @@ Interpreter.customMethods({
 
       await GetComponentIds(selected_elem);
 
-      const queries = await genAbstractQueryForElementList(query_elements_ids, root_elements_ids);
-
-      // ErrorHandling - only one query allowed
-      if (queries.length === 0) {
-        Interpreter.showErrorMsg("4 The query has to contain a main query class (orange box).", -3);
-        return;
-      } else if (queries.length > 1) {
-        Interpreter.showErrorMsg(
-          "The query has to contain exactly one main query class (orange box). Mark all other classes as condition classes (cf. the Extra tab in property sheet).",
-          -3
-        );
-        return;
-      }
-
-      for (const q of queries) {
-        if (typeof q.messages !== "undefined") {
-          Interpreter.showErrorMsg(q.messages.join(" // "), -3);
-        } else {
-          if (typeof q.warnings !== "undefined") {
-            Interpreter.showErrorMsg(q.warnings.join(" // "), -3);
-          }
-
-          const abstractQueryTable = await resolveTypesAndBuildSymbolTable(q);
-          const rootClass = abstractQueryTable["root"];
-          const result = generateSPARQLtext(abstractQueryTable);
-
-          Session.set("generatedSparql", result["SPARQL_text"]);
-
-          if (result["blocking"] !== true) {
-            setText_In_SPARQL_Editor(result["SPARQL_text"], result);
-            await executeSparqlString(result["SPARQL_text"]);
-          } else {
-            if (result["showSPARQL"] === true) {
-              setText_In_SPARQL_Editor(result["SPARQL_text"], result);
-            } else {
-              Session.set("generatedSparql", "");
-              setText_In_SPARQL_Editor("", result);
-            }
-          }
-        }
-      }
+      await ExecuteSPARQL_for_ids(query_elements_ids, root_elements_ids, 4);
     } else {
       // nothing selected
     }
@@ -1068,11 +909,109 @@ async function simpleSchemaBox(selected_elem, n, dirRole, usedNames, onlyWhere){
 }
 
 
+//Shown in the SPARQL editors while a query is generated, which can take seconds (the names are looked up
+//on the schema server). It is not kept as the diagram's query (see keepText in sparql_form.js)
+const GENERATING_TEXT = "#generating ...";
+let text_before_generating = "";
+
+//Runs "generate", which puts its query into the SPARQL editors, and shows GENERATING_TEXT there meanwhile
+async function whileGenerating(generate) {
+  //undefined until the page has loaded the editor
+  const editor = Template.sparqlForm.yasqe3?.get();
+  if (editor) {
+    //the command can be started again before it has finished
+    if (editor.getValue() !== GENERATING_TEXT) text_before_generating = editor.getValue();
+    setText_In_SPARQL_Editor(GENERATING_TEXT);
+  }
+
+  try {
+    return await generate();
+  } finally {
+    //no query came out of it: the previous one is shown again, if the page is still the same
+    if (editor && editor === Template.sparqlForm.yasqe3.get() && editor.getValue() === GENERATING_TEXT) {
+      Session.set("generatedSparql", text_before_generating);
+      setText_In_SPARQL_Editor(text_before_generating);
+    }
+  }
+}
+
 // generate SPARQL for given id-s
 async function GenerateSPARQL_for_ids(list_of_ids, root_elements_ids) {
+  $('#vq-tab a[href="#sparql"]').tab('show');
+  await whileGenerating(() => generateQueryForIds(list_of_ids, root_elements_ids));
+}
+
+// generate SPARQL for given id-s and execute it; the number tells the commands apart in the error message
+async function ExecuteSPARQL_for_ids(list_of_ids, root_elements_ids, command_number) {
   Interpreter.destroyErrorMsg();
 
+  const diagram_id = Session.get("activeDiagram");
+  const old_results = Session.get("executedSparql");
+  const no_results = { limit_set: false, number_of_rows: 0 };
+  //the tab stays as it is until the query is executed: on "Results" the old results are not left either
+  Session.set("executedSparql", { ...no_results, waiting: true });
+
+  let sparql;
+  try {
+    sparql = await whileGenerating(() => generateQueryToExecute(list_of_ids, root_elements_ids, command_number));
+  } finally {
+    const is_same_diagram = Session.get("activeDiagram") === diagram_id;
+    if (sparql === undefined && is_same_diagram && Session.get("executedSparql")?.waiting) {
+      Session.set("executedSparql", old_results && !old_results.waiting ? old_results : no_results);
+    }
+  }
+  if (sparql !== undefined) await executeSparqlString(sparql);
+}
+
+//returns the query, or undefined if there is none to execute
+async function generateQueryToExecute(list_of_ids, root_elements_ids, command_number) {
+  //another diagram can be opened meanwhile (see generateQueryForIds)
+  const diagram_id = Session.get("activeDiagram");
+  const is_left = () => Session.get("activeDiagram") !== diagram_id;
+
   const queries = await genAbstractQueryForElementList(list_of_ids, root_elements_ids);
+  if (is_left()) return undefined;
+
+  // ErrorHandling - just one query at a moment allowed
+  if (queries.length !== 1) {
+    Interpreter.showErrorMsg(
+      queries.length === 0
+        ? `${command_number} The query has to contain a main query class (orange box).`
+        : "The query has to contain exactly one main query class (orange box). Mark all other classes as condition classes (cf. the Extra tab in property sheet).",
+      -3,
+    );
+    return undefined;
+  }
+
+  const q = queries[0];
+  if (typeof q.messages !== "undefined") {
+    Interpreter.showErrorMsg(q.messages.join(" // "), -3);
+    return undefined;
+  }
+  if (typeof q.warnings !== "undefined") {
+    Interpreter.showErrorMsg(q.warnings.join(" // "), -3);
+  }
+
+  const abstractQueryTable = await resolveTypesAndBuildSymbolTable(q);
+  if (is_left()) return undefined;
+  const result = generateSPARQLtext(abstractQueryTable);
+
+  const is_blocked = result["blocking"] === true;
+  const text = is_blocked && result["showSPARQL"] !== true ? "" : result["SPARQL_text"];
+  Session.set("generatedSparql", text);
+  setText_In_SPARQL_Editor(text);
+  return is_blocked ? undefined : text;
+}
+
+async function generateQueryForIds(list_of_ids, root_elements_ids) {
+  Interpreter.destroyErrorMsg();
+
+  //another diagram can be opened meanwhile: the query and the messages don't belong there
+  const diagram_id = Session.get("activeDiagram");
+  const is_left = () => Session.get("activeDiagram") !== diagram_id;
+
+  const queries = await genAbstractQueryForElementList(list_of_ids, root_elements_ids);
+  if (is_left()) return;
 
   // ErrorHandling - just one query at a moment allowed
   if (queries.length === 0) {
@@ -1097,6 +1036,7 @@ async function GenerateSPARQL_for_ids(list_of_ids, root_elements_ids) {
       }
 
       const abstractQueryTable = await resolveTypesAndBuildSymbolTable(q);
+      if (is_left()) return;
       const rootClass = abstractQueryTable["root"];
       const result = generateSPARQLtext(abstractQueryTable);
 
@@ -1165,8 +1105,13 @@ async function executeSparqlString(sparql, paging_info) {
     },
   };
 
+  //another diagram can be opened meanwhile: the results and the messages don't belong there (a download still does)
+  const diagram_id = list.diagramId;
+  const is_dropped = () => !paging_info?.download && Session.get("activeDiagram") !== diagram_id;
+
 	try {
 		const res = await Utilities.callMeteorMethodAsync("executeSparql", list);
+		if (is_dropped()) return;
 
 		if (res.status == 200) {
 
@@ -5802,4 +5747,5 @@ function combineWithDefinedPrefixes(knownPrefixes, prefixDeclarations){
 export {
 	executeSparqlString,
 	getClassListFromString,
+	GENERATING_TEXT,
 }

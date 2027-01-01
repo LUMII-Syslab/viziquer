@@ -6,6 +6,7 @@ import { is_system_admin } from '../../../../libs/platform/user_rights.js'
 import { Projects, Diagrams } from '../../../../db/platform/collections.js'
 
 import { dataShapes } from '../../../../custom/vq/client/js/DataShapes.js'
+import { GENERATING_TEXT } from '../../../../custom/vq/client/js/generateSPARQL_jo.js'
 
 import {
     initReactComponents,
@@ -39,6 +40,7 @@ function keepText(editor, diagram_id) {
 	editor.setValue(sessionStorage.getItem(key) ?? "");
 	editor.on("change", function () {
 		const text = editor.getValue();
+		if (text === GENERATING_TEXT) return;
 		if (text) sessionStorage.setItem(key, text);
 		else sessionStorage.removeItem(key);
 	});
