@@ -295,6 +295,16 @@ Interpreter.customMethods({
 
 		Session.set("plain", plain);
 
+		//the address names the view (?plain=1), so a reload or a copied link shows the same one. The
+		//router reads it only when a page opens: FlowRouter.setQueryParams would build the page again and
+		//lose an unsaved query, so only the address is replaced (the router takes the path for Back and
+		//Forward from history.state)
+		const url = new URL(window.location.href);
+		if (plain.showDiagram == "none") url.searchParams.set("plain", "1");
+		else url.searchParams.delete("plain");
+		const path = url.pathname + url.search + url.hash;
+		window.history.replaceState({ ...window.history.state, path }, "", path);
+
 		//both views are always on the page, one of them hidden. A SPARQL editor created while hidden
 		//can't measure its text and keeps it invisible, so the one shown now is refreshed once visible
 		Tracker.afterFlush(function() {
