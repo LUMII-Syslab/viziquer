@@ -2,6 +2,7 @@
 // LayoutInfo
 
 const { BoxCompartments } = require("../../Boxes/box_compartments");
+const { warning } = require("./line_routing_other.js");
 
 //******************************************************************************
 function my_layout_diagram(diagram) {

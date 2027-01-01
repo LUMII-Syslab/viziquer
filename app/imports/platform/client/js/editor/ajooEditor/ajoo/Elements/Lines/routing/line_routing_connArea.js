@@ -13,6 +13,7 @@ import {
   reconvert,
   convert,
   koef,
+  warning,
 } from "./line_routing_other.js";
 
 //******************************************************************************
@@ -245,7 +246,9 @@ ConnArea.prototype.processSegms = function () {
       //            pairV = this.getValueOfPair(pair);
       if (pair === undefined || pair[0] >= pair[1])
         warning(
-          "ConnArea.prototype.processSegms wrong pair " + pair.toString(),
+          //pair can be undefined here, and then pair.toString() crashed
+          // "ConnArea.prototype.processSegms wrong pair " + pair.toString(),
+          "ConnArea.prototype.processSegms wrong pair " + pair,
         );
       else {
         pairV = self.getValueOfPair(pair);
