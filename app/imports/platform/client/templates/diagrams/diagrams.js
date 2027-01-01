@@ -401,7 +401,9 @@ Template.defaultDiagramsView.helpers({
       var sort_by_str = user_version_settings.diagramsSortBy;
       var sort_by = get_sort_by_object(sort_by_str);
 
-      return Diagrams.find(query, { $sort: sort_by }).map(function (diagram) {
+      //Minimongo's option is "sort": "$sort" was ignored, so the list was never sorted
+      // return Diagrams.find(query, { $sort: sort_by }).map(function (diagram) {
+      return Diagrams.find(query, { sort: sort_by }).map(function (diagram) {
         diagram.projectId = proj_id;
         diagram.versionId = version_id;
 
@@ -519,10 +521,12 @@ Template.treeDiagramsView.helpers({
       sort_by = get_sort_by_object(sort_by_str);
     }
 
-    sort_by = sort_by || { name: 1 };
+    // sort_by = sort_by || { name: 1 };
+    sort_by = sort_by || compare_names;
 
     //selecting diagrams that have no parents
-    return Diagrams.find(parent_query, { $sort: sort_by }).map(
+    // return Diagrams.find(parent_query, { $sort: sort_by }).map(
+    return Diagrams.find(parent_query, { sort: sort_by }).map(
       function (diagram) {
         return build_diagram_tree(
           diagram,
@@ -852,9 +856,19 @@ function get_panel_type() {
   }
 }
 
+//Alphabetical order for Minimongo's sort: { name: 1 } compares character codes, so "apple" came
+//after "Zebra" and "Diagram 10" before "Diagram 2"
+function compare_names(a, b) {
+  return String(a.name ?? "").localeCompare(String(b.name ?? ""), undefined, {
+    sensitivity: "base",
+    numeric: true,
+  });
+}
+
 function get_sort_by_object(item_type) {
   var items = {
-    alphabetTopDown: { name: 1 },
+    // alphabetTopDown: { name: 1 },
+    alphabetTopDown: compare_names,
     dateTopDown: { createdAt: -1 },
     popularTopDown: { seenCount: -1 },
   };
