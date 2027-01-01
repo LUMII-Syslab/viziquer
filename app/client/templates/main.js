@@ -2,7 +2,7 @@ import { Template } from 'meteor/templating';
 import { FlowRouter } from 'meteor/ostrio:flow-router-extra'
 import { ClientStorage } from 'ClientStorage';
 
-import { Users, ProjectsUsers, Projects, Tools } from '../../imports/db/platform/collections.js'
+import { Users, ProjectsUsers, Projects, Tools, Diagrams } from '../../imports/db/platform/collections.js'
 import { project_tool_group } from '../../imports/platform/client/js/utilities/utils.js'
 import { i18n } from 'meteor/universe:i18n';
 
@@ -122,9 +122,20 @@ Template.userT.events({
 //End of user
 
 Meteor.startup(() => {
+  //The page title: on project pages the diagram's and the project's name first, as a narrow browser
+  //tab shows only the start
   Tracker.autorun(() => {
+    const project_id = FlowRouter.getParam("projectId");
+    const names = [];
+    if (project_id) {
+      const fields = { name: 1 };
+      names.push(Diagrams.findOne({ _id: FlowRouter.getParam("_id") }, { fields })?.name);
+      names.push(Projects.findOne({ _id: project_id }, { fields })?.name);
+    }
     const toolGroup = Session.get("toolGroup");
-    document.title = `${toolGroup || ""} App`;
+    //the visitors of a public diagram don't get the tool, so its name is not known there
+    if (toolGroup) names.push(`${toolGroup} App`);
+    document.title = names.filter(Boolean).join(" – ") || "App";
   });
 
   //The tool name in the navbar and the page title. On a project page it is the tool of the page's
