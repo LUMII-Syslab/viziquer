@@ -151,9 +151,11 @@
                   <tr>
                     <td>{{index}}</td>
                     <td>
-                        <a id="{{_id}}" href="{{pathFor 'userProfile'}}">
+                        {{!-- there is no userProfile route, so the link led to a 404
+                        <a id="{{_id}}" href="{{pathFor 'userProfile'}}"> --}}
+                        <span id="{{_id}}">
                             {{name}} {{surname}}
-                        </a>
+                        </span>
                     </td>
                     <td>{{email}}</td>
 
@@ -194,13 +196,13 @@
             <div class="panel-body">
                 <div class="row">
                     <div class="col-xs-6 col-sm-12 col-md-6 text-center">
-                        <a href="{{pathFor 'userProfile'}}">
+                        {{!-- there is no userProfile route, so the link led to a 404
+                        <a href="{{pathFor 'userProfile'}}"> --}}
                             <img
                                 src="{{profileImage}}"
                                 alt="User Avatar"
                                 class="img-thumbnail user-avatar-size"
                             />
-                        </a>
                     </div>
                     <!-- /.col -->
                     <div class="col-xs-6 col-sm-12 col-md-6">

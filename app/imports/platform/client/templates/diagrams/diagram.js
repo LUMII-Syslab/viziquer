@@ -250,21 +250,34 @@ Template.diagramTemplate.events({
     let footer = $(".footer");
 
     let hidden_class = "hidden";
-    let new_height = screen.height * 0.7;
+    let current_height = $("#ajoo_scene").height();
+    // let new_height = screen.height * 0.7;
+    let new_height;
 
     // show footer
     if (footer.hasClass(hidden_class)) {
       footer.removeClass("hidden").show();
-      new_height = new_height * 0.4;
-      // new_height = 20;
+      //back to the height before the footer was hidden (it became 28% of the screen height)
+      // new_height = new_height * 0.4;
+      new_height = template.heightWithFooter || current_height;
     }
 
     // hide footer
     else {
       footer.addClass("hidden").hide();
+      template.heightWithFooter = current_height;
+      //never lower than before: on a low screen hiding the footer made the editor smaller
+      new_height = Math.max(screen.height * 0.7, current_height);
     }
 
     update_editor_size(Interpreter.editor.size.state.width, new_height);
+    //the diagram area only grows with the editor: with the footer shown again, it kept the height it
+    //had without the footer, and a scroll bar for the empty space. The stage is fitted first: still
+    //wider than the editor (the page got its scroll bar back), it would itself cause scroll bars.
+    if (!footer.hasClass(hidden_class)) {
+      Interpreter.editor.size.fitStageToContainer();
+      Interpreter.editor.size.recomputeStageBorders();
+    }
   },
 });
 

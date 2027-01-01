@@ -244,8 +244,11 @@
         </button>
         {{/if}}
 
+        {{!-- without the route's parameters the link was "/project/diagram/type/version", a 404;
+              it is now the same link as in the default view
+              href="{{pathFor 'diagram'}}" --}}
         <a
-            href="{{pathFor 'diagram'}}"
+            href="{{pathFor 'diagram' projectId=this.projectId _id=this._id diagramTypeId=this.diagramTypeId versionId=this.versionId editMode='editMode'}}"
             style="text-decoration: none"
             class="diagram-title"
             diagramId="{{_id}}"

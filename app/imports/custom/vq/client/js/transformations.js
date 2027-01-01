@@ -292,6 +292,13 @@ Interpreter.customMethods({
 		}
 
 		Session.set("plain", plain);
+
+		//both views are always on the page, one of them hidden. A SPARQL editor created while hidden
+		//can't measure its text and keeps it invisible, so the one shown now is refreshed once visible
+		Tracker.afterFlush(function() {
+			const shown = plain.showDiagram == "none" ? Template.sparqlForm_see_results.yasqe : Template.sparqlForm.yasqe3;
+			shown?.get()?.refresh();
+		});
 	},
 
 	VQgetGraphInstructions: function() {

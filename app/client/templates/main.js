@@ -10,6 +10,15 @@ import "./main.html";
 i18n.setLocale('en');
 Template.registerHelper('_', function (key, options) {
   const params = (options && options.hash) || {};
+  //context=X picks the text "key_X", if there is one. tap:i18n did this, universe:i18n doesn't know
+  //contexts: every item of the sort menu was "sort_by", and a member's role was "Role".
+  const { context } = params;
+  if (context !== undefined && context !== null && context !== '') {
+    const variant = `${key}_${context}`;
+    const text = i18n.__(variant, params);
+    //a missing text comes back as its key
+    if (text !== variant) return text;
+  }
   return i18n.__(key, params);
 });
 

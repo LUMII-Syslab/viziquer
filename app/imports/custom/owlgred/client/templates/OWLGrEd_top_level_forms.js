@@ -49,8 +49,9 @@ Template.OWLGRED_createProjectModal.helpers({
       var tt = {};
       if ( t.toolGroup && t.toolGroup === OWLGrEdToolGroup)
         tt = {_id: t._id, name: t.name};
-      else if ( t.toolGroup === undefined)
-        tt = {_id: t._id, name: t.name};
+      //a tool without toolGroup is an old ViziQuer configuration (as in client/templates/main.js)
+      // else if ( t.toolGroup === undefined)
+      //   tt = {_id: t._id, name: t.name};
 
       if ( tt._id !== undefined) {
         if ( t.name === "OWLGrEd" || t.name === "OWLGRED") {
@@ -247,7 +248,9 @@ Template.OWLGrEd_diagramsToolbar_buttons.helpers({
   isOWLGrEProj: function() {
     const project = Projects.findOne({ _id: Session.get("activeProject") });
   	const tool = Tools.findOne({_id: project.toolId});
-    if ( (tool.toolGroup && tool.toolGroup === OWLGrEdToolGroup) || tool.toolGroup === undefined)
+    //a tool without toolGroup is an old ViziQuer configuration; it got the buttons of both tools
+    // if ( (tool.toolGroup && tool.toolGroup === OWLGrEdToolGroup) || tool.toolGroup === undefined)
+    if ( tool.toolGroup === OWLGrEdToolGroup)
       return true;
     else
       return false;
