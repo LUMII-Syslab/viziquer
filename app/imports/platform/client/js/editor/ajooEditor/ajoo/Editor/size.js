@@ -81,7 +81,7 @@ Size.prototype = {
     size.fitStageToContainer();
   },
 
-  //the stage position without the scroll offset: (0, 0) unless the stage was dragged (panning).
+  //the stage position without the scroll offset: (0, 0) unless zooming out left one (see zoomTo).
   //Code that used stage.x() and stage.y() when the stage was as large as the diagram uses this.
   getStageOffset: function () {
     var size = this;
@@ -157,7 +157,7 @@ Size.prototype = {
 
     var culling = size.editor.culling;
 
-    //from the diagram's origin, without the stage offset that zooming out (or panning) leaves:
+    //from the diagram's origin, without the stage offset that zooming out leaves:
     //it would be an empty margin in the image
     var offset = size.getStageOffset();
     var position = stage.position();

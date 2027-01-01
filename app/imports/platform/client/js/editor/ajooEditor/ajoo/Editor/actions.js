@@ -91,10 +91,13 @@ var Actions = function (editor, action_name) {
 
     Selecting: {
       start: function (e) {
-        new Event(editor, "clickedOnDiagram", e);
+        //with Command or Ctrl, the rectangle adds to the selection
+        var is_adding = actions.isAddingToSelection(e);
+        new Event(editor, is_adding ? "pressedOnDiagram" : "clickedOnDiagram", e);
 
-        var selection_rect = new SelectionRect(editor);
+        var selection_rect = new SelectionRect(editor, is_adding);
         actions.state.object = selection_rect;
+        actions.watchWindow();
       },
 
       move: function () {
@@ -154,16 +157,27 @@ var Actions = function (editor, action_name) {
 
     PanningDrag: {
       start: function (e) {
-        new Event(editor, "clickedOnDiagram", e);
+        new Event(editor, "pressedOnDiagram", e);
 
         var panning_drag = new PanningDrag(editor);
-        panning_drag.startDragging();
+        var point = mouse_client_position(e.evt);
+        panning_drag.startDragging(point.x, point.y);
         actions.state.object = panning_drag;
+        actions.state.event = e;
+        actions.watchWindow();
       },
+
+      //there is no "move": the canvas also follows the mouse outside (see watchWindow)
 
       finish: function () {
         var object = actions.state.object;
         object.finishDragging();
+
+        //a click on the empty canvas clears the selection, panning keeps it
+        if (!object.isMoved) {
+          editor.unSelectElements(undefined, true);
+          new Event(editor, "clickedOnDiagram", actions.state.event);
+        }
       },
     },
 
@@ -242,20 +256,62 @@ Actions.prototype = {
     actions.options[action_name].start(param);
   },
 
+  //Command (on a Mac) or Ctrl is pressed
+  isAddingToSelection: function (ev) {
+    return Boolean(ev && ev.evt && (ev.evt.metaKey || ev.evt.ctrlKey));
+  },
+
+  //A drag of the empty canvas (panning or a selection rectangle) does not end at the canvas border:
+  //the mouse button can be released outside, where the stage gets no event
+  watchWindow: function () {
+    var actions = this;
+    $(window)
+      .off(".ajooCanvasDrag")
+      .on("mousemove.ajooCanvasDrag touchmove.ajooCanvasDrag", function (e) {
+        var ev = e.originalEvent;
+
+        //the button was released where the page did not notice it
+        if (ev.buttons === 0) {
+          actions.finish({ evt: { which: 1 } });
+          return;
+        }
+
+        if (actions.state.name === "PanningDrag") {
+          var point = mouse_client_position(ev);
+          actions.state.object.dragging(point.x, point.y);
+        }
+      })
+      .on("mouseup.ajooCanvasDrag touchend.ajooCanvasDrag touchcancel.ajooCanvasDrag", function () {
+        actions.finish({ evt: { which: 1 } });
+      });
+  },
+
+  //What a drag of the empty canvas does: it pans; with Shift it selects with a rectangle; with Command
+  //or Ctrl the rectangle adds to the selection
   start: function (ev) {
     var actions = this;
     var editor = actions.editor;
 
-    editor.unSelectElements(undefined, true);
+    var mouse_state_obj = editor.getMouseStateObject();
+    var palette = editor.getPalette();
+
+    var is_adding = false;
+    var is_panning = false;
+    if (mouse_state_obj.isLeftClick(ev) && !palette.isPressed() && !editor.isAction()) {
+      is_adding = actions.isAddingToSelection(ev);
+      is_panning = !is_adding && !ev.evt.shiftKey && editor.isPanningEnabled();
+    }
+
+    //panning clears the selection at its end, if it was only a click
+    // editor.unSelectElements(undefined, true);
+    if (!is_adding && !is_panning) editor.unSelectElements(undefined, true);
 
     //if the mouse left button is clicked
-    var mouse_state_obj = editor.getMouseStateObject();
     if (mouse_state_obj.isLeftClick(ev)) {
       //saves mouse state
       mouse_state_obj.mouseDown(ev);
 
       //if palette button is pressed, then starts creating a new element
-      var palette = editor.getPalette();
       if (palette.isPressed()) {
         var pressed_button = palette.getPressedButton();
         if (pressed_button.type === "Box") {
@@ -266,13 +322,7 @@ Actions.prototype = {
 
       //starts creating the selection rect
       else if (!editor.isAction()) {
-        if (editor.isSelectionEmpty()) {
-          if (editor.isPanningEnabled()) {
-            actions.startAction("PanningDrag", ev);
-          } else {
-            actions.startAction("Selecting", ev);
-          }
-        }
+        actions.startAction(is_panning ? "PanningDrag" : "Selecting", ev);
       }
     }
   },
@@ -328,8 +378,15 @@ Actions.prototype = {
   reset: function () {
     var actions = this;
     actions.state = {};
+    $(window).off(".ajooCanvasDrag");
   },
 };
+
+//the position of a mouse or a touch event in client coordinates
+function mouse_client_position(ev) {
+  var point = (ev.touches && ev.touches[0]) || ev;
+  return { x: point.clientX, y: point.clientY };
+}
 
 var EditorHandlers = function (actions) {
   var editor = actions.editor;
@@ -368,13 +425,14 @@ var EditorHandlers = function (actions) {
     // }
   });
 
-  //if mouse leaves the editor and the selection was started
+  //if mouse leaves the editor
   stage.on("mouseleave touchend contentMouseleave", function (e) {
     editor.setCursorStyle("default");
-    if (editor.action && editor.action.name === "Selecting") {
-      actions.finish(e);
-      return;
-    }
+    //a selection goes on when the mouse comes back (and there is no editor.action, so this never ran)
+    // if (editor.action && editor.action.name === "Selecting") {
+    //   actions.finish(e);
+    //   return;
+    // }
   });
 
   // stage.on("dblclick dbltap contentDblclick contentDblTap", function(ev) {

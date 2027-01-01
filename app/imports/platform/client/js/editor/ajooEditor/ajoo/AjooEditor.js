@@ -59,7 +59,8 @@ var AjooEditor = function (settings) {
   scene_html += " style='float: left";
   scene_html += "width:" + scene_width + "px; height:" + scene_height + "px;";
   //the scene scrolls over the diagram area; the stage covers only its visible part (see Editor/size.js)
-  scene_html += "overflow: auto; position: relative";
+  //dragging the canvas must not select the texts beside it
+  scene_html += "overflow: auto; position: relative; -webkit-user-select: none; user-select: none";
   scene_html += "'></div>";
   $("#" + settings.container).append(scene_html);
 
@@ -70,6 +71,9 @@ var AjooEditor = function (settings) {
   });
 
   editor.getSceneContainer().on("mouseleave", function () {
+    //these go on: a selection when the mouse comes back, panning also outside (see actions.js)
+    if (["Selecting", "PanningDrag"].includes(editor.getActionName())) return;
+
     editor.actions.finish({ evt: { which: 1 } });
   });
 
@@ -180,6 +184,7 @@ AjooEditor.prototype = {
   destroy: function () {
     var editor = this;
     if (editor.size && editor.size.resizeObserver) editor.size.resizeObserver.disconnect();
+    if (editor.actions) editor.actions.reset();
     if (editor.paletteStage) editor.paletteStage.destroy();
     if (editor.stage) editor.stage.destroy();
   },

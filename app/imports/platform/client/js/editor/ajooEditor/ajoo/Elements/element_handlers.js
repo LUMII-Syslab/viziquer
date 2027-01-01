@@ -50,9 +50,10 @@ function ElementMouseDown(element) {
       editor.actions.reset();
       editor.actions.startAction("NewElement", element);
     } else {
-      //if ctrl key is used to add elements to the selected
+      //if ctrl key (or Command on a Mac) is used to add elements to the selected
       var evt = e.evt;
-      if (evt.ctrlKey || evt.shiftKey) {
+      // if (evt.ctrlKey || evt.shiftKey) {
+      if (evt.ctrlKey || evt.metaKey || evt.shiftKey) {
         //removes element from selected
         if (selected[id]) {
           editor.unSelectElements([element], true);

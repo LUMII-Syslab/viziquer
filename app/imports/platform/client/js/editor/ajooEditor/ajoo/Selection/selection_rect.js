@@ -1,6 +1,7 @@
 import Event from "../Editor/events.js";
 
-var SelectionRect = function (editor) {
+//is_adding: the elements are added to the selection
+var SelectionRect = function (editor, is_adding) {
   var selectionRect = this;
 
   selectionRect.editor = editor;
@@ -24,6 +25,9 @@ var SelectionRect = function (editor) {
     var selection_elems = _.filter(
       selectionRect.editor.getElements(),
       function (element) {
+        //is selected already: selecting it again would move it
+        if (is_adding && editor.getSelectedElements()[element._id]) return false;
+
         //selecting boxes
         if (element.type === "Box") {
           var shape_size = element.getSize();

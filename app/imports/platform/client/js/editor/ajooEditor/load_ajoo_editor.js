@@ -78,7 +78,9 @@ Interpreter.loadAjooEditor = function (diagram) {
       // compartmentLayout: "processOrientedFlow",
     },
 
-    isPanningEnabled: false,
+    //dragging the empty canvas pans; with Shift, Command or Ctrl it selects (see start in actions.js)
+    // isPanningEnabled: false,
+    isPanningEnabled: true,
 
     palette: { settings: diagram_type.palette },
     selectionStyle: diagram_type.selectionStyle,
@@ -112,6 +114,11 @@ function get_event_functions() {
 
       var obj_type = get_object_type(list.elementId);
       Interpreter.executeExtensionPoint(obj_type, "resizeElement", list);
+    },
+
+    //a drag of the empty canvas starts that can keep the selection
+    pressedOnDiagram: function () {
+      Interpreter.hideContextMenu();
     },
 
     //Clicks
