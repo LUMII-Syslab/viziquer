@@ -27,6 +27,17 @@ Template.registerHelper('appVersion', function() {
   return Meteor.settings.public?.appVersion || 'Development';
 });
 
+//The sidebar, hidden with the button in the navbar: kept in the browser, as each route builds the
+//layout again
+const HIDDEN_SIDEBAR_KEY = "hiddenSidebar";
+const isSidebarHidden = new ReactiveVar(localStorage.getItem(HIDDEN_SIDEBAR_KEY) !== null);
+
+Template.mainLayout.helpers({
+  sidebarState: function() {
+    return isSidebarHidden.get() ? "sidebar-hide" : "";
+  },
+});
+
 Template.nav.helpers({
 
     skin: function() {
@@ -39,6 +50,7 @@ Template.nav.helpers({
 
 Template.nav.events({
 
+  //narrow screens: slides the sidebar in beside the page, until the next page
   "click #sidebarToggle": function(e) {
     e.preventDefault();
 
@@ -56,15 +68,10 @@ Template.nav.events({
   "click #menuToggle": function(e) {
     e.preventDefault();
 
-    var side_bar_class = "sidebar-hide";
-
-    var side_bar = $("#wrapper");
-    if (side_bar.hasClass(side_bar_class))
-      side_bar.removeClass(side_bar_class);
-    else
-      side_bar.addClass(side_bar_class);
-
-    return;
+    const isHidden = !isSidebarHidden.get();
+    isSidebarHidden.set(isHidden);
+    if (isHidden) localStorage.setItem(HIDDEN_SIDEBAR_KEY, "true");
+    else localStorage.removeItem(HIDDEN_SIDEBAR_KEY);
   },
 
 

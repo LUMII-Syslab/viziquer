@@ -564,12 +564,8 @@ FlowRouter.route("/profile", {
   action(params, queryParams) {
     Session.set("activePanelItem", reset_variable());
     Session.set("toolGroup", PLATFORM_TITLE);
-    this.render("mainLayoutWithHeader", {
-      main: "profile",
-      ribbon: "profileRibbon",
-      header: "profileHeader",
-    });
-    // BlazeLayout.render('mainLayoutWithHeader', {main: 'profile', ribbon: 'profileRibbon', header: 'profileHeader'});
+    this.render("mainLayout", { main: "profile", ribbon: "profileRibbon" });
+    // BlazeLayout.render('mainLayout', {main: 'profile', ribbon: 'profileRibbon'});
   },
 });
 

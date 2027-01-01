@@ -60,11 +60,12 @@
 </body>
 
 
+<!-- The layout of every page behind the login -->
 <template name="mainLayout">
 
     {{#if currentUser}}
         <div class="pace-down" style="">
-            <div id="wrapper" class="preload sidebar-mini">
+            <div id="wrapper" class="preload sidebar-mini {{sidebarState}}">
                 {{> nav}}
                 {{> panel}}
                 <div id="main-container">
@@ -81,51 +82,6 @@
                 </div> <!-- End of main-container -->
             </div> <!-- End of wrapper -->
         </div>
-    {{else}}
-        {{> notLoggedIn}}
-    {{/if}}
-
-</template>
-
-<template name="mainLayoutWithHeader">
-    {{#if currentUser}}
-        <div id="wrapper" class="preload sidebar-mini">
-            {{> nav}}
-            {{> panel}}
-            <div id="main-container">
-                <!-- MAIN CONTENT -->
-
-                <!-- {{> yield region='ribbon'}} -->
-                <!-- {{> yield region='header'}} -->
-                {{> Template.dynamic template=ribbon}}
-                {{> Template.dynamic template=header}}
-
-                <div class="padding-md">
-
-                    {{> Template.dynamic template=main}}
-                    <!-- {{> yield}} -->
-
-                </div>
-            </div> <!-- End of main-container -->
-        </div> <!-- End of wrapper -->
-
-    {{else}}
-        {{> notLoggedIn}}
-    {{/if}}
-</template>
-
-<template name="mainLayoutWithoutRibbon">
-    {{#if currentUser}}
-        <div id="wrapper" class="preload sidebar-mini">
-            {{> nav}}
-            {{> panel}}
-            <div id="main-container">
-                {{> Template.dynamic template=main}}
-
-                <!-- {{> yield}} -->
-            </div> <!-- End of main-container -->
-        </div> <!-- End of wrapper -->
-
     {{else}}
         {{> notLoggedIn}}
     {{/if}}
