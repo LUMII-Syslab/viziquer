@@ -857,17 +857,23 @@ const getProperties = async (dssClient, yasqeClass, endpointData, token) => {
 export const postProcessPropertySuggestion = (yasqe, token, suggestedString) => {
 	const completedString = postprocessIriCompletion(yasqe, token, suggestedString, autocompletionData.namespaceData);
 	autocompletionData.tokenMap[completedString] = autocompletionData.propertydata[suggestedString] ?? null;
-	if (!autocompletionData.tokenMap[completedString].prefix) {
+	// Classes come without a prefix and a name: these are taken from the completed string. The schema's default
+	// prefix is empty (":WebResource"), so the ":" can also come first; "> 0" gave "undefined:undefined"
+	if (!autocompletionData.tokenMap[completedString]?.prefix) {
 		if (completedString.startsWith("<")) {
 			autocompletionData.tokenMap[completedString] = null;
-		} else if (completedString.indexOf(":") > 0) {
+		// } else if (completedString.indexOf(":") > 0) {
+		} else if (autocompletionData.tokenMap[completedString]) {
 			autocompletionData.tokenMap[completedString].prefix = completedString.split(":")[0];
 		}
 	}
-	if (!autocompletionData.tokenMap[completedString].localName) {
+	// the entry is null for a name without a known prefix ("<...>"); reading its name emptied the whole list
+	// if (!autocompletionData.tokenMap[completedString].localName) {
+	if (autocompletionData.tokenMap[completedString] && !autocompletionData.tokenMap[completedString].localName) {
 		if (completedString.startsWith("<")) {
 			autocompletionData.tokenMap[completedString] = null;
-		} else if (completedString.indexOf(":") > 0) {
+		// } else if (completedString.indexOf(":") > 0) {
+		} else {
 			autocompletionData.tokenMap[completedString].localName = completedString.split(":")[1];
 		}
 	}
