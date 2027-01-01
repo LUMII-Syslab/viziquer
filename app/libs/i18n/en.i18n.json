@@ -289,6 +289,9 @@
 	"show_attributes": "Show the attributes",
 	"hide_bottom_pane": "Hide the pane below the diagram",
 	"show_bottom_pane": "Show the pane below the diagram",
+	"migrate_refused": "This project can't be migrated to {$tool}: that tool has none of the project's diagram types. Nothing was changed.",
+	"migrate_projects_refused": "Projects migrated: {$migrated}. Not migrated: {$refused}, because the target tool has none of their diagram types.",
+	"migrate_failed": "The migration failed.",
 	"toolbar_name": "{$name}",
 	"toolbar_name_Permissions": "Permissions",
 

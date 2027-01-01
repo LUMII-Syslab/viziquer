@@ -289,6 +289,9 @@
 	"show_attributes": "Rādīt atribūtus",
 	"hide_bottom_pane": "Paslēpt paneli zem diagrammas",
 	"show_bottom_pane": "Rādīt paneli zem diagrammas",
+	"migrate_refused": "Projektu nevar migrēt uz {$tool}: šajā rīkā nav neviena no projekta diagrammu tipiem. Nekas netika mainīts.",
+	"migrate_projects_refused": "Migrētie projekti: {$migrated}. Nemigrētie: {$refused}, jo mērķa rīkā nav neviena no to diagrammu tipiem.",
+	"migrate_failed": "Migrācija neizdevās.",
 	"toolbar_name": "__name__",
 	"toolbar_name_Permissions": "Tiesības",
 

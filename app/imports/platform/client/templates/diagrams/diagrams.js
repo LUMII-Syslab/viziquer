@@ -932,19 +932,48 @@ function build_diagram_tree(
   return diagram;
 }
 
+Template.migrateForm.onCreated(function () {
+  //the key of the error text, with the tool it is about
+  this.error = new ReactiveVar();
+  this.isRunning = new ReactiveVar(false);
+});
+
 Template.migrateForm.helpers({
   tools: function () {
     return Tools.find({ isDeprecated: { $ne: true }, name: { $ne: '_Configurator' } });
   },
+
+  error: function () {
+    return Template.instance().error.get();
+  },
+
+  isRunning: function () {
+    return Template.instance().isRunning.get();
+  },
 });
 
 Template.migrateForm.events({
-  "click #migrate-to": function () {
-    $("#migrate-form").modal("hide");
-    var tool_name = $("#migrate-tools").find(":selected").attr("value");
+  "show.bs.modal #migrate-form, change #migrate-tools": function (e, template) {
+    template.error.set();
+  },
+
+  //the dialog stays open until the server answers, and shows why it refused
+  "click #migrate-to": function (e, template) {
+    var tool_name = template.$("#migrate-tools").find(":selected").attr("value");
+    template.error.set();
+    template.isRunning.set(true);
     Meteor.call("migrate", {
       projectId: Session.get("activeProject"),
       toolName: tool_name,
+    }, function (err) {
+      template.isRunning.set(false);
+      if (err) {
+        console.error("Error in migrate", err);
+        const text = err.error === "no-common-diagram-types" ? "migrate_refused" : "migrate_failed";
+        template.error.set({ text, tool: tool_name });
+        return;
+      }
+      $("#migrate-form").modal("hide");
     });
   },
 });

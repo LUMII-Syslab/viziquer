@@ -225,6 +225,11 @@
                             </div>
                         </div>
                     </form>
+                    {{#with message}}
+                    <div class="alert alert-danger" role="alert">
+                        {{_ text migrated=migrated refused=refused}}
+                    </div>
+                    {{/with}}
                 </div>
                 <div class="modal-footer">
                     <button
@@ -236,9 +241,9 @@
                     </button>
                     <button
                         id="ok-migrate-project-form"
+                        disabled={{isRunning}}
                         type="button"
                         class="btn btn-primary"
-                        data-dismiss="modal"
                     >
                         {{_ "ok"}}
                     </button>

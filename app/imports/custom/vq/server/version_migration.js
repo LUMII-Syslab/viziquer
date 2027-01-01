@@ -4,12 +4,19 @@ import { Tools, ToolVersions, Versions, DiagramTypes, ElementTypes, CompartmentT
 Meteor.methods({
 
 	migrate: async function(list) {
-		if (!await is_project_admin(Meteor.userId(), list)) return;
+		//the dialog shows the errors (the first two cases just returned, which looked like a success)
+		if (!await is_project_admin(Meteor.userId(), list)) {
+			throw new Meteor.Error('access-denied', 'No rights to migrate this project');
+		}
 
 		var target_tool = await Tools.findOneAsync({name: list.toolName});
 		if (!target_tool) {
 			console.error("No target tool", list.toolName);
-			return;
+			throw new Meteor.Error('no-target-tool', 'The target tool does not exist');
+		}
+
+		if (!await has_common_diagram_type(target_tool, list.projectId)) {
+			throw new Meteor.Error('no-common-diagram-types', "The target tool has none of the project's diagram types");
 		}
 
 		await migrateProjectByTool(target_tool, list);
@@ -24,9 +31,18 @@ Meteor.methods({
 				return;
 			}
 
+			//the configurator's dialog shows how many projects were refused
+			const result = {migrated: 0, refused: 0};
 			await Projects.find({toolId: list.toolId}).forEachAsync(async function(project) {
+				if (!await has_common_diagram_type(target_tool, project._id)) {
+					console.error("Project not migrated, no common diagram types", project._id);
+					result.refused++;
+					return;
+				}
 				await migrateProjectByTool(target_tool, {projectId: project._id,});
+				result.migrated++;
 			});
+			return result;
 		}
 	},
 
@@ -60,6 +76,22 @@ Meteor.methods({
 	},
 });
 
+
+//The migration matches diagram types by their names. Without a common one it would change only the
+//project's tool: the diagrams would keep their old types and open on the page of the new tool.
+//A project without diagrams can go to any tool.
+async function has_common_diagram_type(target_tool, project_id) {
+	const diagrams = await Diagrams.find({projectId: project_id}, {fields: {diagramTypeId: 1}}).fetchAsync();
+	if (diagrams.length === 0) return true;
+
+	const type_ids = [...new Set(diagrams.map((diagram) => diagram.diagramTypeId))];
+	const types = await DiagramTypes.find({_id: {$in: type_ids}}, {fields: {name: 1}}).fetchAsync();
+	const common_type = await DiagramTypes.findOneAsync({
+		toolId: target_tool._id,
+		name: {$in: types.map((type) => type.name)},
+	});
+	return !!common_type;
+}
 
 async function migrateProjectByTool(target_tool, list) {
 

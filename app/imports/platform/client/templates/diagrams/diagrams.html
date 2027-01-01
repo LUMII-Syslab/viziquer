@@ -689,6 +689,9 @@
                             </div>
                         </div>
                     </form>
+                    {{#with error}}
+                    <div class="alert alert-danger" role="alert">{{_ text tool=tool}}</div>
+                    {{/with}}
                 </div>
                 <div class="modal-footer">
                     <button
@@ -700,6 +703,7 @@
                     </button>
                     <button
                         id="migrate-to"
+                        disabled={{isRunning}}
                         type="button"
                         class="btn btn-primary"
                     >

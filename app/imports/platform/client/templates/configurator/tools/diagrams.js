@@ -48,20 +48,50 @@ Template.toolDiagrams.events({
   },
 });
 
+Template.migrateProjectForm.onCreated(function () {
+  //the key of the text about the result, with the number of projects
+  this.message = new ReactiveVar();
+  this.isRunning = new ReactiveVar(false);
+});
+
 Template.migrateProjectForm.helpers({
   tools: function () {
     return Tools.find({ isDeprecated: { $ne: true } });
   },
+
+  message: function () {
+    return Template.instance().message.get();
+  },
+
+  isRunning: function () {
+    return Template.instance().isRunning.get();
+  },
 });
 
 Template.migrateProjectForm.events({
-  "click #ok-migrate-project-form": function (e, templ) {
-    $("#migrate-form").modal("hide");
-    var target_tool_id = $("#migrate-tools").find(":selected").attr("value");
+  "show.bs.modal #migrate-project-form, change #migrate-tools": function (e, templ) {
+    templ.message.set();
+  },
 
+  //the dialog closes if every project was migrated, otherwise it shows how many were refused
+  "click #ok-migrate-project-form": function (e, templ) {
+    var target_tool_id = templ.$("#migrate-tools").find(":selected").attr("value");
+
+    templ.message.set();
+    templ.isRunning.set(true);
     Meteor.call("migrateProject", {
       toolId: Session.get("toolId"),
       targetToolId: target_tool_id,
+    }, function (err, result) {
+      templ.isRunning.set(false);
+      if (err || !result) {
+        console.error("Error in migrateProject", err);
+        templ.message.set({ text: "migrate_failed" });
+      } else if (result.refused > 0) {
+        templ.message.set({ text: "migrate_projects_refused", ...result });
+      } else {
+        $("#migrate-project-form").modal("hide");
+      }
     });
   },
 });
