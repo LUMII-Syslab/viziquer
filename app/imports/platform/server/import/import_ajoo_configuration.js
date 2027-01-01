@@ -82,6 +82,10 @@ ImportAjooConfiguration.prototype = {
   },
 
   importTool: async function (tool) {
+    //VQ_configuration_legacy_latest.json has no tool section: the import stopped here with an error
+    //and left a tool without diagram types. Such a tool gets the toolbar every configuration names.
+    if (!tool) tool = { toolbar: "diagramsToolbar" };
+
     await Tools.updateAsync(
       { _id: this.toolId },
       {

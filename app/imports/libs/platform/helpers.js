@@ -212,6 +212,15 @@ async function get_configurator_tool_id() {
 //matched literally: otherwise a "(" made the query fail, and a crafted pattern could make it slow
 const escape_regex = (text) => String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+//Alphabetical order of documents by name, for Array.sort and Minimongo's sort: { name: 1 } compares
+//character codes, so "apple" came after "Zebra" and "Diagram 10" before "Diagram 2"
+function compare_names(a, b) {
+  return String(a.name ?? "").localeCompare(String(b.name ?? ""), undefined, {
+    sensitivity: "base",
+    numeric: true,
+  });
+}
+
 function convert_assoc_array_to_array(assoc_array) {
   var array = [];
   for (var key in assoc_array) {
@@ -228,4 +237,5 @@ export {
   get_configurator_tool_id,
   convert_assoc_array_to_array,
   escape_regex,
+  compare_names,
 };

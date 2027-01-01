@@ -251,7 +251,8 @@ Template.diagram_log.helpers({
 
     return DiagramLogs.find(
       { diagramId: Session.get("activeDiagram") },
-      { $sort: { createdAt: -1 } },
+      // { $sort: { createdAt: -1 } },
+      { sort: { createdAt: -1 } },
     ).map(function (diagram_log) {
       var user = Users.findOne({ systemId: diagram_log.authorId });
       if (user) {

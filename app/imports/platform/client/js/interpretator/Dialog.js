@@ -692,7 +692,8 @@ const Dialog = {
     var compartments = [];
     CompartmentTypes.find(
       { elementTypeId: list.elementTypeId },
-      { $sort: { index: 1 } },
+      // { $sort: { index: 1 } },
+      { sort: { index: 1 } },
     ).forEach(function (compart_type) {
       if (
         compart_type.inputType &&

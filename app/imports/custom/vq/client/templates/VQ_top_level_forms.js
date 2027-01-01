@@ -3,6 +3,7 @@ import { Projects, Tools } from '../../../../db/platform/collections.js'
 import './VQ_top_level_forms.html'
 import { dataShapes } from '../../../../custom/vq/client/js/DataShapes.js'
 import { Services } from '../../../../db/platform/collections.js'
+import { compare_names } from '../../../../libs/platform/helpers.js'
 import { Utilities, reset_variable } from '../../../../platform/client/js/utilities/utils.js'
 
 const VQToolGroup = 'VQ';
@@ -93,7 +94,8 @@ Template.VQcreateProjectModal.helpers({
     let result = [];
     let resultAll = [];
     let tool_id = "";
-    Tools.find({ isDeprecated: {$ne: true},}, {$sort: {name: 1}}).forEach(
+    // Tools.find({ isDeprecated: {$ne: true},}, {$sort: {name: 1}}).forEach(
+    Tools.find({ isDeprecated: {$ne: true},}).forEach(
       function(t) {
         let tt = {};
         resultAll.push(t);
@@ -118,7 +120,9 @@ Template.VQcreateProjectModal.helpers({
     }
 
     console.log(resultAll, result)
-    return result;
+    //sorted here ("$sort" was ignored), so that the preselected tool above stays the same
+    // return result;
+    return result.sort(compare_names);
 	},
 	services: function() {
 		return Template.VQcreateProjectModal.services.get();

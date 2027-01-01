@@ -126,9 +126,9 @@ Meteor.methods({
             }
             if (!toolGroup) {
               // FIXME-TOOLGROUPS
-              if (configurationFile.toLowerCase.includes('owl')) {
+              if (configurationFile.toLowerCase().includes('owl')) {
                 toolGroup = "OWLGrEd";
-              } else if (configurationFile.toLowerCase.includes('viziquer') || configurationFile.toLowerCase.includes('vq')) {
+              } else if (configurationFile.toLowerCase().includes('viziquer') || configurationFile.toLowerCase().includes('vq')) {
                 toolGroup = "VQ";
               } else {
                 toolGroup = "Unknown Tool";

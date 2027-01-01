@@ -18,6 +18,8 @@ import { Services } from "../../../../db/platform/collections.js";
 
 import { dataShapes } from "../../../../custom/vq/client/js/DataShapes.js";
 
+import { compare_names } from "../../../../libs/platform/helpers.js";
+
 import "./diagrams.html";
 import { joined_date } from "../../js/utilities/time_utilities.js";
 
@@ -101,7 +103,8 @@ Template.diagramsRibbon.events({
   //shows dialog window to enter diagram name
   "click #add": function (e) {
     let dt = [];
-    for (const d of DiagramTypes.find({}, { $sort: { name: 1 } })) {
+    // for (const d of DiagramTypes.find({}, { $sort: { name: 1 } })) {
+    for (const d of DiagramTypes.find({}, { sort: compare_names })) {
       let e = { _id: d._id, name: d.name };
       if (d.name === "Query") e.selected = "selected";
       dt.push(e);
@@ -854,15 +857,6 @@ function get_panel_type() {
   } else {
     return "";
   }
-}
-
-//Alphabetical order for Minimongo's sort: { name: 1 } compares character codes, so "apple" came
-//after "Zebra" and "Diagram 10" before "Diagram 2"
-function compare_names(a, b) {
-  return String(a.name ?? "").localeCompare(String(b.name ?? ""), undefined, {
-    sensitivity: "base",
-    numeric: true,
-  });
 }
 
 function get_sort_by_object(item_type) {

@@ -2,6 +2,7 @@ import { Template } from "meteor/templating";
 import { FlowRouter } from "meteor/ostrio:flow-router-extra";
 
 import { Utilities } from "../../js/utilities/utils.js";
+import { time_interval_from_given_date } from "../../js/utilities/time_utilities.js";
 import {
   Notifications,
   Users,
@@ -35,7 +36,8 @@ Template.notificationsDropDownT.helpers({
   notifications: function () {
     var notifications = Notifications.find(
       { receiver: Session.get("userSystemId") },
-      { $sort: { createdAt: -1 }, $limit: 6 },
+      // { $sort: { createdAt: -1 }, $limit: 6 },
+      { sort: { createdAt: -1 }, limit: 6 },
     );
     return process_notifications(notifications);
   },
@@ -136,7 +138,8 @@ function accept_invitation(e) {
 
 function process_notifications(notifications_cursor) {
   return notifications_cursor.map(function (notification) {
-    notification.time = "123"; // TODO - šo funkciju neatrod time_interval_from_given_date(notification.createdAt);
+    // notification.time = "123"; // TODO - šo funkciju neatrod time_interval_from_given_date(notification.createdAt);
+    notification.time = time_interval_from_given_date(notification.createdAt);
 
     if (
       notification.type === "NewVersion" ||

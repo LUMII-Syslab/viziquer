@@ -196,7 +196,8 @@ async function add_compartments_by_values(list, compartments) {
 
   await CompartmentTypes.find(
     { _id: { $in: compart_ids } },
-    { $sort: { index: 1 } },
+    // { $sort: { index: 1 } },
+    { sort: { index: 1 } },
   ).forEachAsync(async function (compart_type, i) {
     await add_compartment(
       compart_type,
@@ -212,7 +213,8 @@ async function add_compartments_by_values(list, compartments) {
 async function add_compartments(list) {
   await CompartmentTypes.find(
     { elementTypeId: list.elementTypeId },
-    { $sort: { index: 1 } },
+    // { $sort: { index: 1 } },
+    { sort: { index: 1 } },
   ).forEachAsync(async function (compart_type) {
     if (
       compart_type.inputType &&

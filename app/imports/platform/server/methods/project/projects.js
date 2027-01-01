@@ -293,11 +293,22 @@ async function afterInsert(user_id_in, doc) {
   var tool_id = doc.toolId;
   var date = new Date();
 
-  //selects the last tool version
-  var tool_version = await ToolVersions.findOneAsync(
-    { toolId: tool_id },
-    { $sort: { createdAt: -1 } },
-  );
+  //selects the last tool version: the last published one, as in toolVersions.js, because a newer
+  //"New" version is a draft being edited in the configurator. A tool that was never published (an
+  //imported configuration) has only its "New" version. ("$sort" was ignored, so it was the first one.)
+  // var tool_version = await ToolVersions.findOneAsync(
+  //   { toolId: tool_id },
+  //   { $sort: { createdAt: -1 } },
+  // );
+  var tool_version =
+    (await ToolVersions.findOneAsync(
+      { toolId: tool_id, status: "Published" },
+      { sort: { publishedAt: -1 } },
+    )) ||
+    (await ToolVersions.findOneAsync(
+      { toolId: tool_id },
+      { sort: { createdAt: -1 } },
+    ));
   if (!tool_version) {
     // console.error("There is no tool version for tool: ", tool_id);
     return;

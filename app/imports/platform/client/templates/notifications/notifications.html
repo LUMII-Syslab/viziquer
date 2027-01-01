@@ -19,9 +19,9 @@
         {{#each notifications}}
           <li>
             {{#if version}}
+              {{!-- there is no archive route, so the link led nowhere: href="{{pathFor 'archive'}}" --}}
               <a
                   class="clearfix notification version"
-                  href="{{pathFor 'archive'}}"
                   id="{{_id}}"
               >
                   <div class="detail">

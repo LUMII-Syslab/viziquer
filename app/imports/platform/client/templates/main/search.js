@@ -27,7 +27,8 @@ Template.searchMenu.helpers({
         var sort = {};
         sort["users." + Session.get("userSystemId")] = -1;
 
-        var limit = { $sort: sort, $limit: 10 };
+        // var limit = { $sort: sort, $limit: 10 };
+        var limit = { sort: sort, limit: 10 };
 
         return selecting_searches(query, limit);
       },
@@ -44,7 +45,8 @@ Template.searchMenu.helpers({
 function selecting_searches(query, limit) {
   if (!query) query = {};
 
-  if (!limit) limit = { $sort: { counter: -1 }, limit: 10 };
+  // if (!limit) limit = { $sort: { counter: -1 }, limit: 10 };
+  if (!limit) limit = { sort: { counter: -1 }, limit: 10 };
 
   var searches = Searches.find(query, limit);
   var res = searches.map(function (search, i) {

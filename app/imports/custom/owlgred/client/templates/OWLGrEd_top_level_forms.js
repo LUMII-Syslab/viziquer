@@ -3,6 +3,7 @@ import { Projects, Tools } from '../../../../db/platform/collections.js'
 import './OWLGrEd_top_level_forms.html'
 import { dataShapes } from '../../../../custom/vq/client/js/DataShapes.js'
 import { Services } from '../../../../db/platform/collections.js'
+import { compare_names } from '../../../../libs/platform/helpers.js'
 import { Utilities, reset_variable } from '../../../../platform/client/js/utilities/utils.js'
 
 const OWLGrEdToolGroup = 'OWLGrEd';
@@ -40,7 +41,8 @@ Template.OWLGRED_createProjectModal.helpers({
 	},
 	//synchronous (Minimongo), so the helper stays reactive
 	tools: function() {
-    var tools = Tools.find({ isDeprecated: {$ne: true},}, {$sort: {name: 1}}).fetch();
+    // var tools = Tools.find({ isDeprecated: {$ne: true},}, {$sort: {name: 1}}).fetch();
+    var tools = Tools.find({ isDeprecated: {$ne: true},}).fetch();
 
 		var result = {tools:[]};
 		var tool_id = "";
@@ -67,6 +69,8 @@ Template.OWLGRED_createProjectModal.helpers({
 			tool_id = result.tools[0]._id;
 		}
 
+		//sorted here ("$sort" was ignored), so that the preselected tool above stays the same
+		result.tools.sort(compare_names);
 
 		return result;
 	},

@@ -238,12 +238,12 @@
     "notifications_user_rejected": "<p class='no-margin'>You have rejected the invitation for the project <strong>{$project}</strong> from <i>{$person}</i></p>",
     "notifications_user_confirmed": "<p class='no-margin'>You have accepted the invitation in the project <strong>{$project}</strong> from <i>{$person}</i></p>",
 
-   	"notifications_user_changed_Admin": "<p class='no-margin'>Your role has been changed to <strong><i>Admin</i></strong> in <strong>{$project}</strong>by <i>{$person}</i></p>",
-   	"notifications_user_changed_Reader": "<p class='no-margin'>Your role has been changed to <strong><i>Reader</i></strong> in <strong>{$project}</strong>by <i>{$person}</i></p>",
+   	"notifications_user_changed_Admin": "<p class='no-margin'>Your role has been changed to <strong><i>Admin</i></strong> in <strong>{$project}</strong> by <i>{$person}</i></p>",
+   	"notifications_user_changed_Reader": "<p class='no-margin'>Your role has been changed to <strong><i>Reader</i></strong> in <strong>{$project}</strong> by <i>{$person}</i></p>",
 
     "notifications_new_version": "<p class='no-margin'>A new version <strong><span class='label label-info m-left-xs'>#{$version}</span></strong> is created in the project <strong>{$project}</strong> by <i>{$person}</i></p>",
     "notifications_delete_version": "<p class='no-margin'>The version <strong><span class='label label-danger m-left-xs'>#{$version}</span></strong> has been deleted from the project <strong>{$project}</strong> by <i>{$person}</i></p>",
-    "notifications_publish_version": "<p class='no-margin'> The version <strong><span class='label label-success m-left-xs'>#{$version}</span></strong> is published in the project <strong>{$project}</strong>by <i>{$person}</i></p>",
+    "notifications_publish_version": "<p class='no-margin'> The version <strong><span class='label label-success m-left-xs'>#{$version}</span></strong> is published in the project <strong>{$project}</strong> by <i>{$person}</i></p>",
 
     "time_since_seconds": "a few seconds ago",
     "time_since_minute": "{$number} minute ago",

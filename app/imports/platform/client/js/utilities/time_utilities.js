@@ -69,6 +69,10 @@ function time_interval_from_given_date(date, current_date) {
             if (res === 1) tmp = "month";
             //diff_text = res + " " + tmp + " ago";
             diff_text = { number: res, time: tmp };
+          } else {
+            //a year or more had no text
+            res = Math.round(diff / mili_secs_in_year);
+            diff_text = { number: res, time: res === 1 ? "year" : "years" };
           }
         }
       }
@@ -153,4 +157,4 @@ function get_current_date() {
   return new Date();
 }
 
-export { joined_date };
+export { joined_date, time_interval_from_given_date };
