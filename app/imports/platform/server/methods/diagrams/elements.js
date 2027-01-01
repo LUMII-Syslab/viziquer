@@ -35,7 +35,7 @@ Elements.after.insert(async function (user_id, doc) {
     userId: user_id,
     action: "added",
     time: new Date(),
-    actionData: { elementTypeId: doc.elementTypeId },
+    actionData: { elementTypeId: doc.elementTypeId, elementId: doc._id },
   };
 
   var action = build_diagram_notification(user_id, doc, edit);
@@ -719,7 +719,8 @@ async function delete_elements(system_id, list) {
     userId: system_id,
     action: "deleted",
     time: new Date(),
-    actionData: { elementNames: list.elementNames },
+    //elementIds: the action history takes the names of deleted elements from here, by their ids
+    actionData: { elementNames: list.elementNames, elementIds: element_list },
   };
 
   var notification = build_diagram_notification(system_id, list, edit);

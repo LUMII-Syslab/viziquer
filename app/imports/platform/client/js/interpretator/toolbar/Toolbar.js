@@ -256,6 +256,10 @@ Template.diagram_log.onDestroyed(function () {
 
 Template.diagram_log.helpers({
   logs: function () {
+    //collected for the first entry only: this helper also runs while the dialog is closed
+    let names;
+    const element_label = (elem_id) => get_element_label(elem_id, (names ??= collect_element_names()));
+
     return DiagramLogs.find(
       { diagramId: Session.get("activeDiagram") },
       // { $sort: { createdAt: -1 } },
@@ -282,21 +286,28 @@ Template.diagram_log.helpers({
         });
         if (elem_type) name = elem_type.name;
 
+        //entries written before elementId was added to them tell only the type
+        elem_id = action_data.elementId;
+        if (elem_id) {
+          var label = element_label(elem_id);
+          name = label === `unnamed ${name} (${elem_id})` ? `${name} (${elem_id})` : `${name}: ${label}`;
+        }
+
         lines = ["Added element " + name];
       } else if (diagram_log.action === "resized") {
         var elem_id = action_data.elementId;
-        name = build_element_names_array([elem_id])[0];
+        name = element_label(elem_id);
 
         lines = ["Resized element " + name];
       } else if (diagram_log.action === "moved") {
         var moved = [...(action_data.boxes || []), ...(action_data.lines || [])];
 
-        lines = ["Moved elements:", ...list_items(build_element_names_array(moved))];
+        lines = ["Moved elements:", ...list_items(moved.map(element_label))];
       } else if (diagram_log.action === "deleted") {
         lines = ["Deleted elements:", ...list_items(action_data.elementNames)];
       } else if (diagram_log.action === "style") {
         elem_id = action_data.elementId;
-        name = build_element_names_array([elem_id])[0];
+        name = element_label(elem_id);
 
         lines = ["Updated style " + name];
       } else if (diagram_log.action === "updated") {
@@ -305,12 +316,12 @@ Template.diagram_log.helpers({
         var attr_type = CompartmentTypes.findOne({ _id: action_data.compartmentTypeId });
         var attribute = attr_type ? ` "${attr_type.label || attr_type.name}"` : "";
         elem_id = action_data.elementId;
-        var of_element = elem_id ? " of " + build_element_names_array([elem_id])[0] : "";
+        var of_element = elem_id ? " of " + element_label(elem_id) : "";
 
         lines = [
           "Updated attribute" + attribute + of_element + ":",
-          "old value: " + (action_data.oldValue ?? ""),
-          "new value: " + (action_data.newValue ?? ""),
+          "old value: " + (action_data.oldValue || "(empty)"),
+          "new value: " + (action_data.newValue || "(empty)"),
         ];
       }
 
@@ -347,35 +358,48 @@ function add_toolbar_button(res, toolbar_item, editable) {
   }
 }
 
+//The elements as the action history shows them: "name (_id)"
 function build_element_names_array(elementIds) {
-  return _.map(elementIds, function (elem_id) {
-    var name = elem_id;
+  const names = collect_element_names();
+  return _.map(elementIds, (elem_id) => get_element_label(elem_id, names));
+}
 
-    var compart = Compartments.findOne({
-      isObjectRepresentation: true,
-      elementId: elem_id,
-    });
-    if (compart) {
-      name = compart.value;
-    } else {
-      var elem = Elements.findOne({ _id: elem_id });
+function get_element_label(elem_id, names) {
+  const elem = Elements.findOne({ _id: elem_id });
 
-      //if there is no element object, then element is deleted
-      if (!elem) {
-        name = elem_id + "(deleted)";
-      }
+  //if there is no element object, then the element is deleted
+  if (!elem) return `${names.deleted[elem_id] || elem_id} (deleted)`;
 
-      //if there is an element, then adding its type
-      else {
-        var elem_type = ElementTypes.findOne({ _id: elem.elementTypeId });
-        if (elem_type) {
-          name = elem_id + "(" + elem_type.name + ")";
-        }
-      }
-    }
+  const elem_type = ElementTypes.findOne({ _id: elem.elementTypeId });
+  return `${names.existing[elem_id] || "unnamed " + (elem_type?.name || "element")} (${elem_id})`;
+}
 
-    return name;
+//Names by element id. An element's name is its attribute marked as the object representation or, as
+//the ViziQuer and OWLGrEd configurations mark none, the one called "Name". All names are collected
+//in one pass: an entry about moved elements can list hundreds of them.
+function collect_element_names() {
+  const existing = {};
+  const name_types = CompartmentTypes.find({ name: "Name" }).map((type) => type._id);
+  Compartments.find({
+    $or: [{ compartmentTypeId: { $in: name_types } }, { isObjectRepresentation: true }],
+  }).forEach((compart) => {
+    if (existing[compart.elementId] && !compart.isObjectRepresentation) return;
+
+    //some names have many lines (a data schema's properties)
+    const name = String(compart.input || compart.value || "").replace(/\s+/g, " ").trim();
+    existing[compart.elementId] = name.length > 80 ? name.slice(0, 80) + "…" : name;
   });
+
+  //a deleted element's name is in the entry about its deletion, which is newer than the others about
+  //it and so is always loaded with them
+  const deleted = {};
+  DiagramLogs.find({ action: "deleted" }).forEach(({ actionData }) => {
+    _.each(actionData?.elementIds, (elem_id, i) => {
+      deleted[elem_id] = actionData.elementNames?.[i];
+    });
+  });
+
+  return { existing, deleted };
 }
 
 export { build_element_names_array };

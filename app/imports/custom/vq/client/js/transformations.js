@@ -124,7 +124,8 @@ Interpreter.customMethods({
 		let value = input;
 
 		let elem = await createVQ_Element(Session.get("activeElement"));
-		let group_by_value = elem.getCompartmentValue("Group by this");
+		//(without await this was a Promise, which was saved as the value of "Group by this")
+		let group_by_value = await elem.getCompartmentValue("Group by this");
 
 		if (input !== "" && input !== null) {
 			let proj = await Projects.findOneAsync({_id: Session.get("activeProject")});
@@ -179,7 +180,8 @@ Interpreter.customMethods({
 		let value = input;
 
 		let elem = await createVQ_Element(elem_id);
-		let instance_input = elem.getCompartmentValue("Instance") || "";
+		//(without await "{group} [object Promise]" replaced the instance)
+		let instance_input = (await elem.getCompartmentValue("Instance")) || "";
 
 		// if (instance_input == "") {
 			// value = "";

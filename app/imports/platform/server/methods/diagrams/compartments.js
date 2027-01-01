@@ -20,22 +20,14 @@ Compartments.after.update(
 
     //if element compartment was updated
     if (doc.elementId) {
-      var prev_doc = this.previous;
+      const old_value = history_value(this.previous);
+      const new_value = history_value(doc);
 
-      var edit = {
-        action: "updated",
-        time: new Date(),
-        actionData: {
-          oldValue: prev_doc.value,
-          newValue: doc.value,
-          elementId: doc.elementId,
-          compartmentTypeId: doc.compartmentTypeId,
-        },
-      };
-
-      var action = build_diagram_notification(user_id, doc, edit);
-
-      await DiagramLogs.insertAsync(action);
+      //not for a changed style or index only, or a value written again. A sub-attribute can change
+      //without changing the value: this is logged
+      if (old_value !== new_value || !_.isEqual(this.previous.subCompartments, doc.subCompartments)) {
+        await log_attribute_change(user_id, doc, old_value, new_value);
+      }
     }
   },
 );
@@ -69,6 +61,11 @@ Meteor.methods({
 
         await Compartments.insertAsync(compart_in);
         // Compartments.insert(compart_in, {trimStrings: false});
+
+        //an attribute filled in for the first time. Logged here and not in an insert hook: drawing,
+        //pasting or importing an element inserts its compartments too
+        const new_value = history_value(compart_in);
+        if (new_value !== "") await log_attribute_change(user_id, compart_in, "", new_value);
 
         if (list.elementStyleUpdate) {
           await Elements.updateAsync(
@@ -105,7 +102,7 @@ Meteor.methods({
         update.valueLC = list.value.toLowerCase();
 
         if (list.value === "" && list.input === "") {
-          await Compartments.removeAsync({
+          await clear_attribute(user_id, {
             _id: list.id,
             projectId: list.projectId,
             versionId: list.versionId,
@@ -141,7 +138,7 @@ Meteor.methods({
     ) {
       if (!list.compartmentId) return;
 
-      await Compartments.removeAsync({
+      await clear_attribute(user_id, {
         _id: list.compartmentId,
         projectId: list.projectId,
         versionId: list.versionId,
@@ -169,6 +166,71 @@ Meteor.methods({
     }
   },
 });
+
+//an attribute's value as the action history shows it: many checkboxes have a blank value, and only
+//their input tells true or false. A blank text (like OWLGrEd's horizontal lines) counts as empty.
+function history_value(compart) {
+  const texts = [compart.value, compart.input].filter((text) => !_.isObject(text));
+  return texts.find((text) => String(text ?? "").trim() !== "") ?? "";
+}
+
+//A field with a list (like the class name in ViziQuer) saves on each typed character: changes of the
+//same attribute that follow each other within this time become one entry of the action history
+const SAME_EDIT_MILLISECONDS = 5000;
+
+//writes a changed attribute of an element into the action history
+async function log_attribute_change(user_id, compart, old_value, new_value) {
+  if (!compart.elementId) return;
+
+  const now = new Date();
+  const last = await DiagramLogs.findOneAsync(
+    { diagramId: compart.diagramId },
+    { sort: { createdAt: -1 } },
+  );
+  if (
+    last?.action === "updated" &&
+    last.authorId === user_id &&
+    now - last.createdAt < SAME_EDIT_MILLISECONDS &&
+    last.actionData.elementId === compart.elementId &&
+    last.actionData.compartmentTypeId === compart.compartmentTypeId &&
+    last.actionData.newValue === old_value
+  ) {
+    //changed back to what it was
+    if (old_value !== new_value && last.actionData.oldValue === new_value) {
+      await DiagramLogs.removeAsync({ _id: last._id });
+    } else {
+      await DiagramLogs.updateAsync(
+        { _id: last._id },
+        { $set: { createdAt: now, "actionData.newValue": new_value } },
+      );
+    }
+    return;
+  }
+
+  const edit = {
+    action: "updated",
+    time: now,
+    actionData: {
+      oldValue: old_value,
+      newValue: new_value,
+      elementId: compart.elementId,
+      compartmentTypeId: compart.compartmentTypeId,
+    },
+  };
+
+  await DiagramLogs.insertAsync(build_diagram_notification(user_id, compart, edit));
+}
+
+//removes the compartment of an attribute that was cleared, and logs the value it had
+async function clear_attribute(user_id, query) {
+  const compart = await Compartments.findOneAsync(query);
+  if (!compart) return;
+
+  await Compartments.removeAsync({ _id: compart._id });
+
+  const old_value = history_value(compart);
+  if (old_value !== "") await log_attribute_change(user_id, compart, old_value, "");
+}
 
 //leaves out other fields, like projectId, that would move the object to another project
 function only_style(update) {
