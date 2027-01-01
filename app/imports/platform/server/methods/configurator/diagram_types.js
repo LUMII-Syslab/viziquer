@@ -50,7 +50,8 @@ Meteor.methods({
       dgr_list.createdBy = user_id;
       dgr_list.editorType = list.editorType;
 
-      dgr_list.imageUrl = "https://placehold.co/770x347";
+      //no picture yet: the client shows its own one (diagram_image in client utils.js)
+      // dgr_list.imageUrl = "https://placehold.co/770x347";
       //dgr_list.edit = {action: "new", time: time, userId: user_id};
       dgr_list.parentDiagrams = [];
       dgr_list.allowedGroups = [];

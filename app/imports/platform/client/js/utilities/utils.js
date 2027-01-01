@@ -192,4 +192,11 @@ function tools_of_group(group) {
     .filter((tool) => tool_group(tool) === group);
 }
 
-export { reset_variable, project_tool_group, tools_of_group, Utilities };
+//The picture of a diagram in the lists. A diagram gets its own one when it is first edited; until then
+//it has none, or (if it is older) the address of a picture on placehold.co, an outside server.
+function diagram_image(image_url) {
+  const has_image = image_url && !/^https?:\/\/(via\.)?placehold/.test(image_url);
+  return has_image ? image_url : "/img/no-diagram-image.svg";
+}
+
+export { reset_variable, project_tool_group, tools_of_group, diagram_image, Utilities };

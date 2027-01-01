@@ -445,7 +445,8 @@ function build_diagram(list, user_id) {
   var time = new Date();
   list.createdAt = time;
   list.createdBy = user_id;
-  list.imageUrl = "https://placehold.co/770x347";
+  //no picture yet: the client shows its own one (diagram_image in client utils.js)
+  // list.imageUrl = "https://placehold.co/770x347";
   ((list.edit = { action: "new", time: time, userId: user_id }),
     (list.parentDiagrams = []));
   list.allowedGroups = [];

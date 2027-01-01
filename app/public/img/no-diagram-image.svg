@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 770 347" preserveAspectRatio="xMidYMid slice">
+  <rect width="770" height="347" fill="#eef0f2"/>
+  <g fill="none" stroke="#b9c0c7" stroke-width="6">
+    <rect x="345" y="92" width="80" height="50" rx="6"/>
+    <rect x="265" y="205" width="80" height="50" rx="6"/>
+    <rect x="425" y="205" width="80" height="50" rx="6"/>
+    <path d="M385 142v32M305 205v-31h160v31"/>
+  </g>
+</svg>

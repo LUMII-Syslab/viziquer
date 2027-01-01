@@ -2,7 +2,7 @@ import { Template } from "meteor/templating";
 
 import { FlowRouter } from "meteor/ostrio:flow-router-extra";
 
-import { Utilities } from "../../../js/utilities/utils.js";
+import { Utilities, diagram_image } from "../../../js/utilities/utils.js";
 import {
   Tools,
   Diagrams,
@@ -15,6 +15,7 @@ import "./diagrams.html";
 Template.toolDiagrams.helpers({
   diagrams: function () {
     return Diagrams.find({}, { sort: { name: 1 } }).map(function (diagram) {
+      diagram.imageUrl = diagram_image(diagram.imageUrl);
       return diagram;
     });
   },

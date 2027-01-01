@@ -136,7 +136,8 @@ var ImportTDAConfiguration = {
       createdBy: self.userId,
       editorType: "ajooEditor",
 
-      imageUrl: "https://placehold.co/770x347",
+      //no picture yet: the client shows its own one (diagram_image in client utils.js)
+      // imageUrl: "https://placehold.co/770x347",
       parentDiagrams: [],
       allowedGroups: [],
       editing: {},

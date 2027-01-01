@@ -3,7 +3,7 @@ import { Template } from "meteor/templating";
 import { FlowRouter } from "meteor/ostrio:flow-router-extra";
 
 import { Interpreter } from "../../../../client/lib/interpreter.js";
-import { Utilities, project_tool_group } from "../../js/utilities/utils.js";
+import { Utilities, diagram_image, project_tool_group } from "../../js/utilities/utils.js";
 import {
   UserVersionSettings,
   Projects,
@@ -409,6 +409,7 @@ Template.defaultDiagramsView.helpers({
         diagram.versionId = version_id;
 
         diagram.date = joined_date(diagram.createdAt);
+        diagram.imageUrl = diagram_image(diagram.imageUrl);
 
         if (is_edit_mode) {
           diagram.isEditMode = true;
@@ -568,8 +569,9 @@ Template.treeDiagramsView.events({
     var diagram_id = diagram_container.attr("id");
     var diagram = Diagrams.findOne({ _id: diagram_id });
     if (diagram) {
-      var img_src = diagram.imageUrl;
-      var img = '<img class="tree-diagram-image" src="' + img_src + '">';
+      //not glued into HTML: the address is stored by a method, so it could bring a script with it
+      // var img = '<img class="tree-diagram-image" src="' + img_src + '">';
+      var img = $('<img class="tree-diagram-image">').attr("src", diagram_image(diagram.imageUrl));
 
       var diagram_obj = diagram_container.find(
         '[diagramId="' + diagram_id + '"]',
