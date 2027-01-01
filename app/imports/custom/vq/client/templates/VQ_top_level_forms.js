@@ -1,33 +1,17 @@
 import { Template } from 'meteor/templating';
-import { Projects, Tools } from '../../../../db/platform/collections.js'
+import { Projects } from '../../../../db/platform/collections.js'
 import './VQ_top_level_forms.html'
 import { dataShapes } from '../../../../custom/vq/client/js/DataShapes.js'
 import { Services } from '../../../../db/platform/collections.js'
 import { compare_names } from '../../../../libs/platform/helpers.js'
-import { Utilities, reset_variable } from '../../../../platform/client/js/utilities/utils.js'
+import { Utilities, reset_variable, tools_of_group } from '../../../../platform/client/js/utilities/utils.js'
 
 const VQToolGroup = 'VQ';
 const VQToolGroupName = 'ViziQuer';
 
 Template.VQ_structureRibbon_button.helpers({
   isVQ: function() {
-  	const tool = Tools.findOne({toolGroup: VQToolGroup, isDeprecated: {$ne: true}});
-    console.log('Template.VQ_structureRibbon_button.helpers -- isVQ')
-    //console.log('Iekš Template.VQ_structureRibbon_button.helpers', tool, Tools.findOne({isDeprecated: {$ne: true}}))
-	  if ( tool !== undefined ) {
-	   return true;
-    }
-	  else {
-      let rez = false;
-      Tools.find({ isDeprecated: {$ne: true},}).forEach(
-        function(t) {
-          if ( t.toolGroup === undefined) {
-            rez = true;
-          }
-        }
-      );
-		  return rez;
-    }
+    return tools_of_group(VQToolGroup).length > 0;
 	},
   toolGroupName: function() {
     return VQToolGroupName;
@@ -52,7 +36,6 @@ Template.VQcreateProjectModal.allSchemas = new ReactiveVar();
 Template.VQcreateProjectModal.schemaTags = new ReactiveVar([{name:"First", display_name: "", title: ""}, {name:"All", display_name: "All schemas", title: "All schemas"}]);
 
 Template.VQcreateProjectModal.rendered = async function() {
-  const tool = await Tools.findOneAsync({toolGroup: VQToolGroup, isDeprecated: {$ne: true}});
   console.log('Template.VQcreateProjectModal.rendered')
 	const rr = await dataShapes.getOntologiesAndTags();
 	const tags = rr.tags;
@@ -92,23 +75,15 @@ Template.VQcreateProjectModal.helpers({
     //const tools = await Tools.find({ isDeprecated: {$ne: true},}, {$sort: {name: 1}}).fetchAsync();
 
     let result = [];
-    let resultAll = [];
     let tool_id = "";
-    // Tools.find({ isDeprecated: {$ne: true},}, {$sort: {name: 1}}).forEach(
-    Tools.find({ isDeprecated: {$ne: true},}).forEach(
-      function(t) {
-        let tt = {};
-        resultAll.push(t);
-        if (((t.toolGroup && t.toolGroup === VQToolGroup)|| t.toolGroup === undefined) && t.name !== '_Configurator') {
-          tt = {_id: t._id, name: t.name};
-          if (t.name ===  VQToolGroupName || t.name === 'Viziquer' || t.name === 'ViziQuer') {
-            tt["selected"] = "selected";
-            tool_id = t._id;
-          }
-          result.push(tt);
-        }
+    for (const t of tools_of_group(VQToolGroup)) {
+      const tt = {_id: t._id, name: t.name};
+      if (t.name ===  VQToolGroupName || t.name === 'Viziquer' || t.name === 'ViziQuer') {
+        tt["selected"] = "selected";
+        tool_id = t._id;
       }
-    );
+      result.push(tt);
+    }
 
     if ( tool_id === "" && result.length > 0) {
 			result[0]["selected"] = "selected";
@@ -119,7 +94,6 @@ Template.VQcreateProjectModal.helpers({
 			await setServices (tool_id);
     }
 
-    console.log(resultAll, result)
     //sorted here ("$sort" was ignored), so that the preselected tool above stays the same
     // return result;
     return result.sort(compare_names);
@@ -295,15 +269,6 @@ function filterSchemas(filter) {
 //----------------------------------------------------------------------------------------------
 
 Template.VQ_diagramsToolbar_buttons.helpers({
-  isVQProj: function() {
-    console.log('VQ_diagramsToolbar_buttons.helpers -  isVQProj')
-    const project = Projects.findOne({ _id: Session.get("activeProject") });
-  	const tool = Tools.findOne({_id: project.toolId});
-    if ( (tool.toolGroup && tool.toolGroup === VQToolGroup) || tool.toolGroup === undefined)
-      return true;
-    else
-      return false;
-	},
   shemaName: function() {
     const project = Projects.findOne({ _id: Session.get("activeProject") });
     if (project.schema !== undefined) {

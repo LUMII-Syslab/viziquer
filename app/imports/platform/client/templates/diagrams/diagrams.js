@@ -3,7 +3,7 @@ import { Template } from "meteor/templating";
 import { FlowRouter } from "meteor/ostrio:flow-router-extra";
 
 import { Interpreter } from "../../../../client/lib/interpreter.js";
-import { Utilities } from "../../js/utilities/utils.js";
+import { Utilities, project_tool_group } from "../../js/utilities/utils.js";
 import {
   UserVersionSettings,
   Projects,
@@ -164,17 +164,15 @@ Template.diagramsRibbon.helpers({
 
 // End of diagramsRibbon template
 
+//The buttons of each tool group in the diagram list, with the dialogs they open
+const TOOL_BUTTONS = {
+  VQ: "VQ_diagramsToolbar_buttons",
+  OWLGrEd: "OWLGrEd_diagramsToolbar_buttons",
+};
+
 Template.diagramsToolbar.helpers({
-  isOWLGrEd: function () {
-    const project = Projects.findOne({ _id: Session.get("activeProject") });
-    const tool = Tools.findOne({ _id: project.toolId });
-    console.log('helper - isOWlGrEd', project, tool)
-    if ( tool.toolGroup && tool.toolGroup === 'OWLGrEd' ) {
-      return true;
-    }
-    else {
-      return false;
-    }
+  toolButtons: function () {
+    return TOOL_BUTTONS[project_tool_group(Session.get("activeProject"))];
   },
   hasSchema: function () {
     var project_id = Session.get("activeProject");

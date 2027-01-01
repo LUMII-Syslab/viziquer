@@ -1,22 +1,17 @@
 import { Template } from 'meteor/templating';
-import { Projects, Tools } from '../../../../db/platform/collections.js'
+import { Projects } from '../../../../db/platform/collections.js'
 import './OWLGrEd_top_level_forms.html'
 import { dataShapes } from '../../../../custom/vq/client/js/DataShapes.js'
 import { Services } from '../../../../db/platform/collections.js'
 import { compare_names } from '../../../../libs/platform/helpers.js'
-import { Utilities, reset_variable } from '../../../../platform/client/js/utilities/utils.js'
+import { Utilities, reset_variable, tools_of_group } from '../../../../platform/client/js/utilities/utils.js'
 
 const OWLGrEdToolGroup = 'OWLGrEd';
 const OWLGrEdToolGroupName = 'OWLGrEd';
 
 Template.OWLGRED_structureRibbon_button.helpers({
   isOWLGRED: function() {
-  	var tool = Tools.findOne({toolGroup: OWLGrEdToolGroup,isDeprecated: {$ne: true}});
-
-	  if ( tool !== undefined)
-	   return true;
-	  else
-		  return false;
+    return tools_of_group(OWLGrEdToolGroup).length > 0;
 	},
   toolGroupName: function() {
     return OWLGrEdToolGroupName;
@@ -41,27 +36,16 @@ Template.OWLGRED_createProjectModal.helpers({
 	},
 	//synchronous (Minimongo), so the helper stays reactive
 	tools: function() {
-    // var tools = Tools.find({ isDeprecated: {$ne: true},}, {$sort: {name: 1}}).fetch();
-    var tools = Tools.find({ isDeprecated: {$ne: true},}).fetch();
-
 		var result = {tools:[]};
 		var tool_id = "";
 
-    for (const t of tools) {
-      var tt = {};
-      if ( t.toolGroup && t.toolGroup === OWLGrEdToolGroup)
-        tt = {_id: t._id, name: t.name};
-      //a tool without toolGroup is an old ViziQuer configuration (as in client/templates/main.js)
-      // else if ( t.toolGroup === undefined)
-      //   tt = {_id: t._id, name: t.name};
-
-      if ( tt._id !== undefined) {
-        if ( t.name === "OWLGrEd" || t.name === "OWLGRED") {
-          tt["selected"] = "selected";
-          tool_id = t._id;
-        }
-         result.tools.push(tt);
+    for (const t of tools_of_group(OWLGrEdToolGroup)) {
+      const tt = {_id: t._id, name: t.name};
+      if ( t.name === "OWLGrEd" || t.name === "OWLGRED") {
+        tt["selected"] = "selected";
+        tool_id = t._id;
       }
+      result.tools.push(tt);
     }
 
 		if ( tool_id === "" && result.tools.length > 0) {
@@ -247,19 +231,6 @@ Template.OWLGRED_editProjectModal.events({
 });
 
 //----------------------------------------------------------------------------------------------
-
-Template.OWLGrEd_diagramsToolbar_buttons.helpers({
-  isOWLGrEProj: function() {
-    const project = Projects.findOne({ _id: Session.get("activeProject") });
-  	const tool = Tools.findOne({_id: project.toolId});
-    //a tool without toolGroup is an old ViziQuer configuration; it got the buttons of both tools
-    // if ( (tool.toolGroup && tool.toolGroup === OWLGrEdToolGroup) || tool.toolGroup === undefined)
-    if ( tool.toolGroup === OWLGrEdToolGroup)
-      return true;
-    else
-      return false;
-	},
-});
 
 Template.OWLGrEd_diagramsToolbar_buttons.events({
   "click #OWLGrEdsettings": function (e) {

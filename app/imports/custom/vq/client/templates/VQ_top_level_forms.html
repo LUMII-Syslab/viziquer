@@ -4,8 +4,8 @@
     <span class="ribbon-button-alignment pull-right1">
       <button id="VQ_add" class="btn btn-ribbon" data-title='{{_ "add_project"}}'>New {{toolGroupName}} project</button>
     </span>
+    {{> VQcreateProjectModal}}
   {{/if}}
-  {{> VQcreateProjectModal}}
 </template>
 
 <template name="VQcreateProjectModal">
@@ -130,7 +130,6 @@
 
 <!-- ---------------------------------------------------------------------- -->
 <template name="VQ_diagramsToolbar_buttons">
-  {{#if isVQProj }}
     <button
       id="VQsettings"
       class="btn btn-ribbon toolbar-button"
@@ -157,14 +156,19 @@
       </button>
     {{/if}}
 
-  {{/if}}
-
   {{> VQontologySettings}}
   {{> VQ_DSS_schema}}
 </template>
 
 <template name="VQontologySettings">
   <style>
+        /* long dialogs scroll inside (this came from the OWLGrEd form load_ontology_OWLGrEd.html,
+           which the ViziQuer diagram list does not have any more) */
+        div.modal-body {
+            overflow-y: auto;
+            max-height: 60vh;
+        }
+
       .help-tip {
           position: relative;
           display: inline;

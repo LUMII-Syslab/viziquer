@@ -7,7 +7,7 @@ import {
   Tools,
 } from "../../../../db/platform/collections.js";
 import { Services } from "../../../../db/platform/collections.js";
-import { Utilities, reset_variable } from "../../js/utilities/utils.js";
+import { Utilities, project_tool_group, reset_variable } from "../../js/utilities/utils.js";
 
 import "./structure.html";
 
@@ -42,7 +42,9 @@ Template.structureTemplate.helpers({
           category = project.category || "";
         }
 
-        if (category === "OWLGrEd") {
+        //the colour shows the project's tool; the category is a text the user can change
+        // if (category === "OWLGrEd") {
+        if (project_tool_group(proj_id) === "OWLGrEd") {
           user_proj.styleClass = "bg-warning";
           if (proj_id === active_project) {
             user_proj.styleClass = "bg-success";

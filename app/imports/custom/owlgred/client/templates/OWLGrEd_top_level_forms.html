@@ -4,8 +4,8 @@
 	 <span class="ribbon-button-alignment pull-right1">
         	<button id="OWLGRED-add" class="btn btn-ribbon" data-title='{{_ "add_project"}}'>New {{toolGroupName}} project</button>
         </span>
+    {{> OWLGRED_createProjectModal}}
   {{/if}}
-  {{> OWLGRED_createProjectModal}}
 </template>
 
 <template name="OWLGRED_createProjectModal">
@@ -134,7 +134,6 @@
 
 <!-- ---------------------------------------------------------------------- -->
 <template name="OWLGrEd_diagramsToolbar_buttons">
-  {{#if isOWLGrEProj }}
      <button id="OWLGrEdsettings" class="btn btn-ribbon toolbar-button" data-title="Settings">
           <i class="fa fa-gear"></i>
      </button>
@@ -142,7 +141,6 @@
      <button id="loadOntologyOWLGrEd" class="btn btn-ribbon toolbar-button" data-title="Load Ontology" >
       Load Ontology
      </button>
-  {{/if}}
 
   {{> OWLGRED_ontologySettings}}
   {{> loadOntologyOWLGrEd}}

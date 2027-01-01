@@ -645,8 +645,10 @@
       <i class="fa fa-wrench"></i>
     </button>
 
-    {{> VQ_diagramsToolbar_buttons}}
-    {{> OWLGrEd_diagramsToolbar_buttons}}
+    {{!-- the buttons and dialogs of the project's tool: TOOL_BUTTONS in diagrams.js --}}
+    {{#if toolButtons}}
+      {{> Template.dynamic template=toolButtons}}
+    {{/if}}
 
     {{> uploadProject}}
     {{> migrateForm}}

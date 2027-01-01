@@ -101,28 +101,18 @@ const Utilities = {
       });
       if (proj !== undefined) {
         const tool = await Tools.findOneAsync({ _id: proj.toolId });
-        // TODO šis nav līdz galam skaisti
-        let toolGroupName = "ViziQuer";
-        if (tool.toolGroup !== undefined) {
-          if (tool.toolGroup !== "VQ") toolGroupName = tool.toolGroup;
-        }
-        Session.set("toolGroup", toolGroupName);
-        //console.log('@@@@@@@@  changeUserActiveProject  @@@@@@@@', tool, Session)
-        if (tool.toolGroup !== undefined) {
-          // Jaunā konfigurācija
-          if (tool.toolGroup === "VQ") {
-            Interpreter.executeExtensionPoint(tool, "changeProject", proj_id);
-          }
-        } else {
-          Interpreter.executeExtensionPoint(
-            {
-              extensionPoints: [
-                { extensionPoint: "changeProject", procedure: "changeProject" },
-              ],
-            },
-            "changeProject",
-            proj_id,
-          );
+        //the tool name in the navbar (Session "toolGroup") is set by the autorun in
+        //client/templates/main.js when the project's page opens
+        if (tool_group(tool) === "VQ") {
+          //an old ViziQuer configuration (without toolGroup) has no extension points of the tool
+          const extension_points = tool.toolGroup
+            ? tool
+            : {
+                extensionPoints: [
+                  { extensionPoint: "changeProject", procedure: "changeProject" },
+                ],
+              };
+          Interpreter.executeExtensionPoint(extension_points, "changeProject", proj_id);
         }
       }
       return version_id;
@@ -181,12 +171,25 @@ const reset_variable = function () {
   return undefined;
 };
 
-//The tool group of a project ("VQ", "OWLGrEd"), or undefined until the project and its tool are
-//loaded. A tool without toolGroup is an old ViziQuer configuration.
-function project_tool_group(project_id) {
-  const project = Projects.findOne({ _id: project_id }, { fields: { toolId: 1 } });
-  const tool = project && Tools.findOne({ _id: project.toolId }, { fields: { toolGroup: 1 } });
+//The tool group of a tool ("VQ", "OWLGrEd"), or undefined without a tool. A tool without toolGroup
+//is an old ViziQuer configuration. The functions below and every other place use this rule.
+function tool_group(tool) {
   return tool && (tool.toolGroup || "VQ");
 }
 
-export { reset_variable, project_tool_group, Utilities };
+//The tool group of a project, or undefined until the project and its tool are loaded
+function project_tool_group(project_id) {
+  const project = Projects.findOne({ _id: project_id }, { fields: { toolId: 1 } });
+  return tool_group(
+    project && Tools.findOne({ _id: project.toolId }, { fields: { toolGroup: 1 } }),
+  );
+}
+
+//The tools of a tool group that a new project can use
+function tools_of_group(group) {
+  return Tools.find({ isDeprecated: { $ne: true }, name: { $ne: "_Configurator" } })
+    .fetch()
+    .filter((tool) => tool_group(tool) === group);
+}
+
+export { reset_variable, project_tool_group, tools_of_group, Utilities };
