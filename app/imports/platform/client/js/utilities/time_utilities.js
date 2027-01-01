@@ -10,6 +10,15 @@ function joined_date(date_obj) {
   }
 }
 
+//the date as joined_date gives it, with the time: 1/1/2027 09:05
+function joined_date_time(date_obj) {
+  if (!date_obj) return joined_date(date_obj);
+
+  const date = new Date(date_obj);
+  const two_digits = (number) => String(number).padStart(2, "0");
+  return `${joined_date(date)} ${two_digits(date.getHours())}:${two_digits(date.getMinutes())}`;
+}
+
 function months() {
   return [
     "January",
@@ -157,4 +166,4 @@ function get_current_date() {
   return new Date();
 }
 
-export { joined_date, time_interval_from_given_date };
+export { joined_date, joined_date_time, time_interval_from_given_date };

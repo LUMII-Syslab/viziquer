@@ -22,6 +22,10 @@ import {
   is_zoom_chart_editor,
 } from "../../../../libs/platform/lib.js";
 
+//The sessionStorage key that tells that the dialog pane is hidden in this diagram, in this browser
+//tab. Hiding it only changed the page's HTML, so a page reload showed the pane again.
+const hidden_dialog_pane_key = (diagram_id) => "hiddenDialogPane:" + diagram_id;
+
 Interpreter.methods({
   UpdateDiagram: function (obj_id, list) {
     list.projectId = Session.get("activeProject");
@@ -221,24 +225,21 @@ Template.diagramTemplate.events({
       .view.template.__helpers.get("diagram_type")
       .call();
 
-    let dialog_obj = $(".compartment-dialog");
+    // let dialog_obj = $(".compartment-dialog");
     let diagram_obj = $("#diagram_and_sparql");
-    let diagram_default_width = "col-lg-" + diagram_type.diagram_size;
+    // let diagram_default_width = "col-lg-" + diagram_type.diagram_size;
     let diagram_max_width = "col-lg-12";
 
     // set back to default state
     if (diagram_obj.hasClass(diagram_max_width)) {
-      diagram_obj
-        .removeClass(diagram_max_width)
-        .addClass(diagram_default_width);
-      dialog_obj.show();
+      // (the class changes moved to show_dialog_pane)
+      show_dialog_pane(true, diagram_type.diagram_size);
+      sessionStorage.removeItem(hidden_dialog_pane_key(Session.get("activeDiagram")));
     }
     // expanding diagram
     else {
-      diagram_obj
-        .removeClass(diagram_default_width)
-        .addClass(diagram_max_width);
-      dialog_obj.hide();
+      show_dialog_pane(false, diagram_type.diagram_size);
+      sessionStorage.setItem(hidden_dialog_pane_key(Session.get("activeDiagram")), "true");
     }
 
     update_editor_size($("#diagram").width(), $("#diagram").height());
@@ -590,6 +591,15 @@ Template.diagramEditor.onRendered(function () {
   $(".padding-md").on("mouseup", function (e) {
     is_mouse_down = false;
   });
+
+  //the dialog pane was hidden in this diagram before the page was reloaded or opened again. Done
+  //before the editor is created, which takes the width it finds. Only on the page with the button
+  //that shows the pane again: public diagrams and the configurator use this template too.
+  if ($("#toggle-dialoge-bar").length && sessionStorage.getItem(hidden_dialog_pane_key(this.diagramId))) {
+    const diagram_type = DiagramTypes.findOne({ _id: Session.get("diagramType") });
+    //10 is the default of the diagram_type helper above
+    show_dialog_pane(false, diagram_type?.size?.diagramSize ?? 10);
+  }
 
   //adding the graphical editor
   var editor = Interpreter.createEditor();
@@ -978,6 +988,15 @@ function set_locked_diagram() {
   if (editor) {
     editor.isEditing = Session.get("userSystemId");
   }
+}
+
+//Toggle Dialog: hides the dialog pane and widens the diagram, or sets both back
+function show_dialog_pane(is_shown, diagram_size) {
+  const diagram_width = "col-lg-" + diagram_size;
+  $("#diagram_and_sparql")
+    .toggleClass(diagram_width, is_shown)
+    .toggleClass("col-lg-12", !is_shown || diagram_width === "col-lg-12");
+  $(".compartment-dialog").toggle(is_shown);
 }
 
 function update_editor_size(new_width, new_height) {

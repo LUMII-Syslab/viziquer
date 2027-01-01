@@ -11,13 +11,14 @@ import {
   Compartments,
   DiagramTypes,
   ElementTypes,
+  CompartmentTypes,
   DiagramLogs,
   ImportedTranslets,
   Users,
 } from "../../../../../db/platform/collections.js";
 import { generate_id } from "../../../../../libs/platform/lib.js";
 import { reset_variable } from "../../utilities/utils.js";
-import { joined_date } from "../../utilities/time_utilities.js";
+import { joined_date_time } from "../../utilities/time_utilities.js";
 
 //Start of diagram ribbon
 Interpreter.methods({
@@ -240,15 +241,21 @@ Template.diagram_toolbar.helpers({
   },
 });
 
+//The entries of the open dialog: ShowDiagramLog sets "logs", "Load more" raises its count, and
+//closing the dialog clears it. (Nothing subscribed to them, so the dialog was always empty.)
+Template.diagram_log.onCreated(function () {
+  this.autorun(() => {
+    const logs = Session.get("logs");
+    if (logs) this.subscribe("DiagramLogs", logs);
+  });
+});
+
+Template.diagram_log.onDestroyed(function () {
+  Session.set("logs", reset_variable());
+});
+
 Template.diagram_log.helpers({
   logs: function () {
-    var build_element_names = function (elementIds, delimiter) {
-      var names = build_element_names_array(elementIds);
-      delimiter = delimiter || "";
-
-      return names.join(delimiter);
-    };
-
     return DiagramLogs.find(
       { diagramId: Session.get("activeDiagram") },
       // { $sort: { createdAt: -1 } },
@@ -260,11 +267,14 @@ Template.diagram_log.helpers({
         diagram_log.image = user.profileImage;
       }
 
-      diagram_log.time = joined_date(diagram_log.createdAt);
+      diagram_log.time = joined_date_time(diagram_log.createdAt);
 
-      var action_data = diagram_log.actionData;
+      var action_data = diagram_log.actionData || {};
+      var list_items = (names) => (names || []).map((name) => "- " + name);
 
-      var text = "";
+      //lines of plain text, which the template escapes: element names and attribute values are typed
+      //by users (this was one HTML text, shown as it is)
+      var lines = [];
       if (diagram_log.action === "added") {
         var name = "";
         var elem_type = ElementTypes.findOne({
@@ -272,37 +282,39 @@ Template.diagram_log.helpers({
         });
         if (elem_type) name = elem_type.name;
 
-        text = "Added element " + name;
+        lines = ["Added element " + name];
       } else if (diagram_log.action === "resized") {
         var elem_id = action_data.elementId;
-        name = build_element_names([elem_id]);
+        name = build_element_names_array([elem_id])[0];
 
-        text = "Resized element " + name;
+        lines = ["Resized element " + name];
       } else if (diagram_log.action === "moved") {
-        var boxes = build_element_names(action_data.boxes, "<br>- ");
-        var lines = build_element_names(action_data.lines, "<br>- ");
+        var moved = [...(action_data.boxes || []), ...(action_data.lines || [])];
 
-        text = "Moved elements: <br>- " + boxes + lines;
+        lines = ["Moved elements:", ...list_items(build_element_names_array(moved))];
       } else if (diagram_log.action === "deleted") {
-        var elements = action_data.elementNames.join("<br>- ");
-
-        text = "Deleted elements: <br>- " + elements;
+        lines = ["Deleted elements:", ...list_items(action_data.elementNames)];
       } else if (diagram_log.action === "style") {
         elem_id = action_data.elementId;
-        name = build_element_names([elem_id]);
+        name = build_element_names_array([elem_id])[0];
 
-        text = "Updated style " + name;
+        lines = ["Updated style " + name];
       } else if (diagram_log.action === "updated") {
-        text =
-          "Updated attribute:<br>" +
-          "old value: " +
-          action_data.oldValue +
-          "<br>" +
-          "new value: " +
-          action_data.newValue;
+        //the attribute as it is called in the element's dialog; entries written before
+        //compartmentTypeId was added to them don't tell which attribute it was
+        var attr_type = CompartmentTypes.findOne({ _id: action_data.compartmentTypeId });
+        var attribute = attr_type ? ` "${attr_type.label || attr_type.name}"` : "";
+        elem_id = action_data.elementId;
+        var of_element = elem_id ? " of " + build_element_names_array([elem_id])[0] : "";
+
+        lines = [
+          "Updated attribute" + attribute + of_element + ":",
+          "old value: " + (action_data.oldValue ?? ""),
+          "new value: " + (action_data.newValue ?? ""),
+        ];
       }
 
-      diagram_log.text = text;
+      diagram_log.lines = lines;
 
       return diagram_log;
     });
@@ -318,7 +330,9 @@ Template.diagram_log.events({
     Session.set("logs", logs);
   },
 
-  "click #diagram-log-modalCloseButton": function () {
+  //also when it is closed with Esc or a click outside, not only with its button
+  // "click #diagram-log-modalCloseButton": function () {
+  "hidden.bs.modal #diagram-log-form": function () {
     Session.set("logs", reset_variable());
   },
 });

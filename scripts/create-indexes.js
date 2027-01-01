@@ -4,9 +4,10 @@
 // all the time.
 //
 // It also makes two logs expire (TTL indexes): MongoDB deletes entries of DiagramLogs and
-// DiagramNotifications six months after their createdAt. The app writes an entry for each edit and
-// never reads them. When the expiry is first set, MongoDB deletes all older entries within the next
-// minutes (the script reports how many first): back these collections up first if they should be kept.
+// DiagramNotifications six months after their createdAt. The app writes an entry for each edit; it
+// reads only DiagramLogs, for a diagram's action history. When the expiry is first set, MongoDB
+// deletes all older entries within the next minutes (the script reports how many first): back these
+// collections up first if they should be kept.
 //
 // Safe to run again, and on a database with indexes made by hand. A wanted index is left out when
 // an existing index (under any name) has the same fields, has them in another order, or starts with
@@ -58,7 +59,8 @@ const INDEXES = [
   ["DialogTabs", { diagramTypeId: 1 }, "the dialog tabs of a diagram type"],
   ["PaletteButtons", { diagramTypeId: 1 }, "the palette of a diagram type"],
 
-  //logs that the app writes on each edit and never reads: entries expire six months after createdAt
+  //logs that the app writes on each edit: entries expire six months after createdAt
+  ["DiagramLogs", { diagramId: 1, createdAt: -1 }, "a diagram's action history, newest first"],
   ["DiagramLogs", { createdAt: 1 }, "deletes entries older than six months", { expireAfterSeconds: SIX_MONTHS }],
   ["DiagramNotifications", { createdAt: 1 }, "deletes entries older than six months", { expireAfterSeconds: SIX_MONTHS }],
 ];

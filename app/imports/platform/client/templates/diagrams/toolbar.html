@@ -184,7 +184,10 @@
                                         >{{time}}</small
                                     >
                                 </div>
-                                <p>{{{text}}}</p>
+                                {{!-- was HTML with the users' texts in it: <p>{{{text}}}</p> --}}
+                                <p style="overflow-wrap: anywhere">
+                                  {{#each lines}}{{this}}<br />{{/each}}
+                                </p>
                             </div>
                         </li>
                         {{/each}}

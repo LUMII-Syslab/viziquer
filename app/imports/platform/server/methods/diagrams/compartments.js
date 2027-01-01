@@ -29,6 +29,7 @@ Compartments.after.update(
           oldValue: prev_doc.value,
           newValue: doc.value,
           elementId: doc.elementId,
+          compartmentTypeId: doc.compartmentTypeId,
         },
       };
 

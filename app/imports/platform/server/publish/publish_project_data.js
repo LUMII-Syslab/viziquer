@@ -490,7 +490,12 @@ publishComposite("DiagramLogs", async function (list) {
         children: [
           {
             find(user) {
-              return Users.find({ systemId: user._id });
+              //only what the action history shows, without the e-mail address
+              // return Users.find({ systemId: user._id });
+              return Users.find(
+                { systemId: user._id },
+                { fields: { systemId: 1, name: 1, surname: 1, profileImage: 1 } },
+              );
             },
           },
         ],
