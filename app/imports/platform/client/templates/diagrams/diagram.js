@@ -106,6 +106,8 @@ Template.diagramTemplate.onRendered(function () {
 
   var diagram = Diagrams.findOne({ _id: Session.get("activeDiagram") });
   if (!diagram) {
+    //not opened from the diagram list: the diagram isn't loaded yet
+    if (Session.get("editMode")) edit_when_loaded(this);
     return;
   }
 
@@ -360,6 +362,12 @@ Template.editingMessage.events({
     editor.isEditing = reset_variable();
 
     Utilities.callMeteorMethod("removeLocking", list);
+
+    //takes "/edit" out of the address, so a reload doesn't start editing again (only the address is
+    //replaced, as in TogglePlainMode)
+    const url = new URL(window.location.href);
+    const path = url.pathname.replace(/(\/version\/[^/]+)\/.*/, "$1") + url.search + url.hash;
+    window.history.replaceState({ ...window.history.state, path }, "", path);
 
     return;
   },
@@ -936,6 +944,22 @@ function zoom_chart_canvas_to_image(chart, list) {
   list.attrValue = data_url;
 
   Utilities.callMeteorMethod("updateDiagram", list);
+}
+
+//Starts editing as soon as the diagram is loaded, for an edit address opened directly (a bookmark, a
+//reload, Back). A diagram someone else is editing is not taken over: the page tells who it is
+function edit_when_loaded(template) {
+  const diagram_id = Session.get("activeDiagram");
+  template.autorun(function (computation) {
+    const user_id = Session.get("userSystemId");
+    if (!user_id || !template.subscriptionsReady()) return;
+    computation.stop();
+
+    const diagram = Diagrams.findOne({ _id: diagram_id });
+    if (diagram && (!diagram.editingUserId || diagram.editingUserId === user_id)) {
+      set_locked_diagram();
+    }
+  });
 }
 
 function set_locked_diagram() {
