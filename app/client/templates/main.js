@@ -8,7 +8,9 @@ import { i18n } from 'meteor/universe:i18n';
 
 import "./main.html";
 
-i18n.setLocale('en');
+//until the language saved in the user's profile is known (see the autorun in Meteor.startup below)
+const DEFAULT_LANGUAGE = 'en';
+i18n.setLocale(DEFAULT_LANGUAGE);
 //i18n.__ is not reactive: with this, the texts on the page follow a change of the language
 const currentLocale = new ReactiveVar(i18n.getLocale());
 i18n.onChangeLocale((locale) => currentLocale.set(locale));
@@ -170,6 +172,16 @@ Meteor.startup(() => {
     Meteor.subscribe("navbar_projects", {});
     Meteor.subscribe("Tools", {});
     Meteor.subscribe("Notifications", { limit: 6 });
+  });
+
+  //The language of the page: the one in the user's profile, and the default one after logging out.
+  Tracker.autorun(() => {
+    const user_id = Meteor.userId();
+    const language = user_id
+      ? Users.findOne({ systemId: user_id }, { fields: { language: 1 } })?.language
+      : DEFAULT_LANGUAGE;
+    if (!language) return; //the user's data has not arrived yet
+    if (i18n.getLocale() !== language) i18n.setLocale(language);
   });
 
   //The project and version the page works with. A page whose URL names them uses the URL (the
