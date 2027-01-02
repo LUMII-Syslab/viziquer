@@ -2908,7 +2908,9 @@ function serializeSomePrimary(store, term, prefixes = {}, visited = new Set()) {
   // Named resources (class / datatype / individual)
   if (term.termType === 'NamedNode') {
     return termLooksLikeDatatypeIri(term.value)
-      ? formatDatatypeForUI(term.value, prefixes)
+      //formatDatatypeForUI exists only on the client; for prefixes it does the same
+      // ? formatDatatypeForUI(term.value, prefixes)
+      ? datatypeIriToManchester(term.value, prefixes)
       : iriToPrefixed(term.value, prefixes);
   }
 
@@ -3030,7 +3032,9 @@ function serializeClassExpression(store, term, prefixes = {}, visited = new Set(
   // Named class (or named datatype used as filler)
   if (term.termType === 'NamedNode') {
     const t = termLooksLikeDatatypeIri(term.value)
-      ? formatDatatypeForUI(term.value, prefixes)
+      //formatDatatypeForUI exists only on the client; for prefixes it does the same
+      // ? formatDatatypeForUI(term.value, prefixes)
+      ? datatypeIriToManchester(term.value, prefixes)
       : iriToPrefixed(term.value, prefixes);
     return { text: t, needsParens: false };
   }

@@ -406,58 +406,63 @@ Interpreter.renderAjooEditorDiagram = function (editor, template) {
       // 		}
       // 	}
 
-      if (fields.style) {
-        if (compart_presentation) {
-          compart_presentation.setAttrs(fields.style);
-        }
+      //the compartments were created again above, so a changed style, order or swimlane cell only needs
+      //drawing. The code for these cases, from before the compartments were created again, crashed: it
+      //used compart_presentation and element, which are not declared here.
+      elem.presentation.getLayer().batchDraw();
 
-        if (element.type === "Line") {
-          if (fields.style.placement) {
-            var placement = compartments.getPlacementByName(
-              fields.style.placement,
-            );
+      // if (fields.style) {
+      //   if (compart_presentation) {
+      //     compart_presentation.setAttrs(fields.style);
+      //   }
 
-            if (compartment.presentation) {
-              compartment.presentation.moveTo(placement.group);
-            }
+      //   if (element.type === "Line") {
+      //     if (fields.style.placement) {
+      //       var placement = compartments.getPlacementByName(
+      //         fields.style.placement,
+      //       );
 
-            compartment.placement = placement;
-          }
+      //       if (compartment.presentation) {
+      //         compartment.presentation.moveTo(placement.group);
+      //       }
 
-          compartments.recomputeCompartmentsPosition(compartment);
-          element_presentation.getLayer().batchDraw();
-        } else if (element.type === "Box") {
-          compartments.recomputeCompartmentsPosition();
-          element_presentation.draw();
-        }
+      //       compartment.placement = placement;
+      //     }
 
-        return;
-      }
+      //     compartments.recomputeCompartmentsPosition(compartment);
+      //     element_presentation.getLayer().batchDraw();
+      //   } else if (element.type === "Box") {
+      //     compartments.recomputeCompartmentsPosition();
+      //     element_presentation.draw();
+      //   }
 
-      if (fields.index) {
-        if (compartments.removeAllRespresentations) {
-          compartments.removeAllRespresentations();
-        }
+      //   return;
+      // }
 
-        var comparts_in = Compartments.find(
-          { elementId: element._id },
-          { sort: { index: 1 } },
-        ).fetch();
-        compartments.create(comparts_in);
-        element_presentation.draw();
+      // if (fields.index) {
+      //   if (compartments.removeAllRespresentations) {
+      //     compartments.removeAllRespresentations();
+      //   }
 
-        return;
-      }
+      //   var comparts_in = Compartments.find(
+      //     { elementId: element._id },
+      //     { sort: { index: 1 } },
+      //   ).fetch();
+      //   compartments.create(comparts_in);
+      //   element_presentation.draw();
 
-      if (fields.swimlane) {
-        var new_compart = fields.swimlane;
-        compartment.row = new_compart.row;
-        compartment.column = new_compart.column;
+      //   return;
+      // }
 
-        compartments.reposition_swimlane_compartments();
-        var swimlane_layer = element_presentation.getLayer();
-        swimlane_layer.batchDraw();
-      }
+      // if (fields.swimlane) {
+      //   var new_compart = fields.swimlane;
+      //   compartment.row = new_compart.row;
+      //   compartment.column = new_compart.column;
+
+      //   compartments.reposition_swimlane_compartments();
+      //   var swimlane_layer = element_presentation.getLayer();
+      //   swimlane_layer.batchDraw();
+      // }
       // }
     },
 

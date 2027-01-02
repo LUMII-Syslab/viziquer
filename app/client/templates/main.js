@@ -9,7 +9,12 @@ import { i18n } from 'meteor/universe:i18n';
 import "./main.html";
 
 i18n.setLocale('en');
+//i18n.__ is not reactive: with this, the texts on the page follow a change of the language
+const currentLocale = new ReactiveVar(i18n.getLocale());
+i18n.onChangeLocale((locale) => currentLocale.set(locale));
+
 Template.registerHelper('_', function (key, options) {
+  currentLocale.get();
   const params = (options && options.hash) || {};
   //context=X picks the text "key_X", if there is one. tap:i18n did this, universe:i18n doesn't know
   //contexts: every item of the sort menu was "sort_by", and a member's role was "Role".

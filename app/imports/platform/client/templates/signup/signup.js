@@ -40,7 +40,8 @@ Template.signup.events({
       var password = $("#password").val();
       var confirmed_password = $("#confirmPassword").val();
 
-      check_passwords(password, confirmed_password);
+      //there is no function check_passwords: this line crashed, so the next one didn't run
+      // check_passwords(password, confirmed_password);
       check_fields_values();
     }
   },

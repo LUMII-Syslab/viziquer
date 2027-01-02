@@ -1,4 +1,5 @@
 import { Template } from "meteor/templating";
+import { i18n } from "meteor/universe:i18n";
 
 import { Dialog } from "../../js/interpretator/Dialog.js";
 import { analytics } from "../../../../client/lib/global_variables.js";
@@ -89,7 +90,9 @@ Template.basicInfoPanel.events({
     var lang = Dialog.getSelectionItem($("#lang")).attr("value");
     Utilities.editUserProfile({ language: lang });
 
-    TAPi18n.setLanguage(lang);
+    //tap:i18n was replaced by universe:i18n
+    // TAPi18n.setLanguage(lang);
+    i18n.setLocale(lang);
 
     //var place_holder = TAPi18n.__("type_and_enter", {lng: lang});
     //$("#tags").attr("placeholder", place_holder);
